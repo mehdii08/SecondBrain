@@ -12,7 +12,7 @@ This inventory ties the intended interface to [saved screenshots](screenshots/RE
 | Link creation/list | `35633.jpg`, `35638.jpg` | URL, optional title/description, paste action, preview card. | Metadata errors/offline fallback and editing. |
 | Event creation | `35634.jpg`, `35635.jpg` | Title/description, all-day, start/end, repeat, reminders, color/shade. | Recurrence editor, event detail, time zones, event placement. |
 | Project Calendar | `35640.jpg` | Time grid with dated task; project bottom tab. | Event display, alternate views, drag actions. |
-| Upcoming | `35671.jpg` | Date groups with counts, task/event rows, filters, search, add, home tab. | Dated Inbox items, recurrence display, overdue/no-date placement. |
+| Upcoming | `35671.jpg` | Date groups with counts, task/event rows, filters, search, add, home tab. User confirmed dated Inbox tasks appear here. | Recurrence display, overdue/no-date placement. |
 | Inbox | `35672.jpg`, `35718.jpg`, `35723.jpg`–`35725.jpg` | Capture categories, Inbox Tasks screen, long-press menu, Move to Project picker and confirmation. User verified dated Inbox tasks appear in Upcoming and the move flow applies to all Inbox item types. | Other category screens, multi-select, field preservation, folder destination. |
 | App identity | `35674.jpg` | Brainee name and icon. | No product behavior. |
 

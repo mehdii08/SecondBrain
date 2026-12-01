@@ -1,6 +1,6 @@
-# Behavior checks before implementation
+# Behavior checks for documentation
 
-The documentation is sufficient to plan the product and domain boundaries. These checks are for interactions that public descriptions and current screenshots do not define precisely. They can be answered by inspecting Brainee as the relevant screen is prepared for development.
+These are interactions that public descriptions and current screenshots do not define precisely. Resolve them through Brainee inspection or an explicit SecondBrain design decision before finalizing the comprehensive documentation. Development phases will be discussed after the documentation is reviewed.
 
 ## Task workflow
 
@@ -21,12 +21,29 @@ The documentation is sufficient to plan the product and domain boundaries. These
 1. How are nested folders created and navigated? Can all content types be placed in them in the Android app?
 2. How are records linked to one another? Can links be many-to-many across projects?
 3. Is there an app-wide collection of notes, files, and links already assigned to projects, or only project tabs and Inbox?
+4. What fields and actions are available when creating, editing, reordering, or deleting an area?
+5. How are projects edited, moved between areas, reordered, archived, or deleted? What happens to their content?
+6. How is a project's progress ring or completion fraction calculated?
+
+## Notes, files, and links
+
+1. What formatting controls and content blocks does the Android note editor expose? How are title, autosave, embedded images, and linked items handled?
+2. What file formats, size limits, preview actions, rename/move/delete actions, and failure states exist?
+3. What happens when a link URL is invalid, offline, or has no metadata? How are a saved link's title/description and preview updated?
+
+## Events and Calendar
+
+1. How are events edited, completed or cancelled, deleted, and linked to other items?
+2. What happens when an event ends before it starts, spans multiple days, repeats, or crosses time zones?
+3. Which views exist in the Android home and project Calendars? How are tasks, events, all-day entries, and Inbox tasks displayed?
+4. What drag-to-create, move, or resize interactions are available, and what confirmation/undo behavior follows them?
 
 ## Later feature detail
 
-1. Which Trip and Journal features should SecondBrain include, and when?
-2. What calendar views and drag operations are present in the Android app version being used?
-3. Should quick capture, Android share-sheet import, widgets, dark mode, and import/export be part of the eventual feature set?
+1. What are the detailed Trip and Journal screens and interactions in the Android app? The eventual product is intended to include the full functional feature set.
+2. What are the exact quick-capture, Android share-sheet, widget, and dark-mode interactions? Is import/export present in the reference app?
+3. What app-wide search, sorting, multi-select, drag reorder, and settings screens exist?
+4. Should free-plan limits, premium subscriptions, or other reference-app commercial behavior be included? This is separate from documenting the functional features.
 
 ## Resolved decisions
 

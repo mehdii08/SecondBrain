@@ -51,6 +51,42 @@ An optional Project relationship on Task, Note, File, or Link represents an item
 - A file record and its bytes are separate concepts. This keeps Android storage, browser storage, and a future remote file store behind the same application-facing operations.
 - Future accounts add ownership to these records. The initial local version has one local data space per installation; Android and web do not sync.
 
+## Field groups and meaning
+
+This list makes the domain vocabulary explicit without committing to a database schema or Dart field names.
+
+### Identity and placement
+
+- Every area, project, folder, and content item needs a stable identifier. Moving an item changes placement, not identity.
+- A project has zero or one `area` relationship. This expresses `No area` and supports moving a project between areas.
+- A task, note, file, or link has either a project placement or an Inbox placement. Inbox is a view of unassigned items, not a special project. An event's Inbox eligibility remains open.
+- A content item placed in a folder still belongs to that folder's project. `Unsorted` within a project means no folder relationship.
+- Display order matters for areas, projects, folders, and lists because Brainee publicly describes drag reordering. The exact ordering rules need inspection.
+
+### State and dates
+
+- Project type has at least General, Trip, Journal. Project status has Idea, Planned, In Progress, Completed, Cancelled.
+- Task status has To Do, In Progress, Done, Skipped. Priority has High, Medium, Low, No Priority. The visible completion circle and Done status need one consistent rule.
+- A task has a due date with optional time in the observed form. The existence of a separate start/scheduled date remains open.
+- An event has start and end date/time plus an all-day flag. Its end should follow its start in a coherent design, but the reference validation behavior is not yet documented.
+- Task and event recurrence need a rule, frequency, and occurrence behavior. Task custom repeat supports By Due Dates and By Completion Date. Reminders use preset or custom offsets relative to the relevant date/time.
+
+### Content and relationships
+
+- Notes store rich content rather than only a plain text string. Exact editor document structure is a technical choice to make after the formatting behavior is documented.
+- Files need metadata (name, type, byte size, preview details) and a separate reference to stored bytes. The preview and storage-usage UI depend on this metadata.
+- Links have URL, optional title and description, and optional fetched preview metadata such as image and favicon. Metadata can be unavailable while offline; exact fallback UI is open.
+- Tags have project or global scope. A content item may have multiple tags; exact per-type limits are not shown.
+- Related content is a relationship between existing items, distinct from placing them in the same project. At least one task can relate to a file and a link simultaneously; allowed type pairs and same-type multiplicity are open.
+
+## Derived views
+
+- **Projects by Area** groups projects by their optional area and shows counts (`35617`).
+- **Inbox** lists unassigned tasks, notes, files, and links. The user confirmed items may be moved to a project and that the same move flow applies to all four kinds.
+- **Upcoming** combines dated tasks and events by date. The user confirmed that a dated task still in Inbox appears there.
+- **Project Calendar** places dated tasks on a time grid. The home Calendar is expected to combine projects, but its exact filters and Inbox treatment are open.
+- **Project progress** and **file storage usage** are displayed in reference screens or public descriptions; their calculation rules are open.
+
 ## Model questions
 
 - A task with a due date can remain in Inbox and appear in Upcoming, confirmed by the user. Can an event exist in Inbox?

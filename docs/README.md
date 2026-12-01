@@ -5,8 +5,12 @@ Use this folder for SecondBrain planning and design documents.
 - [Product decisions](decisions.md) — confirmed choices and decisions still pending.
 - [Product model](product-model.md) — entities and relationships inferred from the description and screenshots.
 - [Requirements](requirements.md) — behavior to build and platform requirements.
+- [Complete feature catalog](feature-catalog.md) — eventual product scope, evidence, and gaps.
+- [Documentation status](documentation-status.md) — coverage and what remains before product documentation is complete.
 - [Domain model](data-model.md) — conceptual entities, properties, and relationships.
 - [Screen map](screen-map.md) — flows, screenshot references, and visual guidance.
+- [Interaction specification](interaction-spec.md) — observed steps, states, and missing behavior.
+- [Visual reference](visual-reference.md) — reusable UI surfaces and appearance rules.
 - [Task workflow evidence](task-workflow.md) — task detail and picker behavior from the new screenshots.
 - [Inbox workflow evidence](inbox-workflow.md) — capture and Move to Project behavior.
 - [Architecture direction](architecture.md) — local-first Flutter structure and future backend boundary.

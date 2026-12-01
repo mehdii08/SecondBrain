@@ -1,6 +1,6 @@
-# Product requirements (draft)
+# Product requirements (working specification)
 
-The goal is a Flutter application for Android and web that closely follows the supplied Brainee reference screens and behavior. [Reference research](reference-research.md) documents additional publicly described features. The [screen map](screen-map.md) ties requirements to screenshots, and [open behavior checks](open-questions.md) records interactions still to verify. Release phases have not been chosen yet.
+The goal is a Flutter application for Android and web that closely follows the supplied Brainee reference screens and behavior. The [complete feature catalog](feature-catalog.md) defines the eventual functional scope; this document summarizes product requirements. The [interaction specification](interaction-spec.md), [screen map](screen-map.md), and [open behavior checks](open-questions.md) carry the details and missing evidence. Release phases will be discussed only after the comprehensive documentation is reviewed.
 
 ## Areas and projects
 
@@ -9,7 +9,7 @@ The goal is a Flutter application for Android and web that closely follows the s
 - Expand and collapse area groups; show the project count for each group.
 - Allow a project to be created without an area and moved into or out of an area later.
 - Create a project with name, type, area, status, due date, icon, color, and shade. Match the reference form and status options.
-- Show the available project types in the reference selector. Brainee's public descriptions outline specialized Trip and Journal views, but their detailed behavior and placement in our phases remain to be specified.
+- Show the available project types in the reference selector. Brainee's public descriptions outline specialized Trip and Journal views; their detailed behavior still needs documentation.
 
 ## Project workspace
 
@@ -20,7 +20,7 @@ The goal is a Flutter application for Android and web that closely follows the s
 
 ## Tasks
 
-- Create and complete tasks inside a project.
+- Create and complete tasks inside a project or Inbox.
 - Capture a title, description, date, priority, folder, tags, files, and links through the quick task form shown.
 - The task detail shows status, priority, separate date and time controls, repeat, reminders, subtasks, and related content. Match the options in [task workflow evidence](task-workflow.md).
 - Task status options are To Do, In Progress, Done, and Skipped. Custom repeat can follow due dates or completion date; custom reminders use a day/hour/minute offset.
