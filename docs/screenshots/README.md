@@ -42,3 +42,6 @@ These are copies of the screenshots shared during product discovery. File number
 | `35716.jpg` | Repeat type: by due date or completion date |
 | `35717.jpg` | Custom reminder offset |
 | `35718.jpg` | Empty Inbox Tasks category |
+| `35723.jpg` | Long-press menu on an Inbox task |
+| `35724.jpg` | Move to Project destination sheet |
+| `35725.jpg` | Move confirmation dialog |

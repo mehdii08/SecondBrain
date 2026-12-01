@@ -47,6 +47,7 @@ This document records the current understanding from the initial description, sc
 - Upcoming shows dated items from projects grouped by day, with counts and filters for project, area, and type. The screenshot contains a task and all-day items that appear to be events; the exact inclusion rules remain to be confirmed.
 - Inbox presents Tasks, Notes, Files, and Links as capture categories. Its empty state says captured items wait there until moved into a project. It is not shown as a collection of items already assigned to projects.
 - The user verified in Brainee that a task with a due date can remain in Inbox and still appear in Upcoming.
+- The user also verified that long-pressing any Inbox item exposes Move to…, followed by a project picker grouped by area and a confirmation dialog. See [inbox-workflow.md](inbox-workflow.md).
 - The initial description suggested notes, links, files, and tasks could be viewed across projects. The screenshots show project-specific tabs plus Inbox for unassigned items; a global collection of assigned items has not been confirmed.
 - A Kanban view was mentioned in the initial description but is not yet shown in these screenshots.
 
@@ -65,4 +66,4 @@ These are examples, not fixed categories or required starter content. The organi
 - How is a task placed in a nested folder, and how are folders shown?
 - Are there cross-project collections or a Kanban view in the running app?
 - How are recurring activities such as daily health tasks represented?
-- How exactly are Inbox items moved into a project? Brainee's official site confirms they may remain in Inbox indefinitely.
+- Does moving an Inbox item preserve its tags, attachments, date, and related-item links? The move interaction itself is now documented.

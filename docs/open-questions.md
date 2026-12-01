@@ -13,7 +13,7 @@ The documentation is sufficient to plan the product and domain boundaries. These
 ## Inbox and Upcoming
 
 1. Does a dated Inbox task also appear in the home Calendar? The user confirmed it appears in Upcoming.
-2. How is an Inbox item moved into a project or folder? Does it keep the same date, tags, links, and attachments?
+2. Can an Inbox item be moved into a folder, and does moving keep the same date, tags, links, and attachments? The project move flow is now documented.
 3. Where do overdue and undated tasks appear in Upcoming, and which events/occurrences are shown?
 
 ## Organization and navigation

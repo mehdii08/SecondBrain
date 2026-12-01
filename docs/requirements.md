@@ -49,6 +49,7 @@ The goal is a Flutter application for Android and web that closely follows the s
 - The screenshot shows a dated task and all-day rows that appear to be events. Brainee's App Store description confirms Upcoming lists tasks and events and mentions Overdue and No date groups. The user confirmed that an Inbox task with a due date appears in Upcoming. Exact handling of reminders and repeated occurrences still needs confirmation.
 - Inbox is a capture space with Tasks, Notes, Files, and Links categories. Captured items can exist without a project and later be moved into one.
 - The Inbox Tasks category has its own add action, as shown in `35718.jpg`.
+- Long-press an Inbox item to access Move to…. Show a destination sheet with projects grouped by area, then confirm the move. The user verified this interaction applies to all Inbox item types. See [Inbox workflow evidence](inbox-workflow.md).
 - Preserve the reference's `Capture first, organize later` purpose and empty-state message. Brainee's official site says items may stay in Inbox indefinitely.
 
 ## Platform and data
