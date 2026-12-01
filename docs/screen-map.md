@@ -23,7 +23,7 @@ Home: Projects | Upcoming | Inbox | Calendar
 Project: Tasks | Notes | Files | Links | Calendar
 ```
 
-The home Calendar is distinct from a project Calendar. The screenshots do not yet show the home Calendar or a task detail screen. The reference app's public descriptions mention folders, tags, item links, Trip and Journal projects, and calendar views beyond the single project view shown.
+The home Calendar is distinct from a project Calendar. The screenshots do not yet show the home Calendar. Task detail is shown in `35702.jpg`. The reference app's public descriptions mention folders, tags, item links, Trip and Journal projects, and calendar views beyond the single project view shown.
 
 ## Visual guidance from screenshots
 

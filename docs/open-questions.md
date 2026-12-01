@@ -20,8 +20,7 @@ The documentation is sufficient to plan the product and domain boundaries. These
 
 1. How are nested folders created and navigated? Can all content types be placed in them in the Android app?
 2. How are records linked to one another? Can links be many-to-many across projects?
-3. Is there a Kanban board in the current app? The initial description mentioned one, but neither screenshots nor official descriptions show it.
-4. Is there an app-wide collection of notes, files, and links already assigned to projects, or only project tabs and Inbox?
+3. Is there an app-wide collection of notes, files, and links already assigned to projects, or only project tabs and Inbox?
 
 ## Later feature detail
 

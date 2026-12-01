@@ -23,7 +23,7 @@ This document records the current understanding from the initial description, sc
 - The quick task form shows a title, description, date, priority, folder, tags, files, and links. A task row also shows a completion control, scheduled time, priority, and tag.
 - The initial description mentioned task color and icon, but the supplied task screens have not confirmed how those are set.
 - Notes, files, links, and events can exist in a project on their own and can optionally be attached to a task. Whether each type allows multiple attachments per task needs a precise rule.
-- Tasks appear on a calendar when their dates apply. The initial description mentioned a Kanban view, but it has not been found in the screenshots or Brainee's public descriptions. Start and due date behavior is still to be confirmed.
+- Tasks appear on the calendar when their dates apply. Whether tasks have a separate start date remains to be confirmed.
 - Brainee's public descriptions confirm subtasks, recurring tasks, and multiple reminders. They describe recurrence based on either due date or completion date.
 - The task detail screenshot shows status, priority, date, time, repeat, reminder count, tags, subtasks, and related content. See [task-workflow.md](task-workflow.md) for the observed picker options.
 - `Unsorted` in a task's folder picker means directly inside the project. Tags are divided into project tags and global tags.
@@ -49,7 +49,6 @@ This document records the current understanding from the initial description, sc
 - The user verified in Brainee that a task with a due date can remain in Inbox and still appear in Upcoming.
 - The user also verified that long-pressing any Inbox item exposes Move to…, followed by a project picker grouped by area and a confirmation dialog. See [inbox-workflow.md](inbox-workflow.md).
 - The initial description suggested notes, links, files, and tasks could be viewed across projects. The screenshots show project-specific tabs plus Inbox for unassigned items; a global collection of assigned items has not been confirmed.
-- A Kanban view was mentioned in the initial description but is not yet shown in these screenshots.
 
 ## Examples from the initial description
 
@@ -64,6 +63,6 @@ These are examples, not fixed categories or required starter content. The organi
 - What are the exact task fields and which are optional?
 - Can a task have multiple items of each attached type?
 - How is a task placed in a nested folder, and how are folders shown?
-- Are there cross-project collections or a Kanban view in the running app?
+- Are there app-wide collections for notes, files, and links already assigned to projects?
 - How are recurring activities such as daily health tasks represented?
 - Does moving an Inbox item preserve its tags, attachments, date, and related-item links? The move interaction itself is now documented.

@@ -10,6 +10,7 @@
 6. **Planning:** Complete the documentation before choosing the release phases and implementation order.
 7. **Initial local data:** Android and web may each keep their own local data. Cross-device sync or transfer is not required before the backend exists.
 8. **Web layout:** Keep the mobile layout at phone size. On a desktop browser, center a phone-sized application canvas and leave the surrounding area empty. Do not design an expanded desktop layout for now.
+9. **Task calendar:** The earlier Kanban description referred to the calendar view where dated tasks appear.
 
 ## Still to decide
 

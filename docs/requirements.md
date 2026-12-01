@@ -26,7 +26,7 @@ The goal is a Flutter application for Android and web that closely follows the s
 - Task status options are To Do, In Progress, Done, and Skipped. Custom repeat can follow due dates or completion date; custom reminders use a day/hour/minute offset.
 - Display a task's scheduled time, priority, and tags in the task list when present.
 - Show dated tasks in the project calendar.
-- Support subtasks, recurring tasks, and reminders to match the reference behavior. Confirm status rules, date semantics, custom recurrence settings, Kanban behavior, and attachment limits before implementation.
+- Support subtasks, recurring tasks, and reminders to match the reference behavior. Confirm status rules, date semantics, custom recurrence settings, and attachment limits before implementation.
 
 ## Notes, files, links, and events
 

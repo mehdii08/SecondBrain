@@ -37,6 +37,4 @@ Checked on 2026-12-01:
 
 ## Limits of this research
 
-These pages are feature descriptions, not a complete interaction specification. They do not establish the exact Android task editor, how a dated Inbox task appears in Upcoming, the full details of moving an Inbox item, or the precise appearance and gestures of each screen. The screenshots and further inspection of the running app remain the visual and interaction reference.
-
-No Kanban view was found in the official site or the store descriptions checked. The initial mention of Kanban may describe a desired future view rather than a current Brainee feature; this needs confirmation before it becomes a requirement.
+These pages are feature descriptions, not a complete interaction specification. They do not establish every Android gesture, recurrence outcome, folder interaction, or calendar state. The saved screenshots and the user's direct observations remain the visual and interaction reference.
