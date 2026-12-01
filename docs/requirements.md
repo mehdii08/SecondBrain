@@ -22,9 +22,11 @@ The goal is a Flutter application for Android and web that closely follows the s
 
 - Create and complete tasks inside a project.
 - Capture a title, description, date, priority, folder, tags, files, and links through the quick task form shown.
+- The task detail shows status, priority, separate date and time controls, repeat, reminders, subtasks, and related content. Match the options in [task workflow evidence](task-workflow.md).
+- Task status options are To Do, In Progress, Done, and Skipped. Custom repeat can follow due dates or completion date; custom reminders use a day/hour/minute offset.
 - Display a task's scheduled time, priority, and tags in the task list when present.
 - Show dated tasks in the project calendar.
-- Support subtasks, recurring tasks, and reminders to match the reference behavior. Confirm detailed editing, date semantics, recurrence settings, Kanban behavior, and attachment limits before implementation.
+- Support subtasks, recurring tasks, and reminders to match the reference behavior. Confirm status rules, date semantics, custom recurrence settings, Kanban behavior, and attachment limits before implementation.
 
 ## Notes, files, links, and events
 
@@ -44,8 +46,9 @@ The goal is a Flutter application for Android and web that closely follows the s
 
 - Upcoming groups scheduled items by date across projects. Each date section shows a count, and rows identify their project.
 - Upcoming offers project, area, and type filters in the reference screen. A further flag filter is partly visible. Search and an add action also appear in the toolbar.
-- The screenshot shows a dated task and all-day rows that appear to be events. Brainee's App Store description confirms Upcoming lists tasks and events and mentions Overdue and No date groups. Exact handling of reminders, repeated occurrences, and unassigned items needs confirmation.
+- The screenshot shows a dated task and all-day rows that appear to be events. Brainee's App Store description confirms Upcoming lists tasks and events and mentions Overdue and No date groups. The user confirmed that an Inbox task with a due date appears in Upcoming. Exact handling of reminders and repeated occurrences still needs confirmation.
 - Inbox is a capture space with Tasks, Notes, Files, and Links categories. Captured items can exist without a project and later be moved into one.
+- The Inbox Tasks category has its own add action, as shown in `35718.jpg`.
 - Preserve the reference's `Capture first, organize later` purpose and empty-state message. Brainee's official site says items may stay in Inbox indefinitely.
 
 ## Platform and data

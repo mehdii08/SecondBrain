@@ -26,3 +26,19 @@ These are copies of the screenshots shared during product discovery. File number
 | `35671.jpg` | Upcoming list, filters, and dated items |
 | `35672.jpg` | Inbox categories and empty state |
 | `35674.jpg` | Brainee app name and icon |
+| `35702.jpg` | Task detail: properties, subtasks, related content |
+| `35703.jpg` | Quick task creation sheet |
+| `35704.jpg` | Quick task date picker |
+| `35705.jpg` | Quick task time picker |
+| `35706.jpg` | Task priority choices |
+| `35707.jpg` | Task repeat choices |
+| `35708.jpg` | Task reminder choices |
+| `35709.jpg` | Task folder picker |
+| `35710.jpg` | Project and global tag picker |
+| `35711.jpg` | Link existing file to task |
+| `35712.jpg` | Link existing URL item to task |
+| `35714.jpg` | Task status choices |
+| `35715.jpg` | Custom repeat frequency |
+| `35716.jpg` | Repeat type: by due date or completion date |
+| `35717.jpg` | Custom reminder offset |
+| `35718.jpg` | Empty Inbox Tasks category |

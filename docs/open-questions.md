@@ -4,14 +4,15 @@ The documentation is sufficient to plan the product and domain boundaries. These
 
 ## Task workflow
 
-1. What fields and actions appear when opening an existing task? Capture the detail and edit views, including subtasks and linked items.
-2. Are a task's scheduled date/time and due date separate? What does each put on the Calendar and Upcoming list?
-3. How do repeat rules and multiple reminders work? What happens when a recurring task is completed or edited?
-4. Is a task's icon or color editable, or are those project/event properties only?
+1. How does the completion control relate to Done status? The status menu is now documented.
+2. Is there a separate start or scheduled date in addition to the task's due date? The screenshots show separate date and time pickers, but not a second kind of date.
+3. What happens when a recurring task is completed or edited? Custom repeat type/frequency and custom reminder offsets are now documented.
+4. How are subtasks edited and completed, and can a task have multiple linked items of the same type?
+5. Is a task's icon or color editable, or are those project/event properties only?
 
 ## Inbox and Upcoming
 
-1. Does a dated task still in Inbox appear in Upcoming and the home Calendar?
+1. Does a dated Inbox task also appear in the home Calendar? The user confirmed it appears in Upcoming.
 2. How is an Inbox item moved into a project or folder? Does it keep the same date, tags, links, and attachments?
 3. Where do overdue and undated tasks appear in Upcoming, and which events/occurrences are shown?
 

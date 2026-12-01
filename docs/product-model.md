@@ -25,6 +25,10 @@ This document records the current understanding from the initial description, sc
 - Notes, files, links, and events can exist in a project on their own and can optionally be attached to a task. Whether each type allows multiple attachments per task needs a precise rule.
 - Tasks appear on a calendar when their dates apply. The initial description mentioned a Kanban view, but it has not been found in the screenshots or Brainee's public descriptions. Start and due date behavior is still to be confirmed.
 - Brainee's public descriptions confirm subtasks, recurring tasks, and multiple reminders. They describe recurrence based on either due date or completion date.
+- The task detail screenshot shows status, priority, date, time, repeat, reminder count, tags, subtasks, and related content. See [task-workflow.md](task-workflow.md) for the observed picker options.
+- `Unsorted` in a task's folder picker means directly inside the project. Tags are divided into project tags and global tags.
+- A task can link to at least a file and a URL item at once. The linked-content picker can select an existing item or create a new one.
+- Task status choices are To Do, In Progress, Done, and Skipped. Custom recurrence can be based on due dates or completion date. A custom reminder uses an offset in days, hours, and minutes.
 
 ## Project content
 
@@ -42,6 +46,7 @@ This document records the current understanding from the initial description, sc
 - The project bottom navigation is Tasks, Notes, Files, Links, and Calendar.
 - Upcoming shows dated items from projects grouped by day, with counts and filters for project, area, and type. The screenshot contains a task and all-day items that appear to be events; the exact inclusion rules remain to be confirmed.
 - Inbox presents Tasks, Notes, Files, and Links as capture categories. Its empty state says captured items wait there until moved into a project. It is not shown as a collection of items already assigned to projects.
+- The user verified in Brainee that a task with a due date can remain in Inbox and still appear in Upcoming.
 - The initial description suggested notes, links, files, and tasks could be viewed across projects. The screenshots show project-specific tabs plus Inbox for unassigned items; a global collection of assigned items has not been confirmed.
 - A Kanban view was mentioned in the initial description but is not yet shown in these screenshots.
 
@@ -61,4 +66,3 @@ These are examples, not fixed categories or required starter content. The organi
 - Are there cross-project collections or a Kanban view in the running app?
 - How are recurring activities such as daily health tasks represented?
 - How exactly are Inbox items moved into a project? Brainee's official site confirms they may remain in Inbox indefinitely.
-- Do dated Inbox tasks appear in Upcoming before being assigned to a project?

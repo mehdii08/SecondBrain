@@ -6,14 +6,14 @@ This inventory ties the intended interface to [saved screenshots](screenshots/RE
 | --- | --- | --- | --- |
 | Projects by Area | `35617.jpg`, `35621.jpg` | Independent projects, collapsible area groups, counts, add Project/Area, home tabs. | Area creation and editing; project move/reorder interactions. |
 | New Project | `35622.jpg`–`35626.jpg` | Type picker, name, optional area, status, due date, icon, color/shade, save. | Validation, edit flow, specialized type setup. |
-| Project Tasks | `35627.jpg`, `35629.jpg`, `35630.jpg` | Task list, completion control, quick creation, add Task/Note/File/Link/Event. | Full task detail, subtasks, dates, repeat, reminders, folders, and linked items. |
+| Project Tasks | `35627.jpg`, `35629.jpg`, `35630.jpg`, `35702.jpg`–`35712.jpg`, `35714.jpg`–`35717.jpg` | Task list, quick creation, detail sheet, status/priority/date/time/repeat/reminder controls, subtasks, tags, related content. | Completion/status relationship, recurrence after edits, full subtask and link behavior. |
 | Note editor/list | `35631.jpg`, `35636.jpg` | New note editor with image/camera/format controls; project Notes tab. | Rich-text controls, autosave, attachment/link behavior. |
 | File capture/list | `35632.jpg`, `35637.jpg` | Camera, library, device-file sources; preview and storage usage. | File types, limits, rename, delete, move, and preview details. |
 | Link creation/list | `35633.jpg`, `35638.jpg` | URL, optional title/description, paste action, preview card. | Metadata errors/offline fallback and editing. |
 | Event creation | `35634.jpg`, `35635.jpg` | Title/description, all-day, start/end, repeat, reminders, color/shade. | Recurrence editor, event detail, time zones, event placement. |
 | Project Calendar | `35640.jpg` | Time grid with dated task; project bottom tab. | Event display, alternate views, drag actions. |
 | Upcoming | `35671.jpg` | Date groups with counts, task/event rows, filters, search, add, home tab. | Dated Inbox items, recurrence display, overdue/no-date placement. |
-| Inbox | `35672.jpg` | Tasks/Notes/Files/Links capture categories and empty state. | Category screens, Move to Project flow, dated task behavior. |
+| Inbox | `35672.jpg`, `35718.jpg` | Tasks/Notes/Files/Links capture categories and an Inbox Tasks screen. User verified dated Inbox tasks also appear in Upcoming. | Other category screens and Move to Project flow. |
 | App identity | `35674.jpg` | Brainee name and icon. | No product behavior. |
 
 ## Primary navigation

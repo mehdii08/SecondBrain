@@ -31,12 +31,12 @@ An optional Project relationship on Task, Note, File, or Link represents an item
 | Area | Stable ID, name, icon/color, display order; groups zero or more projects. |
 | Project | Stable ID, name, optional area ID, type (General/Trip/Journal), status, optional due date, icon, color/shade, display order. |
 | Folder | Stable ID, project ID, optional parent folder ID, name, display order. Reference descriptions say folders can nest and hold the five content types. |
-| Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, completion state, date/time, priority, tags. Repeat and reminder settings are present in Brainee; exact date fields are **to verify**. |
+| Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, tags, repeat setting, and reminders. Any separate start/scheduled date is **to verify**. |
 | Note | Stable ID, optional project ID, optional folder ID, rich content, tags. The editor supports text and embedded media. |
 | File | Stable ID, optional project ID, optional folder ID, file metadata, preview metadata, tags, and a reference to stored bytes. |
 | Link | Stable ID, optional project ID, optional folder ID, URL, optional title/description, preview image/favicon metadata, tags. |
 | Event | Stable ID, project ID **to verify as required**, optional folder ID, title, description, start/end date and time, all-day state, repeat, reminders, color/shade, tags. |
-| Tag | Stable ID, label and appearance; may be shared across projects. |
+| Tag | Stable ID, label and appearance; either project-scoped or global, as shown by the tag picker. |
 | Item relationship | A typed connection between two items, such as a task and note or file and event. Its direction, limits, and allowed type pairs are **to verify**. |
 | Reminder | An alert tied to a task or event, with a scheduled time or offset. Multiple reminders are described for tasks. |
 | Repeat rule | A recurring schedule for a task or event. Task recurrence may be based on due date or completion date. |
@@ -53,7 +53,7 @@ An optional Project relationship on Task, Note, File, or Link represents an item
 
 ## Model questions
 
-- Does an Inbox task with a date appear in Upcoming? Can an event exist in Inbox?
+- A task with a due date can remain in Inbox and appear in Upcoming, confirmed by the user. Can an event exist in Inbox?
 - Are task start date, due date, scheduled time, and reminders distinct fields?
 - What are the exact allowed cross-item links and attachment limits?
 - Do all five content types live in folders in the Android version shown?
