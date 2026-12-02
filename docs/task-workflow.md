@@ -1,6 +1,6 @@
 # Task workflow evidence
 
-This document records what the new Brainee task screenshots visibly show. It can be expanded as more screens arrive. The [screen index](screenshots/README.md) contains the saved images.
+This document records what the Brainee task screenshots visibly show. It is an evidence record; the [complete product specification](product-specification.md) defines SecondBrain behavior for gaps in the reference. The [screen index](screenshots/README.md) contains the saved images.
 
 ## Task detail
 
@@ -36,9 +36,9 @@ Screenshots `35711.jpg` and `35712.jpg` show `Link Items` pickers for existing f
 
 ## Inbox task behavior
 
-The user confirmed that an Inbox task with a due date appears in Upcoming. Whether it also appears in the home Calendar remains to be checked.
+The user confirmed that an Inbox task with a due date appears in Upcoming. Screenshot `35822.jpg` also shows a date-only Inbox task in the home Calendar's all-day row.
 
-## Still to verify
+## Brainee details not shown
 
 - How the completion control relates to Done status.
 - Whether a task can have a separate start or scheduled date in addition to its due date.

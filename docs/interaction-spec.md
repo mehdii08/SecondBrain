@@ -1,6 +1,6 @@
 # Interaction specification
 
-This document records the currently understood interaction flows. It is intentionally explicit about missing steps. **Seen** means the interaction is visible in a saved screenshot; **Confirmed** means the user tested it; **Described** means it appears in the [Brainee public descriptions](reference-research.md). Screenshot files are listed in the [index](screenshots/README.md).
+This document records observed Brainee interaction flows. It is intentionally explicit about steps not shown in the reference; **Open** here means Brainee evidence is missing, not that SecondBrain lacks a rule. The intended behavior is defined in the [complete product specification](product-specification.md). **Seen** means the interaction is visible in a saved screenshot; **Confirmed** means the user tested it; **Described** means it appears in the [Brainee public descriptions](reference-research.md). Screenshot files are listed in the [index](screenshots/README.md).
 
 ## Shared interaction patterns
 
@@ -62,6 +62,7 @@ This document records the currently understood interaction flows. It is intentio
 1. Open the Inbox home tab, then choose Tasks, Notes, Files, or Links (`35672`).
 2. Create an item in that category without assigning a project. The official site says it can remain in Inbox indefinitely.
 3. A task given a due date appears in Upcoming even while in Inbox, as the user verified.
+4. From the home Calendar, Task and Event use their usual creation sheets. Project placement defaults to Inbox and can be changed to an existing project (`35831`). An item saved in Inbox appears in Calendar and Upcoming when dated, not in Projects. Brainee's Inbox home screen only shows Tasks, Notes, Files, and Links; SecondBrain adds an Events card for unassigned events.
 
 ### Move an item into a project
 
@@ -89,7 +90,7 @@ Choose Link from a project. Paste or enter a URL; title and description are opti
 
 ### Event
 
-Choose Event from a project. Enter title and optional description, toggle All Day, set start/end date and time, repeat, reminders, color and shade (`35634`, `35635`). **Open:** validation when end precedes start, time-zone selection, recurrence exceptions, and edit/delete screens.
+Choose Event from a project or from home Calendar +. Enter title and optional description, toggle All Day, set start/end date and time, repeat, reminders, color and shade (`35634`, `35635`). On the Calendar route, Project placement defaults to Inbox (`35831`). Tapping that row opens the Move to Project sheet with Inbox, projects grouped by area, and Unsorted projects (`35835`); choose an existing project to change placement. **Open:** whether choosing a destination closes the sheet immediately or asks for confirmation, validation when end precedes start, time-zone selection, recurrence exceptions, and edit/delete screens.
 
 ## Planning surfaces
 
@@ -99,7 +100,7 @@ Open Upcoming from the home bar. Rows are grouped under dated headings with coun
 
 ### Project and home Calendar
 
-The project Calendar displays a time grid with a dated task (`35640`). The home Calendar is visible as a navigation destination but its screen is not yet captured. Brainee describes Day, 3-Day, Week, Month and possibly Year views, plus drag to create/move/resize. **Open:** which views and gestures are present in the Android version, home/project filtering, all-day lane, and Inbox-task placement.
+The project Calendar displays a time grid with a dated task (`35640`). The home Calendar view menu (`35823`) offers Day, 3-Day, Week, and Month, with 3-Day checked in the captured state. Selecting a view changes the layout (`35822`, `35824`–`35826`). The first three show a date strip, all-day row, time grid, selected date, and current-time line; Day has one wide column, 3-Day has three, and Week has seven. The Month view has a Monday-first grid and continues into the following month. A date-only Inbox task and a timed project task appear in the home Calendar, confirming Inbox tasks can appear on both Upcoming and Calendar. **Confirmed by the user:** the other header icon scrolls both date and time to now. Tapping **+** shows Task and Event choices (`35827`) and opens their usual creation sheets. Project placement defaults to Inbox and can be changed to an existing project (`35831`). See [calendar workflow evidence](calendar-workflow.md). **Open:** selected date/time prefill, navigation and gesture details, event and recurring-item rendering, and project Calendar view options.
 
 ## Specialized project types and quick capture
 

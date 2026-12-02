@@ -45,3 +45,11 @@ These are copies of the screenshots shared during product discovery. File number
 | `35723.jpg` | Long-press menu on an Inbox task |
 | `35724.jpg` | Move to Project destination sheet |
 | `35725.jpg` | Move confirmation dialog |
+| `35822.jpg` | Home Calendar with all-day Inbox task and timed project task |
+| `35823.jpg` | Home Calendar view menu: Day, 3-Day, Week, Month |
+| `35824.jpg` | Home Calendar Day view |
+| `35825.jpg` | Home Calendar Week view |
+| `35826.jpg` | Home Calendar Month view |
+| `35827.jpg` | Home Calendar add menu: Task or Event |
+| `35831.jpg` | Calendar New Event form with Project placement defaulting to Inbox |
+| `35835.jpg` | Event Project placement picker: Inbox, projects by area, Unsorted projects |

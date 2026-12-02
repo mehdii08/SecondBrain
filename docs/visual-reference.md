@@ -37,7 +37,11 @@ SecondBrain should closely match the shared Brainee Android screenshots in struc
 - Home titles are prominent and larger than section headings. Form labels such as AREA, SCHEDULE, APPEARANCE, ICON, and COLOR are small uppercase muted text (`35623`).
 - Primary rows use a strong title and a smaller secondary line. Task metadata is compact and icon-led (`35627`, `35671`).
 - Creation sheets favor generous vertical spacing and grouped white cards; quick task capture is denser and stays anchored near the bottom (`35623`, `35703`).
-- Calendar uses a compact date strip above a time grid; the selected day is blue and the current task is a colored block (`35640`).
+- The home Calendar view menu is a white popup with Day, 3-Day, Week, and Month options and a check mark on the selected option (`35823`). Day, 3-Day, and Week use a compact date strip above an all-day row and time grid. The selected date is blue, its column lightly tinted, and a blue line marks the current time (`35822`, `35824`, `35825`). The Month layout uses a Monday-first grid with compact colored entries and a blue selected-date circle (`35826`).
+- The New Event sheet includes a PLACEMENT section with a Project row and an Inbox value chip when opened from home Calendar (`35831`). SecondBrain's added Inbox Events card should use the existing Inbox card visual language; its exact grid arrangement remains a design detail.
+- The Event placement picker is a tall bottom sheet with a centered title, light blue Inbox row, tinted expandable area groups, white project rows, and an Unsorted projects section (`35835`). It matches the existing Inbox Move to Project picker (`35724`).
+- New SecondBrain surfaces (Library, Inbox Events card, Trip/Journal views, Settings, backup and language controls) should reuse the established typography, rounded white cards, pastel category colors, icon weight, bottom sheets, and blue active state. Their exact compositions are defined by the [complete product specification](product-specification.md), not represented as copied Brainee screenshots.
+- Persian uses right-to-left layout with readable mixed-direction URLs, dates, and numbers. Optional Jalali display changes formatted dates and pickers without changing task/event identity or schedule. Dark theme retains the same hierarchy and non-color status labels.
 
 ## Interaction states to document and match
 

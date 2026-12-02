@@ -1,6 +1,6 @@
-# Domain model (draft)
+# Domain model (review draft)
 
-This is the conceptual model for SecondBrain. It records relationships needed by the product; it is not a database schema. Fields marked **to verify** need a task or item detail screen before implementation. See [product decisions](decisions.md) and [Brainee research](reference-research.md).
+This is the conceptual model for SecondBrain. It records relationships needed by the [complete product specification](product-specification.md); it is not a database schema. Reference-only uncertainties are not blockers when the specification states a SecondBrain rule. See [product decisions](decisions.md) and [Brainee research](reference-research.md).
 
 ## Structure
 
@@ -15,6 +15,10 @@ erDiagram
     PROJECT o|--o{ LINK_ITEM : contains
     PROJECT o|--o{ EVENT : contains
     TASK o|--o{ TASK : subtasks
+    TASK ||--o{ TASK_OCCURRENCE : repeats_as
+    PROJECT ||--o{ JOURNAL_ENTRY : journals
+    PROJECT ||--o{ TRIP_PLACE : trip_places
+    PROJECT ||--o{ PACKING_ITEM : packing
     TASK o{--o{ TAG : labels
     NOTE o{--o{ TAG : labels
     FILE_ITEM o{--o{ TAG : labels
@@ -22,7 +26,7 @@ erDiagram
     EVENT o{--o{ TAG : labels
 ```
 
-An optional Project relationship on Task, Note, File, or Link represents an item captured in Inbox. The diagram does not show folders or cross-item links on every content type to keep it readable.
+An optional Project relationship on Task, Note, File, Link, or Event represents an unassigned item in Inbox. The diagram does not show folders or cross-item links on every content type to keep it readable.
 
 ## Entities
 
@@ -31,25 +35,30 @@ An optional Project relationship on Task, Note, File, or Link represents an item
 | Area | Stable ID, name, icon/color, display order; groups zero or more projects. |
 | Project | Stable ID, name, optional area ID, type (General/Trip/Journal), status, optional due date, icon, color/shade, display order. |
 | Folder | Stable ID, project ID, optional parent folder ID, name, display order. Reference descriptions say folders can nest and hold the five content types. |
-| Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, tags, repeat setting, and reminders. Any separate start/scheduled date is **to verify**. |
+| Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, tags, repeat setting, and reminders. SecondBrain uses no separate task start date. |
+| Task occurrence | Stable ID, series task ID, scheduled local date/time, status, completion/skip timestamp, and optional per-occurrence overrides. Completed history survives series edits. |
 | Note | Stable ID, optional project ID, optional folder ID, rich content, tags. The editor supports text and embedded media. |
 | File | Stable ID, optional project ID, optional folder ID, file metadata, preview metadata, tags, and a reference to stored bytes. |
 | Link | Stable ID, optional project ID, optional folder ID, URL, optional title/description, preview image/favicon metadata, tags. |
-| Event | Stable ID, project ID **to verify as required**, optional folder ID, title, description, start/end date and time, all-day state, repeat, reminders, color/shade, tags. |
+| Event | Stable ID, optional project ID (Calendar-created events save to Inbox when absent), optional folder ID, title, description, start/end date and time, all-day state, repeat, reminders, color/shade, tags. |
 | Tag | Stable ID, label and appearance; either project-scoped or global, as shown by the tag picker. |
-| Item relationship | A typed connection between two items, such as a task and note or file and event. Its direction, limits, and allowed type pairs are **to verify**. |
+| Item relationship | A typed many-to-many connection between two items, such as a task and note or file and event. It may cross projects and does not change item ownership. Duplicate and self-links are disallowed. |
 | Reminder | An alert tied to a task or event, with a scheduled time or offset. Multiple reminders are described for tasks. |
 | Repeat rule | A recurring schedule for a task or event. Task recurrence may be based on due date or completion date. |
+| Journal entry | Stable ID, project ID, local date, rich content, optional mood and photos; many entries may share a date. |
+| Trip place | Stable ID, project ID, name, optional address/map URL and coordinates, notes, and related content. |
+| Packing item | Stable ID, project ID, title, optional quantity/category, checked state, and display order. |
+| Backup manifest | Version, created timestamp, record counts, file manifest, and integrity information for portable export/import. This is a transfer artifact, not an ordinary project item. |
 
 ## Relationship rules
 
 - A project belongs to zero or one area. Moving it between areas changes its grouping without replacing the project or its content.
 - A folder belongs to one project. Its parent folder, when present, belongs to the same project.
-- Tasks, notes, files, and links may have no project while in Inbox. The user's intent and Brainee's description allow them to stay there indefinitely.
-- Assigning an Inbox item to a project should preserve its identity and content. This is a proposed rule to make `Move to Project` predictable; verify the exact UI behavior in Brainee.
-- Project content may exist independently and may also link to a task. A link between items does not move either item.
+- Tasks, notes, files, links, and events may have no project while in Inbox. The user confirmed that Calendar creation defaults to Inbox and can target an existing project. SecondBrain will allow an unassigned event to remain in Inbox and expose it through an Events card.
+- Assigning an Inbox item to a project preserves its identity, content, dates, attachments, and relationships. This is an accepted SecondBrain rule, whether or not Brainee implements it exactly.
+- Each content item has one home location. Related-item connections are many-to-many and may cross projects; a link between items does not move or duplicate either item.
 - A file record and its bytes are separate concepts. This keeps Android storage, browser storage, and a future remote file store behind the same application-facing operations.
-- Future accounts add ownership to these records. The initial local version has one local data space per installation; Android and web do not sync.
+- Future accounts add ownership to these records. The initial local version has one local data space per installation; Android and web do not automatically sync. Full portable backup can transfer data manually.
 
 ## Field groups and meaning
 
@@ -59,7 +68,7 @@ This list makes the domain vocabulary explicit without committing to a database 
 
 - Every area, project, folder, and content item needs a stable identifier. Moving an item changes placement, not identity.
 - A project has zero or one `area` relationship. This expresses `No area` and supports moving a project between areas.
-- A task, note, file, or link has either a project placement or an Inbox placement. Inbox is a view of unassigned items, not a special project. An event's Inbox eligibility remains open.
+- A task, note, file, link, or event has either a project placement or an Inbox placement. Inbox is a view of unassigned items, not a special project. SecondBrain adds an Events card for unassigned events, unlike the Brainee landing screen.
 - A content item placed in a folder still belongs to that folder's project. `Unsorted` within a project means no folder relationship.
 - Display order matters for areas, projects, folders, and lists because Brainee publicly describes drag reordering. The exact ordering rules need inspection.
 
@@ -67,8 +76,8 @@ This list makes the domain vocabulary explicit without committing to a database 
 
 - Project type has at least General, Trip, Journal. Project status has Idea, Planned, In Progress, Completed, Cancelled.
 - Task status has To Do, In Progress, Done, Skipped. Priority has High, Medium, Low, No Priority. The visible completion circle and Done status need one consistent rule.
-- A task has a due date with optional time in the observed form. The existence of a separate start/scheduled date remains open.
-- An event has start and end date/time plus an all-day flag. Its end should follow its start in a coherent design, but the reference validation behavior is not yet documented.
+- A task has an optional due date and optional time. SecondBrain does not add a separate task start date; events represent time ranges. Recurring tasks have one series and independently tracked occurrences.
+- An event has start and end date/time plus an all-day flag. SecondBrain requires the end to follow the start; Brainee's exact validation UI is unobserved.
 - Task and event recurrence need a rule, frequency, and occurrence behavior. Task custom repeat supports By Due Dates and By Completion Date. Reminders use preset or custom offsets relative to the relevant date/time.
 
 ### Content and relationships
@@ -77,20 +86,19 @@ This list makes the domain vocabulary explicit without committing to a database 
 - Files need metadata (name, type, byte size, preview details) and a separate reference to stored bytes. The preview and storage-usage UI depend on this metadata.
 - Links have URL, optional title and description, and optional fetched preview metadata such as image and favicon. Metadata can be unavailable while offline; exact fallback UI is open.
 - Tags have project or global scope. A content item may have multiple tags; exact per-type limits are not shown.
-- Related content is a relationship between existing items, distinct from placing them in the same project. At least one task can relate to a file and a link simultaneously; allowed type pairs and same-type multiplicity are open.
+- Related content is a many-to-many relationship between existing items, distinct from placing them in the same project. An item can relate to multiple tasks across projects. Duplicate/self links are disallowed; hierarchy cycles are disallowed for subtasks and folders.
 
 ## Derived views
 
 - **Projects by Area** groups projects by their optional area and shows counts (`35617`).
-- **Inbox** lists unassigned tasks, notes, files, and links. The user confirmed items may be moved to a project and that the same move flow applies to all four kinds.
-- **Upcoming** combines dated tasks and events by date. The user confirmed that a dated task still in Inbox appears there.
-- **Project Calendar** places dated tasks on a time grid. The home Calendar is expected to combine projects, but its exact filters and Inbox treatment are open.
+- **Inbox** lists unassigned tasks, notes, files, links, and events in SecondBrain. The Events card is an intentional addition to the Brainee reference. The user confirmed the Move to Project flow for the original visible Inbox item kinds; SecondBrain will provide it for events too.
+- **Library** combines notes, files, and links across projects and Inbox without duplicating them.
+- **Upcoming** combines dated task occurrences and events by date. Inbox items are included. Overdue and No date groups follow the complete specification.
+- **Project Calendar** places dated project tasks/events in a project-scoped calendar. **Home Calendar** combines projects and Inbox: the captured three-day view places a date-only Inbox task in an all-day row and a timed project task in the time grid (`35822`). The complete specification defines filters and event placement.
 - **Project progress** and **file storage usage** are displayed in reference screens or public descriptions; their calculation rules are open.
 
-## Model questions
+## Reference-only questions and technical details
 
-- A task with a due date can remain in Inbox and appear in Upcoming, confirmed by the user. Can an event exist in Inbox?
-- Are task start date, due date, scheduled time, and reminders distinct fields?
-- What are the exact allowed cross-item links and attachment limits?
-- Do all five content types live in folders in the Android version shown?
-- Does deleting or moving a project cascade, archive, or reassign its content?
+- Brainee's route for moving an Inbox event after saving is not shown; SecondBrain uses the Inbox Events card.
+- The exact local database schema, file format, and backup container are technical choices for implementation. They must preserve the identity, relationships, and safety rules above.
+- Brainee's precise folder and related-item limits remain unobserved; the SecondBrain rules in the complete specification govern those features.

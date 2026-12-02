@@ -30,7 +30,7 @@ The UI asks for product actions such as create project, capture task, move item,
 
 The UI should work with domain models and repository interfaces for areas, projects, tasks, notes, files, links, and events. A local implementation of those interfaces will serve the initial version. A later API implementation can use the same application-facing operations.
 
-Tasks, notes, files, and links need to support an Inbox state without a project, followed by assignment to a project. The user confirmed that a dated Inbox task appears in Upcoming and that all Inbox item types can move to a project through a long-press action and confirmation. Whether an item's other properties remain unchanged during a move still needs verification.
+Tasks, notes, files, links, and events support an Inbox state without a project, followed by assignment to a project. Moving preserves stable identity and content as an accepted product rule. Related-item relationships may cross projects and must not clone records. Upcoming, Calendar, Library, and Inbox are projections of the same records.
 
 File bytes need a storage boundary separate from file metadata, because Android device storage, browser storage, and a future remote file store have different capabilities. The application should maintain stable item identifiers and relationships so data can be migrated when accounts and synchronization are added.
 
@@ -40,13 +40,17 @@ The web presentation uses the mobile UI. On desktop browsers, a centered, phone-
 
 - Create, edit, move, search, and view local content without requiring an account or network connection. Link metadata fetching and other external lookups may use the network when available, with a documented offline fallback.
 - Persist records and file bytes across app restarts on Android and browser restarts on web. Android and web installations do not exchange data in the initial local mode.
-- Keep reminder scheduling behind a platform contract because Android notifications and browser notifications differ. The exact browser behavior must be documented before implementation.
+- Keep reminder scheduling behind a platform contract because Android notifications and browser notifications differ. The complete specification defines permission handling and browser fallback; the platform mechanism is a later technical choice.
 - Derive Upcoming and Calendar from the same task/event records so moving an item between Inbox and a project does not create duplicates.
+- Keep recurrence and occurrence state separate so completing one instance does not complete its series. Reminder scheduling responds to occurrence creation, changes, completion, permissions, and time-zone changes.
+- Provide a backup boundary for portable, versioned export/import of all records and file bytes. Validate before replacement and leave the original workspace unchanged on a failed restore.
+- Local notifications require runtime permission when reminders are first enabled. The product specifies behavior and failure states but does not choose AlarmManager or another Android scheduling mechanism yet.
+- Localization includes English and Persian/Farsi, right-to-left layout, and optional Jalali date display. Store dates independently of display calendar.
 
 ## Future backend boundary
 
 - Future accounts will attach ownership and authorization to existing records. Stable IDs, created/updated metadata, and explicit relationships will help migrate local data to an account.
-- The later remote data source will need API contracts for records, file upload/download, search, and change tracking. Sync policy, conflict resolution, offline queueing, and migrations are unresolved design topics; they are not assumed by this document.
+- The later remote data source will need API contracts for records, file upload/download, search, and change tracking. The complete specification defines the user-facing requirements for local-data migration, offline edits, and conflict recovery; the precise sync algorithm and API contract remain later technical choices.
 - Multiple users means distinct private data spaces at minimum. Shared projects or real-time collaboration have not been requested or documented.
 
 ## Monorepo boundaries
