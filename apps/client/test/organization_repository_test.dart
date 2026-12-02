@@ -9,6 +9,89 @@ import 'package:sembast/sembast_memory.dart';
 import 'package:sembast/sembast_io.dart';
 
 void main() {
+  test('task metadata and Inbox placement preserve identity', () async {
+    final database = await databaseFactoryMemory.openDatabase('task_fields');
+    addTearDown(database.close);
+    final controller = OrganizationController(
+      SembastOrganizationRepository(database),
+    );
+    await controller.initialize();
+    await controller.saveProject(
+      name: 'Health',
+      areaId: null,
+      kind: ProjectKind.general,
+      stage: ProjectStage.planned,
+      dueDate: null,
+      iconKey: 'health',
+      colorValue: 0xFF22BF69,
+      shade: 4,
+    );
+    final projectId = controller.projects.single.id;
+    await controller.createTask(
+      projectId: projectId,
+      title: 'Drink water',
+      description: 'After breakfast',
+      status: TaskStatus.inProgress,
+      priority: TaskPriority.high,
+      dueDate: '2026-12-10',
+      dueTime: '08:15',
+    );
+    final taskId = controller.tasks.single.id;
+    expect(controller.tasks.single.iconKey, 'health');
+    expect(controller.tasks.single.colorValue, 0xFF22BF69);
+    expect(controller.tasks.single.shade, 4);
+    expect(controller.tasks.single.copyWith(dueDate: null).dueTime, isNull);
+    await controller.updateTask(
+      controller.tasks.single.copyWith(projectId: null, dueTime: null),
+    );
+    final moved = controller.tasks.single;
+    expect(moved.id, taskId);
+    expect(moved.projectId, isNull);
+    expect(moved.status, TaskStatus.inProgress);
+    expect(moved.priority, TaskPriority.high);
+    expect(moved.dueDate, '2026-12-10');
+    expect(moved.dueTime, isNull);
+
+    await controller.createTask(title: 'Inbox task');
+    final inboxTask = controller.tasks.last;
+    expect(inboxTask.projectId, isNull);
+    expect(inboxTask.status, TaskStatus.toDo);
+    expect(inboxTask.priority, TaskPriority.none);
+    expect(inboxTask.colorValue, 0xFF71717A);
+    await expectLater(
+      controller.createTask(title: 'Invalid time', dueTime: '25:61'),
+      throwsArgumentError,
+    );
+    await expectLater(
+      controller.createTask(title: 'Invalid date', dueDate: '2026-02-31'),
+      throwsArgumentError,
+    );
+    expect(controller.tasks.length, 2);
+  });
+
+  test('legacy saved tasks load with their completion state', () async {
+    final database = await databaseFactoryMemory.openDatabase('legacy_task');
+    addTearDown(database.close);
+    final now = DateTime.utc(2026, 12, 2).toIso8601String();
+    await stringMapStoreFactory.store('tasks').record('old-task').put(
+      database,
+      {
+        'projectId': 'old-project',
+        'title': 'Existing task',
+        'description': '',
+        'isDone': true,
+        'createdAt': now,
+        'updatedAt': now,
+      },
+    );
+    final tasks = (await SembastOrganizationRepository(database).load()).tasks;
+    expect(tasks.single.id, 'old-task');
+    expect(tasks.single.status, TaskStatus.done);
+    expect(tasks.single.priority, TaskPriority.none);
+    expect(tasks.single.dueDate, isNull);
+    expect(tasks.single.isDone, isTrue);
+  });
+
   test('project edits and ordering survive area deletion', () async {
     final database = await databaseFactoryMemory.openDatabase(
       'milestone_one_flow',
@@ -193,6 +276,9 @@ void main() {
       projectId: controller.projects.single.id,
       title: 'Drink water',
       description: 'After breakfast',
+      priority: TaskPriority.medium,
+      dueDate: '2026-12-10',
+      dueTime: '08:15',
     );
     await controller.setTaskDone(controller.tasks.single, true);
     await SembastSettingsRepository(database).saveLanguageCode('fa');
@@ -211,6 +297,9 @@ void main() {
     expect(snapshot.tasks.single.projectId, projectId);
     expect(snapshot.tasks.single.description, 'After breakfast');
     expect(snapshot.tasks.single.isDone, isTrue);
+    expect(snapshot.tasks.single.priority, TaskPriority.medium);
+    expect(snapshot.tasks.single.dueDate, '2026-12-10');
+    expect(snapshot.tasks.single.dueTime, '08:15');
     expect(await SembastSettingsRepository(database).loadLanguageCode(), 'fa');
     await database.close();
   });

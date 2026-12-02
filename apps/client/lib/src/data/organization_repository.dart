@@ -75,8 +75,34 @@ class SembastOrganizationRepository implements OrganizationRepository {
 
   @override
   Future<void> saveTask(ProjectTask task) async {
-    if (await _projects.record(task.projectId).get(database) == null) {
+    if (task.title.trim().isEmpty) {
+      throw ArgumentError('Task title is required.');
+    }
+    if (task.projectId != null &&
+        await _projects.record(task.projectId!).get(database) == null) {
       throw StateError('The selected project no longer exists.');
+    }
+    final date = task.dueDate;
+    if (date != null) {
+      if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date)) {
+        throw ArgumentError('Invalid task due date.');
+      }
+      final parsed = DateTime.tryParse(date);
+      if (parsed == null ||
+          '${parsed.year.toString().padLeft(4, '0')}-'
+                  '${parsed.month.toString().padLeft(2, '0')}-'
+                  '${parsed.day.toString().padLeft(2, '0')}' !=
+              date) {
+        throw ArgumentError('Invalid task due date.');
+      }
+    }
+    if (task.dueTime != null &&
+        (date == null ||
+            !RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(task.dueTime!))) {
+      throw ArgumentError('A task time requires a valid due date.');
+    }
+    if (task.shade < 0 || task.shade > 5) {
+      throw ArgumentError('Invalid task shade.');
     }
     await _tasks.record(task.id).put(database, task.toMap());
   }

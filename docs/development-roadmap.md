@@ -5,8 +5,8 @@ This is the progress tracker and implementation order for building the [complete
 ## Current status
 
 - **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages pipeline; local Milestone 1 area/project creation, editing, and organization actions.
-- **Current focus:** Milestone 1 local checks are complete; its final publication check remains open while pushing and deployment are on hold at the user's request.
-- **Next:** Continue Milestone 2 task work locally, beginning with the remaining task fields and project task workflow.
+- **Current focus:** Milestone 2 task workflow locally. Milestone 1's final publication check remains open while pushing and deployment are on hold at the user's request.
+- **Next:** Build the project task capture and detail screens around the expanded task record, followed by Inbox and Upcoming.
 - **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
 
 ## How to maintain this roadmap
@@ -24,7 +24,7 @@ This is the progress tracker and implementation order for building the [complete
 - [x] Add a GitHub Actions pipeline that analyzes, builds, and deploys the Flutter web client to [GitHub Pages](https://mehdii08.github.io/SecondBrain/).
 - [x] Create this tracked roadmap and link it from the documentation index.
 
-## 1. Foundation and Projects by Area — current
+## 1. Foundation and Projects by Area — publication pending
 
 **Result:** A locally persistent Projects screen that matches the reference structure and works on Android and web.
 
@@ -38,11 +38,11 @@ This is the progress tracker and implementation order for building the [complete
 - [x] Implement moving and reordering projects, area deletion that leaves projects independent, and project archive/restore. Keep permanent deletion separate and explicit.
 - [ ] Verify persistence after restart, the accepted project/area scenario in specification §11, English/Persian layout, Android behavior, web layout, and screenshot fidelity; publish the reviewed web build.
 
-## 2. Tasks, Inbox, and Upcoming
+## 2. Tasks, Inbox, and Upcoming — current local work
 
 **Result:** A task can be captured in a project or Inbox, edited and completed, moved without losing its identity, and found by date in Upcoming.
 
-- [ ] Implement task records and repository actions for title, description, status, priority, due date/time, appearance, and placement.
+- [x] Implement task records and repository actions for title, description, status, priority, due date/time, appearance, and placement.
 - [ ] Build project Tasks list, quick capture sheet, task detail sheet, editing, validation, completion, and undo.
 - [ ] Add subtasks and the documented parent/child completion behavior.
 - [ ] Build Inbox landing and Tasks list, including capture and Move to Project with confirmation and identity preservation.
@@ -115,3 +115,4 @@ This is the progress tracker and implementation order for building the [complete
 | 2026-12-02 | Archived `35844.jpg` and added the empty Projects welcome state, localized in English and Persian. The first-area button leads to the existing area editor; saving an area reveals Projects by Area. | Analyzer, six tests, Android debug build, and Pages-path web build passed. Compared the final 393×852 web render with the reference and opened the New Area sheet from its button. [Pages deployment succeeded](https://github.com/mehdii08/SecondBrain/actions/runs/46938817045), and the [published welcome screen](https://mehdii08.github.io/SecondBrain/) opened. |
 | 2026-12-02 | Archived `35864.jpg` and `35865.jpg`. Added the dashed project action inside an empty area and the empty project Tasks card. Started the task milestone with local title/description capture, a task row, completion toggle, and persistence. | Flutter analyzer and seven tests passed; Android debug and Pages-path web builds succeeded locally. Opened both empty states in the local web preview, created a task, and verified it after reload. These changes remain local pending user approval to push and deploy; the complete task milestone remains unchecked. |
 | 2026-12-02 | Completed local Milestone 1 verification of the area/project editors and organization actions. Checked the create/edit and move/reorder/archive/restore checklist steps. | Ten local tests passed, including the accepted area/project identity and deletion flow, editor access, and reorder menus. Launched the current Android build on the emulator and visually checked Projects by Area. The previous local web preview covered empty states, creation, and persistence after reload. Final publication remains unchecked under the user's push/deploy hold. |
+| 2026-12-02 | Expanded the task record and Sembast repository to support Inbox placement, four statuses, four priorities, due date/time, inherited or overridden appearance, and identity-preserving updates. Older basic task rows still load through a completion-status fallback. | Twelve tests passed, including Inbox moves, invalid schedules, old-row compatibility, and metadata after reopening the local database. Flutter analysis, Pages-path web build, and Android debug build passed locally. A previously saved web task loaded in the new build; its completion state persisted after reload. The task editor, Inbox, and Upcoming checklist steps remain open. No push or deployment was performed. |

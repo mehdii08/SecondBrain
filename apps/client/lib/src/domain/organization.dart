@@ -176,33 +176,78 @@ class OrganizationSnapshot {
   final List<ProjectTask> tasks;
 }
 
-/// A locally stored task. Further scheduling and organization fields are added
-/// with the task milestone.
+enum TaskStatus { toDo, inProgress, done, skipped }
+
+enum TaskPriority { none, low, medium, high }
+
+/// A task belongs to one project or to Inbox when [projectId] is null.
 class ProjectTask {
   const ProjectTask({
     required this.id,
     required this.projectId,
     required this.title,
     required this.description,
-    required this.isDone,
+    this.status = TaskStatus.toDo,
+    this.priority = TaskPriority.none,
+    this.dueDate,
+    this.dueTime,
+    required this.iconKey,
+    required this.colorValue,
+    required this.shade,
     required this.createdAt,
     required this.updatedAt,
   });
 
   final String id;
-  final String projectId;
+  final String? projectId;
   final String title;
   final String description;
-  final bool isDone;
+  final TaskStatus status;
+  final TaskPriority priority;
+
+  /// Gregorian calendar date in YYYY-MM-DD form, independent of display locale.
+  final String? dueDate;
+
+  /// Local wall-clock time in HH:mm form. Only valid together with [dueDate].
+  final String? dueTime;
+  final String iconKey;
+  final int colorValue;
+  final int shade;
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  ProjectTask copyWith({bool? isDone, DateTime? updatedAt}) => ProjectTask(
+  bool get isDone => status == TaskStatus.done;
+
+  ProjectTask copyWith({
+    Object? projectId = _unchanged,
+    String? title,
+    String? description,
+    TaskStatus? status,
+    TaskPriority? priority,
+    Object? dueDate = _unchanged,
+    Object? dueTime = _unchanged,
+    String? iconKey,
+    int? colorValue,
+    int? shade,
+    DateTime? updatedAt,
+  }) => ProjectTask(
     id: id,
-    projectId: projectId,
-    title: title,
-    description: description,
-    isDone: isDone ?? this.isDone,
+    projectId: identical(projectId, _unchanged)
+        ? this.projectId
+        : projectId as String?,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    status: status ?? this.status,
+    priority: priority ?? this.priority,
+    dueDate: identical(dueDate, _unchanged) ? this.dueDate : dueDate as String?,
+    dueTime: identical(dueTime, _unchanged)
+        ? (identical(dueDate, _unchanged) || dueDate != null
+              ? this.dueTime
+              : null)
+        : dueTime as String?,
+    iconKey: iconKey ?? this.iconKey,
+    colorValue: colorValue ?? this.colorValue,
+    shade: shade ?? this.shade,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -211,7 +256,13 @@ class ProjectTask {
     'projectId': projectId,
     'title': title,
     'description': description,
-    'isDone': isDone,
+    'status': status.name,
+    'priority': priority.name,
+    'dueDate': dueDate,
+    'dueTime': dueTime,
+    'iconKey': iconKey,
+    'colorValue': colorValue,
+    'shade': shade,
     'createdAt': createdAt.toUtc().toIso8601String(),
     'updatedAt': updatedAt.toUtc().toIso8601String(),
   };
@@ -219,10 +270,23 @@ class ProjectTask {
   factory ProjectTask.fromMap(String id, Map<String, Object?> map) =>
       ProjectTask(
         id: id,
-        projectId: map['projectId'] as String,
+        projectId: map['projectId'] as String?,
         title: map['title'] as String,
         description: map['description'] as String? ?? '',
-        isDone: map['isDone'] as bool? ?? false,
+        status: TaskStatus.values.firstWhere(
+          (value) => value.name == map['status'],
+          orElse: () =>
+              map['isDone'] == true ? TaskStatus.done : TaskStatus.toDo,
+        ),
+        priority: TaskPriority.values.firstWhere(
+          (value) => value.name == map['priority'],
+          orElse: () => TaskPriority.none,
+        ),
+        dueDate: map['dueDate'] as String?,
+        dueTime: map['dueTime'] as String?,
+        iconKey: map['iconKey'] as String? ?? 'project',
+        colorValue: map['colorValue'] as int? ?? 0xFF3B82F6,
+        shade: map['shade'] as int? ?? 3,
         createdAt: DateTime.parse(map['createdAt'] as String),
         updatedAt: DateTime.parse(map['updatedAt'] as String),
       );

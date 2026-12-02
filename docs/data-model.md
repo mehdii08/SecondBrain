@@ -35,7 +35,7 @@ An optional Project relationship on Task, Note, File, Link, or Event represents 
 | Area | Stable ID, name, icon/color, display order; groups zero or more projects. |
 | Project | Stable ID, name, optional area ID, type (General/Trip/Journal), status, optional due date, icon, color/shade, display order. |
 | Folder | Stable ID, project ID, optional parent folder ID, name, display order. Reference descriptions say folders can nest and hold the five content types. |
-| Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, tags, repeat setting, and reminders. SecondBrain uses no separate task start date. |
+| Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, icon/color/shade appearance, tags, repeat setting, and reminders. SecondBrain uses no separate task start date. |
 | Task occurrence | Stable ID, series task ID, scheduled local date/time, status, completion/skip timestamp, and optional per-occurrence overrides. Completed history survives series edits. |
 | Note | Stable ID, optional project ID, optional folder ID, rich content, tags. The editor supports text and embedded media. |
 | File | Stable ID, optional project ID, optional folder ID, file metadata, preview metadata, tags, and a reference to stored bytes. |

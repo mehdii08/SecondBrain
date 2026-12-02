@@ -152,12 +152,22 @@ class OrganizationController extends ChangeNotifier {
   }
 
   Future<void> createTask({
-    required String projectId,
+    String? projectId,
     required String title,
     String description = '',
+    TaskStatus status = TaskStatus.toDo,
+    TaskPriority priority = TaskPriority.none,
+    String? dueDate,
+    String? dueTime,
+    String? iconKey,
+    int? colorValue,
+    int? shade,
   }) async {
     final trimmedTitle = title.trim();
     if (trimmedTitle.isEmpty) throw ArgumentError('Task title is required.');
+    final project = projectId == null
+        ? null
+        : projects.where((item) => item.id == projectId).firstOrNull;
     final now = DateTime.now().toUtc();
     await repository.saveTask(
       ProjectTask(
@@ -165,7 +175,13 @@ class OrganizationController extends ChangeNotifier {
         projectId: projectId,
         title: trimmedTitle,
         description: description.trim(),
-        isDone: false,
+        status: status,
+        priority: priority,
+        dueDate: dueDate,
+        dueTime: dueTime,
+        iconKey: iconKey ?? project?.iconKey ?? 'project',
+        colorValue: colorValue ?? project?.colorValue ?? 0xFF71717A,
+        shade: shade ?? project?.shade ?? 3,
         createdAt: now,
         updatedAt: now,
       ),
@@ -174,9 +190,13 @@ class OrganizationController extends ChangeNotifier {
   }
 
   Future<void> setTaskDone(ProjectTask task, bool done) async {
-    await repository.saveTask(
-      task.copyWith(isDone: done, updatedAt: DateTime.now().toUtc()),
+    await updateTask(
+      task.copyWith(status: done ? TaskStatus.done : TaskStatus.toDo),
     );
+  }
+
+  Future<void> updateTask(ProjectTask task) async {
+    await repository.saveTask(task.copyWith(updatedAt: DateTime.now().toUtc()));
     await refresh();
   }
 }
