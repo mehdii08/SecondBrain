@@ -1,0 +1,52 @@
+name: Deploy Flutter client to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/client/**
+      - .github/workflows/deploy-client.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: apps/client
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: apps/client/.fvmrc
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze client
+        run: flutter analyze
+      - name: Build web client
+        run: flutter build web --base-href /SecondBrain/
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload web build
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/client/build/web
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
