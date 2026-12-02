@@ -56,7 +56,7 @@ The web presentation uses the mobile UI. On desktop browsers, a centered, phone-
 ## Monorepo boundaries
 
 - The repository root holds shared product documentation and reference assets.
-- A future `mobile/` folder will hold the Flutter application for Android and web.
+- `apps/client/` holds the Flutter application for Android and web; its `.fvmrc` pins the SDK version.
 - A future `backend/` folder will hold server code when its API and account requirements are documented.
 - Additional folders should have a clear purpose and remain inside this repository, following the user's workspace instruction.
 

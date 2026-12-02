@@ -5,6 +5,7 @@ This directory is the home for the SecondBrain project. Planning documents and e
 ## Workspace layout
 
 - `docs/` — product ideas, requirements, architecture notes, and decisions.
-- Future application folders — `mobile/` for the Flutter app when development starts, and `backend/` when APIs and accounts are planned.
+- `apps/client/` — Flutter client for Android and web, pinned to Flutter 3.50.1 with FVM.
+- Future service folders — backend code when APIs and accounts are planned.
 
-The [documentation index](docs/README.md) contains the product decisions, requirements, data model, screen map, architecture direction, and reference screenshots. We will finish reviewing the product documentation before choosing implementation phases.
+The [documentation index](docs/README.md) contains the product decisions, requirements, data model, screen map, architecture direction, and reference screenshots. The Flutter project is scaffolded; product implementation phases remain to be chosen.
