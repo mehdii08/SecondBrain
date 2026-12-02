@@ -26,8 +26,14 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> deleteArea(String areaId) async =>
-      areas.removeWhere((value) => value.id == areaId);
+  Future<void> deleteArea(String areaId) async {
+    for (var index = 0; index < projects.length; index++) {
+      if (projects[index].areaId == areaId) {
+        projects[index] = projects[index].copyWith(areaId: null);
+      }
+    }
+    areas.removeWhere((value) => value.id == areaId);
+  }
 
   @override
   Future<void> saveProject(Project project) async {
@@ -51,6 +57,116 @@ class _MemorySettingsRepository implements SettingsRepository {
 }
 
 void main() {
+  testWidgets('project reorder menu changes order within its area', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final organization = OrganizationController(
+      _MemoryOrganizationRepository(),
+    );
+    final settings = SettingsController(_MemorySettingsRepository());
+    await organization.initialize();
+    await settings.initialize();
+    await organization.saveArea(
+      name: 'Work',
+      iconKey: 'work',
+      colorValue: 0xFF3B82F6,
+      shade: 3,
+    );
+    for (final name in ['One', 'Two']) {
+      await organization.saveProject(
+        name: name,
+        areaId: organization.areas.single.id,
+        kind: ProjectKind.general,
+        stage: ProjectStage.planned,
+        dueDate: null,
+        iconKey: 'project',
+        colorValue: 0xFF3B82F6,
+        shade: 3,
+      );
+    }
+    await tester.pumpWidget(
+      SecondBrainApp(organization: organization, settings: settings),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PopupMenuButton<String>).at(1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Move down').last);
+    await tester.pumpAndSettle();
+    expect(organization.projects.map((p) => p.name), ['Two', 'One']);
+  });
+
+  testWidgets('area and project editors remain reachable after creation', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final organization = OrganizationController(
+      _MemoryOrganizationRepository(),
+    );
+    final settings = SettingsController(_MemorySettingsRepository());
+    await organization.initialize();
+    await settings.initialize();
+    await organization.saveArea(
+      name: 'Work',
+      iconKey: 'work',
+      colorValue: 0xFF3B82F6,
+      shade: 3,
+    );
+    await organization.saveProject(
+      name: 'Vinsta',
+      areaId: organization.areas.single.id,
+      kind: ProjectKind.general,
+      stage: ProjectStage.planned,
+      dueDate: null,
+      iconKey: 'project',
+      colorValue: 0xFF3B82F6,
+      shade: 3,
+    );
+    final areaId = organization.areas.single.id;
+    final projectId = organization.projects.single.id;
+    await tester.pumpWidget(
+      SecondBrainApp(organization: organization, settings: settings),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.text('Work'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Office');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.check).first);
+    await tester.pumpAndSettle();
+    expect(organization.areas.single.id, areaId);
+    expect(organization.areas.single.name, 'Office');
+
+    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Vinsta 2');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trip').last);
+    await tester.tap(find.text('No area').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.check).first);
+    await tester.pumpAndSettle();
+    expect(organization.projects.single.id, projectId);
+    expect(organization.projects.single.name, 'Vinsta 2');
+    expect(organization.projects.single.kind, ProjectKind.trip);
+    expect(organization.projects.single.areaId, isNull);
+    expect(find.text('Vinsta 2'), findsOneWidget);
+  });
+
   testWidgets('empty area action creates a project in that area', (
     tester,
   ) async {
@@ -258,6 +374,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.longPress(find.text('Work'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Move down').last);
+    await tester.pumpAndSettle();
+    expect(organization.areas.map((a) => a.name), ['Personal', 'Work']);
+
     await tester.tap(find.byIcon(Icons.more_horiz));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Move to area').last);
@@ -265,7 +387,7 @@ void main() {
     await tester.tap(find.text('Personal').last);
     await tester.pumpAndSettle();
     expect(organization.projects.single.id, originalId);
-    expect(organization.projects.single.areaId, organization.areas.last.id);
+    expect(organization.projects.single.areaId, organization.areas.first.id);
 
     await tester.tap(find.byIcon(Icons.more_horiz));
     await tester.pumpAndSettle();
@@ -280,6 +402,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(organization.projects.single.id, originalId);
     expect(organization.projects.single.isArchived, isFalse);
+    expect(find.text('Vinsta'), findsOneWidget);
+
+    await tester.longPress(find.text('Personal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete area').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Projects in this area will become independent.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Delete').last);
+    await tester.pumpAndSettle();
+    expect(organization.areas.map((a) => a.name), ['Work']);
+    expect(organization.projects.single.id, originalId);
+    expect(organization.projects.single.areaId, isNull);
     expect(find.text('Vinsta'), findsOneWidget);
   });
 }

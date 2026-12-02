@@ -9,6 +9,78 @@ import 'package:sembast/sembast_memory.dart';
 import 'package:sembast/sembast_io.dart';
 
 void main() {
+  test('project edits and ordering survive area deletion', () async {
+    final database = await databaseFactoryMemory.openDatabase(
+      'milestone_one_flow',
+    );
+    addTearDown(database.close);
+    final controller = OrganizationController(
+      SembastOrganizationRepository(database),
+    );
+    await controller.initialize();
+    await controller.saveArea(
+      name: 'Work',
+      iconKey: 'work',
+      colorValue: 0xFF3B82F6,
+      shade: 3,
+    );
+    await controller.saveArea(
+      name: 'Personal',
+      iconKey: 'person',
+      colorValue: 0xFFA84BE8,
+      shade: 3,
+    );
+    final workId = controller.areas.first.id;
+    final personalId = controller.areas.last.id;
+    await controller.reorderAreas(controller.areas.reversed.toList());
+    expect(controller.areas.map((a) => a.id), [personalId, workId]);
+
+    for (final name in ['Vinsta', 'Tapris']) {
+      await controller.saveProject(
+        name: name,
+        areaId: workId,
+        kind: ProjectKind.general,
+        stage: ProjectStage.planned,
+        dueDate: null,
+        iconKey: 'project',
+        colorValue: 0xFF3B82F6,
+        shade: 3,
+      );
+    }
+    final vinstaId = controller.projects.first.id;
+    final taprisId = controller.projects.last.id;
+    await controller.reorderProjects(controller.projects.reversed.toList());
+    expect(controller.projects.map((p) => p.id), [taprisId, vinstaId]);
+
+    await controller.saveProject(
+      existing: controller.projects.last,
+      name: 'Vinsta 2',
+      areaId: workId,
+      kind: ProjectKind.trip,
+      stage: ProjectStage.inProgress,
+      dueDate: '2026-12-30',
+      iconKey: 'star',
+      colorValue: 0xFFFFD218,
+      shade: 5,
+    );
+    final edited = controller.projects.last;
+    expect(edited.id, vinstaId);
+    expect(edited.kind, ProjectKind.trip);
+    expect(edited.stage, ProjectStage.inProgress);
+    expect(edited.dueDate, '2026-12-30');
+    expect(edited.iconKey, 'star');
+    expect(edited.colorValue, 0xFFFFD218);
+    expect(edited.shade, 5);
+
+    await controller.deleteArea(controller.areas.last);
+    expect(controller.areas.single.id, personalId);
+    expect(controller.projects.map((p) => p.id), [taprisId, vinstaId]);
+    expect(controller.projects.every((p) => p.areaId == null), isTrue);
+    final reloaded = await SembastOrganizationRepository(database).load();
+    expect(reloaded.projects.last.name, 'Vinsta 2');
+    expect(reloaded.projects.last.dueDate, '2026-12-30');
+  });
+
   test(
     'projects keep their identity when moved or their area is deleted',
     () async {
