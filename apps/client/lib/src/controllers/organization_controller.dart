@@ -12,6 +12,7 @@ class OrganizationController extends ChangeNotifier {
 
   List<Area> areas = const [];
   List<Project> projects = const [];
+  List<ProjectTask> tasks = const [];
   bool loading = true;
   String? error;
 
@@ -29,6 +30,7 @@ class OrganizationController extends ChangeNotifier {
     final snapshot = await repository.load();
     areas = snapshot.areas;
     projects = snapshot.projects;
+    tasks = snapshot.tasks;
     error = null;
     loading = false;
     notifyListeners();
@@ -146,6 +148,35 @@ class OrganizationController extends ChangeNotifier {
         ),
       );
     }
+    await refresh();
+  }
+
+  Future<void> createTask({
+    required String projectId,
+    required String title,
+    String description = '',
+  }) async {
+    final trimmedTitle = title.trim();
+    if (trimmedTitle.isEmpty) throw ArgumentError('Task title is required.');
+    final now = DateTime.now().toUtc();
+    await repository.saveTask(
+      ProjectTask(
+        id: _uuid.v4(),
+        projectId: projectId,
+        title: trimmedTitle,
+        description: description.trim(),
+        isDone: false,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await refresh();
+  }
+
+  Future<void> setTaskDone(ProjectTask task, bool done) async {
+    await repository.saveTask(
+      task.copyWith(isDone: done, updatedAt: DateTime.now().toUtc()),
+    );
     await refresh();
   }
 }

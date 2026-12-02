@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import 'design.dart';
 import 'organization_forms.dart';
+import 'project_tasks.dart';
 
 class ProjectDetail extends StatefulWidget {
   const ProjectDetail({
@@ -21,6 +22,18 @@ class ProjectDetail extends StatefulWidget {
 
 class _ProjectDetailState extends State<ProjectDetail> {
   int selectedTab = 0;
+  bool newestTasksFirst = false;
+
+  Future<void> showTaskCapture() => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 430),
+    backgroundColor: pageColor,
+    builder: (_) => TaskCaptureSheet(
+      projectId: widget.projectId,
+      organization: widget.organization,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -67,6 +80,12 @@ class _ProjectDetailState extends State<ProjectDetail> {
           ),
           actions: [
             IconButton(
+              icon: const Icon(Icons.swap_vert),
+              tooltip: strings.sortTasks,
+              onPressed: () =>
+                  setState(() => newestTasksFirst = !newestTasksFirst),
+            ),
+            IconButton(
               icon: const Icon(Icons.more_horiz),
               tooltip: strings.edit,
               onPressed: () => showProjectEditor(
@@ -75,45 +94,63 @@ class _ProjectDetailState extends State<ProjectDetail> {
                 project: project,
               ),
             ),
+            IconButton(
+              icon: const Icon(Icons.add, size: 29),
+              tooltip: strings.newTask,
+              onPressed: showTaskCapture,
+            ),
           ],
         ),
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 38, 12, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      labels[selectedTab],
-                      style: const TextStyle(
-                        fontSize: 21,
-                        color: Color(0xFF55545B),
+        body: selectedTab == 0
+            ? ProjectTasksView(
+                tasks: widget.organization.tasks
+                    .where((task) => task.projectId == project.id)
+                    .toList(),
+                newestFirst: newestTasksFirst,
+                onAdd: showTaskCapture,
+                onToggle: (task) async {
+                  try {
+                    await widget.organization.setTaskDone(task, !task.isDone);
+                  } catch (_) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(strings.saveFailed)),
+                      );
+                    }
+                  }
+                },
+              )
+            : SafeArea(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 38, 12, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            labels[selectedTab],
+                            style: const TextStyle(
+                              fontSize: 21,
+                              color: Color(0xFF55545B),
+                            ),
+                          ),
+                          const Spacer(),
+                        ],
                       ),
-                    ),
-                    const Spacer(),
-                    if (selectedTab == 0 && project.dueDate != null)
-                      Text(
-                        MaterialLocalizations.of(context)
-                            .formatMediumDate(DateTime.parse(project.dueDate!)),
-                        style: const TextStyle(color: mutedText),
+                      const SizedBox(height: 18),
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            messages[selectedTab],
+                            style: const TextStyle(color: mutedText),
+                          ),
+                        ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                Expanded(
-                  child: Center(
-                    child: Text(
-                      messages[selectedTab],
-                      style: const TextStyle(color: mutedText),
-                    ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
+              ),
         bottomNavigationBar: SafeArea(
           top: false,
           child: Container(

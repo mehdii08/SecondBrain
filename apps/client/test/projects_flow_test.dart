@@ -10,10 +10,14 @@ import 'package:second_brain/src/domain/organization.dart';
 class _MemoryOrganizationRepository implements OrganizationRepository {
   final areas = <Area>[];
   final projects = <Project>[];
+  final tasks = <ProjectTask>[];
 
   @override
-  Future<OrganizationSnapshot> load() async =>
-      OrganizationSnapshot(areas: List.of(areas), projects: List.of(projects));
+  Future<OrganizationSnapshot> load() async => OrganizationSnapshot(
+    areas: List.of(areas),
+    projects: List.of(projects),
+    tasks: List.of(tasks),
+  );
 
   @override
   Future<void> saveArea(Area area) async {
@@ -30,6 +34,12 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
     projects.removeWhere((value) => value.id == project.id);
     projects.add(project);
   }
+
+  @override
+  Future<void> saveTask(ProjectTask task) async {
+    tasks.removeWhere((value) => value.id == task.id);
+    tasks.add(task);
+  }
 }
 
 class _MemorySettingsRepository implements SettingsRepository {
@@ -41,6 +51,69 @@ class _MemorySettingsRepository implements SettingsRepository {
 }
 
 void main() {
+  testWidgets('empty area action creates a project in that area', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final organization = OrganizationController(
+      _MemoryOrganizationRepository(),
+    );
+    final settings = SettingsController(_MemorySettingsRepository());
+    await organization.initialize();
+    await settings.initialize();
+    await organization.saveArea(
+      name: 'A1',
+      iconKey: 'work',
+      colorValue: 0xFF3B82F6,
+      shade: 3,
+    );
+    await tester.pumpWidget(
+      SecondBrainApp(organization: organization, settings: settings),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unsorted projects'), findsNothing);
+    expect(find.text('New project in A1 area'), findsOneWidget);
+    await tester.tap(find.text('A1'));
+    await tester.pumpAndSettle();
+    expect(find.text('New project in A1 area'), findsNothing);
+    await tester.tap(find.text('A1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New project in A1 area'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('General').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'p1');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.check).first);
+    await tester.pumpAndSettle();
+
+    expect(organization.projects.single.areaId, organization.areas.single.id);
+    expect(find.text('New project in A1 area'), findsNothing);
+    await tester.tap(find.text('p1'));
+    await tester.pumpAndSettle();
+    expect(find.text('No tasks in this project'), findsOneWidget);
+    expect(find.text('New Task'), findsOneWidget);
+    await tester.tap(find.text('New Task'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'First task');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Save'));
+    await tester.pumpAndSettle();
+    expect(organization.tasks.single.title, 'First task');
+    expect(
+      organization.tasks.single.projectId,
+      organization.projects.single.id,
+    );
+    expect(find.text('No tasks in this project'), findsNothing);
+    expect(find.text('First task'), findsOneWidget);
+  });
+
   testWidgets('a project can be created from the Projects screen', (
     tester,
   ) async {

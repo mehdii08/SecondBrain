@@ -6,6 +6,93 @@ const pageColor = Color(0xFFF5F4FA);
 const brandBlue = Color(0xFF1688F5);
 const mutedText = Color(0xFF777780);
 
+/// Rounded white action with the broken outline used by empty groups.
+class DashedAction extends StatelessWidget {
+  const DashedAction({super.key, required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _DashedOutlinePainter(),
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(20),
+        child: SizedBox(
+          height: 42,
+          width: double.infinity,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.add, color: brandBlue, size: 23),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF595A60),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class DashedIcon extends StatelessWidget {
+  const DashedIcon({super.key, required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _DashedOutlinePainter(radius: 24),
+    child: Container(
+      width: 84,
+      height: 84,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9F9FA),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Icon(icon, size: 37, color: const Color(0xFFCECED1)),
+    ),
+  );
+}
+
+class _DashedOutlinePainter extends CustomPainter {
+  _DashedOutlinePainter({this.radius = 20});
+
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+      );
+    final paint = Paint()
+      ..color = const Color(0xFFD4D4D8)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (final metric in path.computeMetrics()) {
+      for (double offset = 0; offset < metric.length; offset += 7) {
+        canvas.drawPath(metric.extractPath(offset, offset + 4), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 const appearanceColors = <Color>[
   Color(0xFFF0443E),
   Color(0xFFFF7917),

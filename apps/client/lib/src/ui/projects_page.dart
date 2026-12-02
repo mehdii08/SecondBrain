@@ -287,25 +287,27 @@ class _ProjectsPageState extends State<ProjectsPage> {
             else if (widget.organization.error != null)
               Center(child: Text(strings.loadFailed))
             else ...[
-              _GroupHeader(
-                title: strings.unsortedProjects,
-                count: unsorted.length,
-                expanded: unsortedExpanded,
-                onToggle: () =>
-                    setState(() => unsortedExpanded = !unsortedExpanded),
-              ),
-              if (unsortedExpanded)
-                for (final project in unsorted)
-                  _ProjectTile(
-                    project: project,
-                    onOpen: () => openProject(project),
-                    onAction: (action) => projectAction(project, action),
-                  ),
+              if (unsorted.isNotEmpty) ...[
+                _GroupHeader(
+                  title: strings.unsortedProjects,
+                  count: unsorted.length,
+                  expanded: unsortedExpanded,
+                  onToggle: () =>
+                      setState(() => unsortedExpanded = !unsortedExpanded),
+                ),
+                if (unsortedExpanded)
+                  for (final project in unsorted)
+                    _ProjectTile(
+                      project: project,
+                      onOpen: () => openProject(project),
+                      onAction: (action) => projectAction(project, action),
+                    ),
+              ],
               if (unsorted.isEmpty && widget.organization.areas.isEmpty)
                 _EmptyProjects(
                   onAdd: () => showNewProject(context, widget.organization),
                 ),
-              const SizedBox(height: 12),
+              if (unsorted.isNotEmpty) const SizedBox(height: 12),
               for (final area in widget.organization.areas) ...[
                 _AreaGroup(
                   area: area,
@@ -431,55 +433,69 @@ class _AreaGroup extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              IconButton(
-                onPressed: onToggle,
-                icon: Icon(
-                  iconFor(area.iconKey),
-                  color: shadedColor(area.colorValue, area.shade),
+          GestureDetector(
+            onLongPress: () async {
+              final action = await showModalBottomSheet<String>(
+                context: context,
+                backgroundColor: pageColor,
+                builder: (sheetContext) => SafeArea(
+                  top: false,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final (value, label) in [
+                        ('edit', strings.edit),
+                        ('up', strings.moveUp),
+                        ('down', strings.moveDown),
+                        ('delete', strings.deleteArea),
+                      ])
+                        ListTile(
+                          title: Text(label),
+                          onTap: () => Navigator.pop(sheetContext, value),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: InkWell(
-                  onTap: onToggle,
-                  child: Text(
-                    area.name,
-                    style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w600,
-                      color: Color.lerp(
-                        shadedColor(area.colorValue, area.shade),
-                        Colors.black,
-                        0.55,
-                      )!,
+              );
+              if (action != null) onAction(action);
+            },
+            child: Row(
+              children: [
+                IconButton(
+                  onPressed: onToggle,
+                  icon: Icon(
+                    iconFor(area.iconKey),
+                    color: shadedColor(area.colorValue, area.shade),
+                  ),
+                ),
+                Expanded(
+                  child: InkWell(
+                    onTap: onToggle,
+                    child: Text(
+                      area.name,
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w600,
+                        color: Color.lerp(
+                          shadedColor(area.colorValue, area.shade),
+                          Colors.black,
+                          0.55,
+                        )!,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              _CountBadge(count: projects.length),
-              IconButton(
-                onPressed: onAdd,
-                icon: const Icon(Icons.add, size: 21),
-              ),
-              PopupMenuButton<String>(
-                icon: Icon(
-                  expanded
-                      ? Icons.keyboard_arrow_down
-                      : Icons.keyboard_arrow_right,
-                ),
-                onSelected: onAction,
-                itemBuilder: (_) => [
-                  PopupMenuItem(value: 'edit', child: Text(strings.edit)),
-                  PopupMenuItem(value: 'up', child: Text(strings.moveUp)),
-                  PopupMenuItem(value: 'down', child: Text(strings.moveDown)),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Text(strings.deleteArea),
+                _CountBadge(count: projects.length),
+                IconButton(
+                  onPressed: onToggle,
+                  icon: Icon(
+                    expanded
+                        ? Icons.keyboard_arrow_down
+                        : Icons.keyboard_arrow_right,
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
           if (expanded) ...[
             for (final project in projects)
@@ -487,6 +503,18 @@ class _AreaGroup extends StatelessWidget {
                 project: project,
                 onOpen: () => onOpenProject(project),
                 onAction: (action) => onProjectAction(project, action),
+              ),
+            if (projects.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: DashedAction(
+                  label: strings.newProjectInArea(area.name),
+                  onPressed: onAdd,
+                ),
               ),
           ],
         ],

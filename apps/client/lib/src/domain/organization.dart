@@ -165,8 +165,65 @@ class Project {
 }
 
 class OrganizationSnapshot {
-  const OrganizationSnapshot({required this.areas, required this.projects});
+  const OrganizationSnapshot({
+    required this.areas,
+    required this.projects,
+    this.tasks = const [],
+  });
 
   final List<Area> areas;
   final List<Project> projects;
+  final List<ProjectTask> tasks;
+}
+
+/// A locally stored task. Further scheduling and organization fields are added
+/// with the task milestone.
+class ProjectTask {
+  const ProjectTask({
+    required this.id,
+    required this.projectId,
+    required this.title,
+    required this.description,
+    required this.isDone,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String projectId;
+  final String title;
+  final String description;
+  final bool isDone;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  ProjectTask copyWith({bool? isDone, DateTime? updatedAt}) => ProjectTask(
+    id: id,
+    projectId: projectId,
+    title: title,
+    description: description,
+    isDone: isDone ?? this.isDone,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'projectId': projectId,
+    'title': title,
+    'description': description,
+    'isDone': isDone,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+
+  factory ProjectTask.fromMap(String id, Map<String, Object?> map) =>
+      ProjectTask(
+        id: id,
+        projectId: map['projectId'] as String,
+        title: map['title'] as String,
+        description: map['description'] as String? ?? '',
+        isDone: map['isDone'] as bool? ?? false,
+        createdAt: DateTime.parse(map['createdAt'] as String),
+        updatedAt: DateTime.parse(map['updatedAt'] as String),
+      );
 }

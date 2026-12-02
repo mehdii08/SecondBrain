@@ -213,6 +213,12 @@ abstract class AppLocalizations {
   /// **'Unsorted projects'**
   String get unsortedProjects;
 
+  /// No description provided for @newProjectInArea.
+  ///
+  /// In en, this message translates to:
+  /// **'New project in {areaName} area'**
+  String newProjectInArea(String areaName);
+
   /// No description provided for @noProjects.
   ///
   /// In en, this message translates to:
@@ -488,6 +494,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No tasks yet'**
   String get noTasks;
+
+  /// No description provided for @noTasksInProject.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks in this project'**
+  String get noTasksInProject;
+
+  /// No description provided for @tasksStayHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks you add here stay on the Tasks tab. Group them later with folders.'**
+  String get tasksStayHere;
+
+  /// No description provided for @newTask.
+  ///
+  /// In en, this message translates to:
+  /// **'New Task'**
+  String get newTask;
+
+  /// No description provided for @sortTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort tasks'**
+  String get sortTasks;
+
+  /// No description provided for @taskTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs to be done?'**
+  String get taskTitleHint;
+
+  /// No description provided for @taskDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a description...'**
+  String get taskDescriptionHint;
 
   /// No description provided for @noNotes.
   ///

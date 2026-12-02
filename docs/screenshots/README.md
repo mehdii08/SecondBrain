@@ -54,3 +54,5 @@ These are copies of the screenshots shared during product discovery. File number
 | `35831.jpg` | Calendar New Event form with Project placement defaulting to Inbox |
 | `35835.jpg` | Event Project placement picker: Inbox, projects by area, Unsorted projects |
 | `35844.jpg` | Empty Projects home: welcome onboarding before any area or project exists |
+| `35864.jpg` | Empty area group: zero count and dashed New project action |
+| `35865.jpg` | Empty project Tasks tab: explanation card and New Task action |

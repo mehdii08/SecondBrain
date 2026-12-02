@@ -90,51 +90,56 @@ void main() {
     },
   );
 
-  test(
-    'areas, projects, and language survive closing and reopening the file',
-    () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'second_brain_test_',
-      );
-      addTearDown(() => directory.delete(recursive: true));
-      final path = '${directory.path}/client.db';
-      var database = await databaseFactoryIo.openDatabase(path, version: 1);
-      final controller = OrganizationController(
-        SembastOrganizationRepository(database),
-      );
-      await controller.initialize();
-      await controller.saveArea(
-        name: 'Personal',
-        iconKey: 'person',
-        colorValue: 0xFFA84BE8,
-        shade: 2,
-      );
-      await controller.saveProject(
-        name: 'Health',
-        areaId: controller.areas.single.id,
-        kind: ProjectKind.general,
-        stage: ProjectStage.inProgress,
-        dueDate: '2026-12-10',
-        iconKey: 'health',
-        colorValue: 0xFF22BF69,
-        shade: 4,
-      );
-      await SembastSettingsRepository(database).saveLanguageCode('fa');
-      final areaId = controller.areas.single.id;
-      final projectId = controller.projects.single.id;
-      await database.close();
+  test('areas, projects, tasks, and language survive closing and reopening the file', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'second_brain_test_',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final path = '${directory.path}/client.db';
+    var database = await databaseFactoryIo.openDatabase(path, version: 1);
+    final controller = OrganizationController(
+      SembastOrganizationRepository(database),
+    );
+    await controller.initialize();
+    await controller.saveArea(
+      name: 'Personal',
+      iconKey: 'person',
+      colorValue: 0xFFA84BE8,
+      shade: 2,
+    );
+    await controller.saveProject(
+      name: 'Health',
+      areaId: controller.areas.single.id,
+      kind: ProjectKind.general,
+      stage: ProjectStage.inProgress,
+      dueDate: '2026-12-10',
+      iconKey: 'health',
+      colorValue: 0xFF22BF69,
+      shade: 4,
+    );
+    await controller.createTask(
+      projectId: controller.projects.single.id,
+      title: 'Drink water',
+      description: 'After breakfast',
+    );
+    await controller.setTaskDone(controller.tasks.single, true);
+    await SembastSettingsRepository(database).saveLanguageCode('fa');
+    final areaId = controller.areas.single.id;
+    final projectId = controller.projects.single.id;
+    final taskId = controller.tasks.single.id;
+    await database.close();
 
-      database = await databaseFactoryIo.openDatabase(path, version: 1);
-      final snapshot = await SembastOrganizationRepository(database).load();
-      expect(snapshot.areas.single.id, areaId);
-      expect(snapshot.projects.single.id, projectId);
-      expect(snapshot.projects.single.areaId, areaId);
-      expect(snapshot.projects.single.dueDate, '2026-12-10');
-      expect(
-        await SembastSettingsRepository(database).loadLanguageCode(),
-        'fa',
-      );
-      await database.close();
-    },
-  );
+    database = await databaseFactoryIo.openDatabase(path, version: 1);
+    final snapshot = await SembastOrganizationRepository(database).load();
+    expect(snapshot.areas.single.id, areaId);
+    expect(snapshot.projects.single.id, projectId);
+    expect(snapshot.projects.single.areaId, areaId);
+    expect(snapshot.projects.single.dueDate, '2026-12-10');
+    expect(snapshot.tasks.single.id, taskId);
+    expect(snapshot.tasks.single.projectId, projectId);
+    expect(snapshot.tasks.single.description, 'After breakfast');
+    expect(snapshot.tasks.single.isDone, isTrue);
+    expect(await SembastSettingsRepository(database).loadLanguageCode(), 'fa');
+    await database.close();
+  });
 }

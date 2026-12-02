@@ -72,6 +72,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unsortedProjects => 'Unsorted projects';
 
   @override
+  String newProjectInArea(String areaName) {
+    return 'New project in $areaName area';
+  }
+
+  @override
   String get noProjects => 'No projects yet';
 
   @override
@@ -210,6 +215,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noTasks => 'No tasks yet';
+
+  @override
+  String get noTasksInProject => 'No tasks in this project';
+
+  @override
+  String get tasksStayHere =>
+      'Tasks you add here stay on the Tasks tab. Group them later with folders.';
+
+  @override
+  String get newTask => 'New Task';
+
+  @override
+  String get sortTasks => 'Sort tasks';
+
+  @override
+  String get taskTitleHint => 'What needs to be done?';
+
+  @override
+  String get taskDescriptionHint => 'Add a description...';
 
   @override
   String get noNotes => 'No notes yet';

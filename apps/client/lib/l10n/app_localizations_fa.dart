@@ -72,6 +72,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get unsortedProjects => 'پروژه‌های دسته‌بندی‌نشده';
 
   @override
+  String newProjectInArea(String areaName) {
+    return 'پروژه جدید در حوزه $areaName';
+  }
+
+  @override
   String get noProjects => 'هنوز پروژه‌ای ندارید';
 
   @override
@@ -209,6 +214,25 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noTasks => 'هنوز کاری نیست';
+
+  @override
+  String get noTasksInProject => 'کاری در این پروژه نیست';
+
+  @override
+  String get tasksStayHere =>
+      'کارهایی که اینجا اضافه می‌کنید در برگه کارها می‌مانند. بعداً می‌توانید آن‌ها را با پوشه‌ها گروه‌بندی کنید.';
+
+  @override
+  String get newTask => 'کار جدید';
+
+  @override
+  String get sortTasks => 'مرتب‌سازی کارها';
+
+  @override
+  String get taskTitleHint => 'چه کاری باید انجام شود؟';
+
+  @override
+  String get taskDescriptionHint => 'افزودن توضیح...';
 
   @override
   String get noNotes => 'هنوز یادداشتی نیست';

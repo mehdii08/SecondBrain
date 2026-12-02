@@ -14,8 +14,8 @@ Future<Database> openLocalDatabase() async {
     path,
     version: localSchemaVersion,
     onVersionChanged: (database, oldVersion, newVersion) async {
-      // Version 1 introduces the area, project, and settings stores. Sembast
-      // creates a store when its first record is saved.
+      // Sembast creates stores when their first records are saved. The tasks
+      // store contains optional new data and needs no migration of old rows.
       if (oldVersion > newVersion) {
         throw StateError('A newer SecondBrain database cannot be opened.');
       }

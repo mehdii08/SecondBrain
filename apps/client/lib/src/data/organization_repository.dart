@@ -7,6 +7,7 @@ abstract class OrganizationRepository {
   Future<void> saveArea(Area area);
   Future<void> deleteArea(String areaId);
   Future<void> saveProject(Project project);
+  Future<void> saveTask(ProjectTask task);
 }
 
 class SembastOrganizationRepository implements OrganizationRepository {
@@ -15,11 +16,13 @@ class SembastOrganizationRepository implements OrganizationRepository {
   final Database database;
   final _areas = stringMapStoreFactory.store('areas');
   final _projects = stringMapStoreFactory.store('projects');
+  final _tasks = stringMapStoreFactory.store('tasks');
 
   @override
   Future<OrganizationSnapshot> load() async {
     final areaRecords = await _areas.find(database);
     final projectRecords = await _projects.find(database);
+    final taskRecords = await _tasks.find(database);
     final areas =
         areaRecords
             .map((record) => Area.fromMap(record.key, record.value))
@@ -30,7 +33,12 @@ class SembastOrganizationRepository implements OrganizationRepository {
             .map((record) => Project.fromMap(record.key, record.value))
             .toList()
           ..sort((a, b) => a.order.compareTo(b.order));
-    return OrganizationSnapshot(areas: areas, projects: projects);
+    final tasks =
+        taskRecords
+            .map((record) => ProjectTask.fromMap(record.key, record.value))
+            .toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    return OrganizationSnapshot(areas: areas, projects: projects, tasks: tasks);
   }
 
   @override
@@ -63,5 +71,13 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw StateError('The selected area no longer exists.');
     }
     await _projects.record(project.id).put(database, project.toMap());
+  }
+
+  @override
+  Future<void> saveTask(ProjectTask task) async {
+    if (await _projects.record(task.projectId).get(database) == null) {
+      throw StateError('The selected project no longer exists.');
+    }
+    await _tasks.record(task.id).put(database, task.toMap());
   }
 }
