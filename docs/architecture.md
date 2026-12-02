@@ -1,6 +1,6 @@
 # Architecture direction (draft)
 
-This document describes boundaries the product needs, before package selection or implementation. The user wants complete product documentation before development and will decide release phases afterward.
+This document describes the boundaries established before implementation. The [development roadmap](development-roadmap.md) tracks the current implementation order; package choices are recorded when the relevant work begins.
 
 ## Goals
 

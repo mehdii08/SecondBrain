@@ -1,6 +1,6 @@
 # Product documentation review
 
-The [complete product specification](product-specification.md) is the intended behavior for the eventual full SecondBrain product. The [feature catalog](feature-catalog.md) maps it to Brainee screenshots and public descriptions. The [domain model](data-model.md), [screen map](screen-map.md), and [visual reference](visual-reference.md) provide implementation-facing detail. No release phase or Flutter package is selected yet.
+The [complete product specification](product-specification.md) is the intended behavior for the eventual full SecondBrain product. The [feature catalog](feature-catalog.md) maps it to Brainee screenshots and public descriptions. The [domain model](data-model.md), [screen map](screen-map.md), and [visual reference](visual-reference.md) provide implementation-facing detail. The [development roadmap](development-roadmap.md) now tracks implementation order and progress; release boundaries and Flutter package choices remain separate decisions.
 
 ## Accepted product rules
 
@@ -29,4 +29,4 @@ The [complete product specification](product-specification.md) is the intended b
 
 ## Review outcome
 
-The documents are ready for a single product review. Corrections can be made against the complete specification and this summary. Once the intended behavior is approved, documentation can be marked complete and development phases can be discussed separately.
+The documents are ready for product review. Corrections can be made against the complete specification and this summary, then reflected in the development roadmap. Implementation can proceed while the review draft remains open to corrections.

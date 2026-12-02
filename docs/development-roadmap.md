@@ -1,0 +1,113 @@
+# SecondBrain development roadmap
+
+This is the progress tracker and implementation order for building the [complete product specification](product-specification.md). It is not a set of release-date commitments. A checked item means the work is implemented **and verified**, not merely started. All unchecked items remain in the intended scope. Android is the first target; the same Flutter client also runs on web. Backend accounts and sync follow the local version.
+
+## Current status
+
+- **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages deployment.
+- **Current focus:** Milestone 1 — app foundation and Projects by Area. No Milestone 1 feature is implemented yet.
+- **Next:** Milestone 2 — tasks, Inbox task capture, and Upcoming.
+- **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
+
+## How to maintain this roadmap
+
+1. Keep one current milestone above. Mark a task `[x]` only after its behavior is checked on the relevant platform. If a task spans multiple commits, leave it unchecked until the stated result works.
+2. With each completed implementation change, update this file in the same commit: check the finished task, adjust the current focus, and append a short entry to the progress log with the verification performed. For partial work, record what is in progress without checking it.
+3. Keep the product specification as the behavior contract. If a design or scope decision changes, update the relevant specification and roadmap entries before or with the code.
+4. Each milestone closes with an Android check, a web check, and a visual comparison against the saved screenshots where a reference exists. Publish the web build through the existing Pages workflow. The checklist records any platform limitation explicitly.
+
+## 0. Completed preparation
+
+- [x] Document the complete intended product, decisions, data model, flows, and acceptance scenarios in `docs/`. The specification remains open to review corrections.
+- [x] Save the supplied screenshots in `docs/screenshots/` and index them for implementation.
+- [x] Create `apps/client/` for Android and web, pinned to Flutter 3.50.1 with FVM.
+- [x] Add a GitHub Actions pipeline that analyzes, builds, and deploys the Flutter web client to [GitHub Pages](https://mehdii08.github.io/SecondBrain/).
+- [x] Create this tracked roadmap and link it from the documentation index.
+
+## 1. Foundation and Projects by Area — current
+
+**Result:** A locally persistent Projects screen that matches the reference structure and works on Android and web.
+
+- [ ] Record the initial technical choices for state management, navigation, structured local storage, file storage, and migrations, including Android/web support and the later API boundary.
+- [ ] Establish the app shell: four home tabs, route/back behavior, phone-sized centered canvas on desktop web, and full-width phone layout.
+- [ ] Define shared visual tokens and widgets for the reference background, typography, icons, rounded surfaces, chips, sheets, and bottom navigation.
+- [ ] Set up English and Persian localization with right-to-left layout support; keep dates stored independently of display language and calendar.
+- [ ] Define stable domain IDs, timestamps, repository contracts, and a persistent local implementation with schema/version migration handling.
+- [ ] Build the Projects by Area list with expandable groups, Unsorted projects, counts, empty states, and add actions.
+- [ ] Build area and project create/edit flows, including project type, optional area, status, due date, icon, color, and shade.
+- [ ] Implement moving and reordering projects, area deletion that leaves projects independent, and project archive/restore. Keep permanent deletion separate and explicit.
+- [ ] Verify persistence after restart, the accepted project/area scenario in specification §11, English/Persian layout, Android behavior, web layout, and screenshot fidelity; publish the reviewed web build.
+
+## 2. Tasks, Inbox, and Upcoming
+
+**Result:** A task can be captured in a project or Inbox, edited and completed, moved without losing its identity, and found by date in Upcoming.
+
+- [ ] Implement task records and repository actions for title, description, status, priority, due date/time, appearance, and placement.
+- [ ] Build project Tasks list, quick capture sheet, task detail sheet, editing, validation, completion, and undo.
+- [ ] Add subtasks and the documented parent/child completion behavior.
+- [ ] Build Inbox landing and Tasks list, including capture and Move to Project with confirmation and identity preservation.
+- [ ] Build Upcoming date groups for tasks, including Inbox tasks, overdue/no-date rules, counts, and basic filters.
+- [ ] Verify task and Inbox flows on Android and web, persistence after restart, and visual fidelity; publish the web build.
+
+## 3. Events, Calendar, recurrence, and reminders
+
+**Result:** Tasks and events share consistent Upcoming and Calendar projections, including repeat rules and local reminder behavior.
+
+- [ ] Implement event records, all-day and timed creation/editing, start/end validation, color, and Inbox/project placement.
+- [ ] Add events to Upcoming and to the Inbox Events category.
+- [ ] Build home and project Calendar in Day, 3-Day, Week, and Month views, with the selected date, all-day row, time grid, current-time line, and return-to-now action.
+- [ ] Implement task and event repeat rules, separate occurrence history, due-date versus completion-date recurrence, and one-occurrence versus series edits.
+- [ ] Implement reminder rules and permission-aware local notifications on Android, with the documented browser capability/fallback behavior.
+- [ ] Verify date-only and timed placement, recurrence history, permission denial/recovery, language/calendar display stability, and the Calendar reference layouts; publish the web build.
+
+## 4. Notes, files, links, and organization
+
+**Result:** Every content type can live in Inbox or a project, move safely, and be found through its project or the app-wide Library.
+
+- [ ] Implement note editing and rich content, including the documented formatting and embedded media behavior.
+- [ ] Implement file metadata and separate byte storage, Android/browser capture, preview, export, and storage usage.
+- [ ] Implement saved links with title/description, preview metadata when available, and offline fallback.
+- [ ] Complete Inbox Notes, Files, Links, and Events lists and Move to Project for every content type.
+- [ ] Implement nested project folders, project/global tags, reorder actions, and multi-select where specified.
+- [ ] Implement many-to-many related-item links across projects without duplicating or moving records.
+- [ ] Build the app-wide Library for Notes, Files, and Links, plus search and filters across supported fields.
+- [ ] Verify the cross-project related-content and Inbox move scenarios, file-byte persistence, Android/web behavior, and visual fidelity; publish the web build.
+
+## 5. Backup, settings, and accessibility
+
+**Result:** Local data is portable and recoverable; language, display calendar, theme, and accessibility settings work throughout the app.
+
+- [ ] Implement a versioned full export containing records, relationships, settings needed to read dates, and original file bytes.
+- [ ] Implement validated Android/web import with a safety copy, explicit replacement confirmation, and no data loss on failure.
+- [ ] Complete English/Persian strings and right-to-left behavior; add optional Jalali display while keeping stored dates and Gregorian recurrence stable.
+- [ ] Add light/dark/system theme settings, text scaling, screen-reader labels, focus order, and non-color state cues.
+- [ ] Verify cross-platform backup restore, invalid-import recovery, date stability, accessibility, and Android/web presentation; publish the web build.
+
+## 6. Specialized projects and Android capture
+
+**Result:** Trip and Journal work on the shared project model, and Android capture entry points work without duplicating content.
+
+- [ ] Build Trip cover, destination, countdown, places, itinerary, packing list, and linked standard content.
+- [ ] Build Journal entries, mood, photos, timeline, Calendar access, streaks, and charts.
+- [ ] Implement switching General/Trip/Journal types without deleting shared or specialized data.
+- [ ] Add Android share-sheet capture, app-icon quick actions, and an Upcoming widget; document the appropriate web equivalents or limitations.
+- [ ] Verify specialized-data preservation, Android capture, web behavior, and the full local-product acceptance scenarios; publish the web build.
+
+## 7. Backend and multiple users — later
+
+**Result:** Accounts provide separate private workspaces and optional synchronization while preserving existing local data.
+
+- [ ] Specify and review backend API, authentication/account recovery, ownership, file storage, local-data migration, and sync/conflict behavior before choosing the backend stack.
+- [ ] Create the backend service in its own repository folder and implement private user workspaces and account lifecycle.
+- [ ] Add a remote data source behind the existing client contracts and explicit choices to upload, retain, or cancel migration of local data.
+- [ ] Implement offline edit queueing, sync, conflict recovery, and remote media transfer without silent data replacement.
+- [ ] Verify account isolation, migration, offline recovery, Android/web behavior, and end-to-end acceptance scenarios.
+
+## Progress log
+
+| Date (Asia/Tehran) | Change | Verification |
+| --- | --- | --- |
+| 2026-12-02 | Product specification and screenshot archive prepared. | Documentation index and reference files reviewed. |
+| 2026-12-02 | Flutter client scaffolded for Android and web. | `fvm flutter analyze` and `fvm flutter doctor` passed. |
+| 2026-12-02 | GitHub Pages pipeline and initial web build published. | [Workflow run succeeded](https://github.com/mehdii08/SecondBrain/actions/runs/46892348692); [live starter screen](https://mehdii08.github.io/SecondBrain/) opened. |
+| 2026-12-02 | Development roadmap created; Milestone 1 selected as current focus. | Checked against the complete specification and feature catalog. |

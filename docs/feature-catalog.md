@@ -1,6 +1,6 @@
 # Complete feature catalog
 
-This catalog maps the **eventual functional product** to Brainee evidence before release phases are chosen. The [complete product specification](product-specification.md) defines SecondBrain behavior for every feature, including gaps in the reference. The last column tracks reference details not yet observed; it is not a request for one screenshot per row or a product-specification blocker.
+This catalog maps the **eventual functional product** to Brainee evidence independently of release boundaries. The [complete product specification](product-specification.md) defines SecondBrain behavior for every feature, including gaps in the reference. The last column tracks reference details not yet observed; it is not a request for one screenshot per row or a product-specification blocker. Implementation progress is tracked in the [development roadmap](development-roadmap.md).
 
 **Evidence labels:** **Seen** = saved screenshot; **Confirmed** = user tested or decided it; **Described** = Brainee's [public site or store listing](reference-research.md); **Open** = precise behavior still needs inspection. Screenshot numbers resolve through the [index](screenshots/README.md).
 
@@ -88,4 +88,4 @@ This catalog maps the **eventual functional product** to Brainee evidence before
 
 ## Documentation rule
 
-This catalog is a scope and evidence map, not a phase plan. The [complete product specification](product-specification.md) resolves intended SecondBrain behavior where Brainee evidence is incomplete. Remaining [behavior checks](open-questions.md) are reference-only or technical refinements. The user will discuss release phases after reviewing the comprehensive documentation.
+This catalog is a scope and evidence map, not a progress tracker. The [complete product specification](product-specification.md) resolves intended SecondBrain behavior where Brainee evidence is incomplete. Remaining [behavior checks](open-questions.md) are reference-only or technical refinements. The [development roadmap](development-roadmap.md) defines implementation order and tracks verified work.

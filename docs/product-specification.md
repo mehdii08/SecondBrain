@@ -1,6 +1,6 @@
 # SecondBrain complete product specification
 
-**Status:** Review draft for the complete intended product. This is a product contract, not a release plan or a choice of Flutter packages, database, or backend stack. Development phases are intentionally undecided.
+**Status:** Review draft for the complete intended product. This is a product contract, not a release plan or a choice of Flutter packages, database, or backend stack. Implementation order and progress are tracked in the [development roadmap](development-roadmap.md).
 
 **Evidence legend:** **Reference** means visible in the [saved Brainee screenshots](screenshots/README.md) or its [public descriptions](reference-research.md). **User decision** means stated or accepted by the user. **SecondBrain rule** means a deliberate behavior specified here to close a reference gap. When reference and a SecondBrain rule differ, the SecondBrain rule defines our product.
 
@@ -163,4 +163,4 @@ The complete specification is ready for development planning when these scenario
 8. Export a full local backup including file bytes, restore it on the other supported platform, and verify IDs, links, archived projects, recurrence, and media survive. A failed import must leave the existing workspace intact.
 9. At later account introduction, preserve existing local data through an explicit migration choice and keep private workspaces separated by account.
 
-The [feature catalog](feature-catalog.md) remains the evidence inventory, [screen map](screen-map.md) and [visual reference](visual-reference.md) remain the appearance guide, and [domain model](data-model.md) records entity relationships. This specification gives the intended behavior where the reference is silent. The user's review may change any SecondBrain rule before development phases are chosen.
+The [feature catalog](feature-catalog.md) remains the evidence inventory, [screen map](screen-map.md) and [visual reference](visual-reference.md) remain the appearance guide, and [domain model](data-model.md) records entity relationships. This specification gives the intended behavior where the reference is silent. Review feedback may change a SecondBrain rule; record that change here and in the [development roadmap](development-roadmap.md).

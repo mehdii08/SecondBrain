@@ -1,6 +1,6 @@
 # Documentation status
 
-This is a documentation tracker, not a development plan. The [complete product specification](product-specification.md) and [review summary](review-summary.md) are ready for the user's product review. Release phases remain undecided until that review.
+This is a documentation tracker, not a development plan. The [complete product specification](product-specification.md) and [review summary](review-summary.md) are ready for product review. Implementation order and progress are tracked in the [development roadmap](development-roadmap.md); release boundaries remain undecided.
 
 The user accepted the consequential decisions in [documentation closure](documentation-closure.md). This table is an audit of reference coverage, not a sequence of screenshot requests or a blocker to reviewing the full specification.
 
