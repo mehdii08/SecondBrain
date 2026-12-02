@@ -1,6 +1,6 @@
 # Architecture direction (draft)
 
-This document describes the boundaries established before implementation. The [development roadmap](development-roadmap.md) tracks the current implementation order; package choices are recorded when the relevant work begins.
+This document describes the client and future service boundaries. The [development roadmap](development-roadmap.md) tracks implementation order, and [client technical decisions](technical-decisions.md) records the current package and storage choices.
 
 ## Goals
 
@@ -62,8 +62,7 @@ The web presentation uses the mobile UI. On desktop browsers, a centered, phone-
 
 ## Deferred technical choices
 
-- Flutter state management and navigation libraries.
-- Android and web local databases and file storage.
+- Browser byte storage implementation and file size limits, to be decided with the file workflows.
 - Backend stack, authentication method, API contract, and sync/conflict handling.
 - Android notification, share-sheet, widget, and browser equivalent designs.
 

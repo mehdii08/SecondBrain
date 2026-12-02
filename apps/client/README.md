@@ -13,10 +13,11 @@ Run commands from this directory:
 ```sh
 fvm flutter pub get
 fvm flutter analyze
+fvm flutter test
 fvm flutter run -d chrome
 ```
 
-Use `fvm flutter run` with an Android device or emulator selected to run on Android. The app currently contains only the minimal Flutter starter screen; product features are specified in `../../docs/product-specification.md`.
+Use `fvm flutter run` with an Android device or emulator selected to run on Android. The current client supports local areas and projects, including create/edit, move, reorder, area removal, and archive/restore. The other tabs are present as empty navigation surfaces for later milestones. Product behavior is specified in `../../docs/product-specification.md`; implementation status is in `../../docs/development-roadmap.md`.
 
 ## Web deployment
 

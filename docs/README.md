@@ -19,6 +19,7 @@ Use this folder for SecondBrain planning and design documents.
 - [Inbox workflow evidence](inbox-workflow.md) — capture and Move to Project behavior.
 - [Calendar workflow evidence](calendar-workflow.md) — home Calendar views, date placement, and view switching.
 - [Architecture direction](architecture.md) — local-first Flutter structure and future backend boundary.
+- [Client technical decisions](technical-decisions.md) — current Flutter state, navigation, persistence, localization, and migration choices.
 - [Open behavior checks](open-questions.md) — interactions to verify in the reference app.
 - [Reference screenshots](screenshots/README.md) — saved images and an index of the screens.
 - [Brainee reference research](reference-research.md) — verified feature descriptions from the app's public sources.

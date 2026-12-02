@@ -1,0 +1,235 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Persian (`fa`).
+class AppLocalizationsFa extends AppLocalizations {
+  AppLocalizationsFa([String locale = 'fa']) : super(locale);
+
+  @override
+  String get appName => 'مغز دوم';
+
+  @override
+  String get projectsByArea => 'پروژه‌ها بر اساس حوزه';
+
+  @override
+  String get projects => 'پروژه‌ها';
+
+  @override
+  String get upcoming => 'پیش رو';
+
+  @override
+  String get inbox => 'صندوق ورودی';
+
+  @override
+  String get calendar => 'تقویم';
+
+  @override
+  String get tasks => 'کارها';
+
+  @override
+  String get notes => 'یادداشت‌ها';
+
+  @override
+  String get files => 'فایل‌ها';
+
+  @override
+  String get links => 'پیوندها';
+
+  @override
+  String get unsortedProjects => 'پروژه‌های دسته‌بندی‌نشده';
+
+  @override
+  String get noProjects => 'هنوز پروژه‌ای ندارید';
+
+  @override
+  String get createFirstProject =>
+      'برای سامان دادن به کارهای مهم، یک پروژه بسازید.';
+
+  @override
+  String get addProject => 'افزودن پروژه';
+
+  @override
+  String get newProject => 'پروژه جدید';
+
+  @override
+  String get editProject => 'ویرایش پروژه';
+
+  @override
+  String get newArea => 'حوزه جدید';
+
+  @override
+  String get editArea => 'ویرایش حوزه';
+
+  @override
+  String get project => 'پروژه';
+
+  @override
+  String get area => 'حوزه';
+
+  @override
+  String get noArea => 'بدون حوزه';
+
+  @override
+  String get projectName => 'نام پروژه';
+
+  @override
+  String get areaName => 'نام حوزه';
+
+  @override
+  String get projectTypes => 'نوع پروژه';
+
+  @override
+  String get general => 'عمومی';
+
+  @override
+  String get trip => 'سفر';
+
+  @override
+  String get journal => 'روزنگار';
+
+  @override
+  String get generalDescription => 'ساختاری انعطاف‌پذیر برای هر چیز';
+
+  @override
+  String get tripDescription => 'برنامه‌ریزی و ثبت سفر';
+
+  @override
+  String get journalDescription => 'ثبت روزهای گذشته';
+
+  @override
+  String get schedule => 'زمان‌بندی';
+
+  @override
+  String get status => 'وضعیت';
+
+  @override
+  String get idea => 'ایده';
+
+  @override
+  String get planned => 'برنامه‌ریزی‌شده';
+
+  @override
+  String get inProgress => 'در حال انجام';
+
+  @override
+  String get completed => 'تکمیل‌شده';
+
+  @override
+  String get cancelled => 'لغوشده';
+
+  @override
+  String get dueDate => 'تاریخ سررسید';
+
+  @override
+  String get select => 'انتخاب';
+
+  @override
+  String get appearance => 'ظاهر';
+
+  @override
+  String get icon => 'آیکون';
+
+  @override
+  String get color => 'رنگ';
+
+  @override
+  String get shade => 'سایه‌رنگ';
+
+  @override
+  String get save => 'ذخیره';
+
+  @override
+  String get cancel => 'انصراف';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get deleteArea => 'حذف حوزه';
+
+  @override
+  String get deleteAreaMessage => 'پروژه‌های این حوزه مستقل می‌شوند.';
+
+  @override
+  String get edit => 'ویرایش';
+
+  @override
+  String get moveToArea => 'انتقال به حوزه';
+
+  @override
+  String get archive => 'بایگانی';
+
+  @override
+  String get restore => 'بازگردانی';
+
+  @override
+  String get archivedProjects => 'پروژه‌های بایگانی‌شده';
+
+  @override
+  String get noArchivedProjects => 'پروژه بایگانی‌شده‌ای نیست';
+
+  @override
+  String get moveUp => 'انتقال به بالا';
+
+  @override
+  String get moveDown => 'انتقال به پایین';
+
+  @override
+  String get noTasks => 'هنوز کاری نیست';
+
+  @override
+  String get noNotes => 'هنوز یادداشتی نیست';
+
+  @override
+  String get noFiles => 'هنوز فایلی نیست';
+
+  @override
+  String get noLinks => 'هنوز پیوندی نیست';
+
+  @override
+  String get noUpcoming => 'فعلاً چیزی در پیش نیست';
+
+  @override
+  String get noInboxItems => 'صندوق ورودی خالی است';
+
+  @override
+  String get noCalendarItems => 'هنوز مورد زمان‌بندی‌شده‌ای نیست';
+
+  @override
+  String get settings => 'تنظیمات';
+
+  @override
+  String get language => 'زبان';
+
+  @override
+  String get systemLanguage => 'زبان دستگاه';
+
+  @override
+  String get english => 'انگلیسی';
+
+  @override
+  String get persian => 'فارسی';
+
+  @override
+  String get saveFailed => 'ذخیره نشد. دوباره تلاش کنید.';
+
+  @override
+  String get loadFailed => 'داده‌های محلی بارگذاری نشدند.';
+
+  @override
+  String get nameRequired => 'نام را وارد کنید.';
+
+  @override
+  String get confirm => 'تأیید';
+
+  @override
+  String projectCount(int count) {
+    return '$count پروژه';
+  }
+}

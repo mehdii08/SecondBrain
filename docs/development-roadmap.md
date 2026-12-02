@@ -4,9 +4,9 @@ This is the progress tracker and implementation order for building the [complete
 
 ## Current status
 
-- **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages deployment.
-- **Current focus:** Milestone 1 — app foundation and Projects by Area. No Milestone 1 feature is implemented yet.
-- **Next:** Milestone 2 — tasks, Inbox task capture, and Upcoming.
+- **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages deployment; the first Milestone 1 slice: local storage, app shell, localization, and Projects by Area list.
+- **Current focus:** Finish Milestone 1 — verify all project/area editing and organization actions, then close the Android/web visual review.
+- **Next:** Milestone 2 — tasks, Inbox task capture, and Upcoming, after Milestone 1 is closed.
 - **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
 
 ## How to maintain this roadmap
@@ -28,12 +28,12 @@ This is the progress tracker and implementation order for building the [complete
 
 **Result:** A locally persistent Projects screen that matches the reference structure and works on Android and web.
 
-- [ ] Record the initial technical choices for state management, navigation, structured local storage, file storage, and migrations, including Android/web support and the later API boundary.
-- [ ] Establish the app shell: four home tabs, route/back behavior, phone-sized centered canvas on desktop web, and full-width phone layout.
-- [ ] Define shared visual tokens and widgets for the reference background, typography, icons, rounded surfaces, chips, sheets, and bottom navigation.
-- [ ] Set up English and Persian localization with right-to-left layout support; keep dates stored independently of display language and calendar.
-- [ ] Define stable domain IDs, timestamps, repository contracts, and a persistent local implementation with schema/version migration handling.
-- [ ] Build the Projects by Area list with expandable groups, Unsorted projects, counts, empty states, and add actions.
+- [x] Record the initial technical choices for state management, navigation, structured local storage, file storage, and migrations, including Android/web support and the later API boundary. Browser file-byte implementation is selected in Milestone 4.
+- [x] Establish the app shell: four home tabs, route/back behavior, phone-sized centered canvas on desktop web, and full-width phone layout.
+- [x] Define shared visual tokens and widgets for the reference background, typography, icons, rounded surfaces, chips, sheets, and bottom navigation.
+- [x] Set up English and Persian localization with right-to-left layout support; keep dates stored independently of display language and calendar.
+- [x] Define stable domain IDs, timestamps, repository contracts, and a persistent local implementation with schema/version migration handling.
+- [x] Build the Projects by Area list with expandable groups, Unsorted projects, counts, empty states, and add actions.
 - [ ] Build area and project create/edit flows, including project type, optional area, status, due date, icon, color, and shade.
 - [ ] Implement moving and reordering projects, area deletion that leaves projects independent, and project archive/restore. Keep permanent deletion separate and explicit.
 - [ ] Verify persistence after restart, the accepted project/area scenario in specification §11, English/Persian layout, Android behavior, web layout, and screenshot fidelity; publish the reviewed web build.
@@ -111,3 +111,4 @@ This is the progress tracker and implementation order for building the [complete
 | 2026-12-02 | Flutter client scaffolded for Android and web. | `fvm flutter analyze` and `fvm flutter doctor` passed. |
 | 2026-12-02 | GitHub Pages pipeline and initial web build published. | [Workflow run succeeded](https://github.com/mehdii08/SecondBrain/actions/runs/46892348692); [live starter screen](https://mehdii08.github.io/SecondBrain/) opened. |
 | 2026-12-02 | Development roadmap created; Milestone 1 selected as current focus. | Checked against the complete specification and feature catalog. |
+| 2026-12-02 | First Milestone 1 slice: local area/project storage, app shell, shared UI, English/Persian layout, Projects groups, creation/edit screens, and organization actions. | Six automated tests passed locally; Android debug APK and Pages-path web build succeeded. Created a project on Android and verified it after app restart; created one in the local web build and verified it after reload. Compared Projects and creation sheets with saved references. Full Milestone 1 verification remains open. |

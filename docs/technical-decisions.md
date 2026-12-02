@@ -1,0 +1,23 @@
+# Client technical decisions
+
+These decisions implement the [product specification](product-specification.md) through the [development roadmap](development-roadmap.md). They are local-client choices, not backend commitments.
+
+## First local version
+
+| Concern | Decision | Reason and boundary |
+| --- | --- | --- |
+| Framework | Flutter 3.50.1 through FVM | One Android-first client with a mobile-sized web presentation. |
+| UI state | Flutter `ChangeNotifier` controllers | The first slice has a small shared state surface. Controllers expose domain actions and notify views after repository writes. More specialized state can be introduced when tasks, calendar projections, and sync need it. |
+| Navigation | Flutter `Navigator` and `MaterialPageRoute`; bottom-tab state stays in the home shell | Project detail is a route; the home tabs retain their state. The navigation layer does not depend on database records. |
+| Structured local data | Sembast stores on Android and Sembast web storage in the browser | Both support the same repository implementation. Android opens an app-documents database file; web uses IndexedDB through `sembast_web`. Data remains separate per installation until backup or later sync exists. |
+| Schema changes | Open with an explicit database version; implement each future version change in `onVersionChanged` | Version 1 introduces area, project, and settings stores. Reject opening a newer database with older code. Future migrations must transform records without changing stable IDs and must be tested with prior-version fixtures. A portable safety copy belongs to the backup milestone. |
+| Identifiers and dates | UUID v4 IDs; UTC creation/update timestamps; project due date as `YYYY-MM-DD` | Identity survives moves and archive/restore. Date-only values have no timezone or locale interpretation in storage. Display language and the later Jalali option only affect rendering. |
+| Localization | Flutter generated ARB localizations, English and Persian | Locale is stored as a preference or follows the device; Flutter supplies right-to-left layout for Persian. Gregorian display remains the default. |
+| File bytes | Separate `FileStorage` contract from structured record repositories | For the file milestone, store bytes in app-private storage on Android and browser persistent storage on web. Keep metadata and stable IDs in the structured store. Select and test a browser byte-storage implementation when file limits and import/export flows are implemented; do not put large bytes in area/project records. |
+| Future API | Repository interfaces and domain models are the client-facing boundary | A remote repository can be added after backend ownership, migration, and sync rules are designed. The first client requires no account or network. |
+
+## Current limits
+
+- The first slice persists areas, projects, and language settings. Task, content, event, file-byte, and reminder stores are later roadmap items.
+- The project page exposes empty content tabs to establish navigation. Creation inside those tabs begins in later milestones.
+- Project reordering currently writes each position sequentially. Before introducing multi-device sync, make order changes an explicit batch operation with conflict behavior.

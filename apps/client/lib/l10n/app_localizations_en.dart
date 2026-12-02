@@ -1,0 +1,236 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'SecondBrain';
+
+  @override
+  String get projectsByArea => 'Projects by Area';
+
+  @override
+  String get projects => 'Projects';
+
+  @override
+  String get upcoming => 'Upcoming';
+
+  @override
+  String get inbox => 'Inbox';
+
+  @override
+  String get calendar => 'Calendar';
+
+  @override
+  String get tasks => 'Tasks';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get files => 'Files';
+
+  @override
+  String get links => 'Links';
+
+  @override
+  String get unsortedProjects => 'Unsorted projects';
+
+  @override
+  String get noProjects => 'No projects yet';
+
+  @override
+  String get createFirstProject =>
+      'Create a project to organize what matters to you.';
+
+  @override
+  String get addProject => 'Add project';
+
+  @override
+  String get newProject => 'New Project';
+
+  @override
+  String get editProject => 'Edit Project';
+
+  @override
+  String get newArea => 'New Area';
+
+  @override
+  String get editArea => 'Edit Area';
+
+  @override
+  String get project => 'Project';
+
+  @override
+  String get area => 'Area';
+
+  @override
+  String get noArea => 'No area';
+
+  @override
+  String get projectName => 'Project name';
+
+  @override
+  String get areaName => 'Area name';
+
+  @override
+  String get projectTypes => 'Project types';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get trip => 'Trip';
+
+  @override
+  String get journal => 'Journal';
+
+  @override
+  String get generalDescription => 'A flexible setup for anything';
+
+  @override
+  String get tripDescription => 'Plan and remember a journey';
+
+  @override
+  String get journalDescription => 'Write about the days that happened';
+
+  @override
+  String get schedule => 'Schedule';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get idea => 'Idea';
+
+  @override
+  String get planned => 'Planned';
+
+  @override
+  String get inProgress => 'In Progress';
+
+  @override
+  String get completed => 'Completed';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String get dueDate => 'Due Date';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get icon => 'Icon';
+
+  @override
+  String get color => 'Color';
+
+  @override
+  String get shade => 'Shade';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleteArea => 'Delete area';
+
+  @override
+  String get deleteAreaMessage =>
+      'Projects in this area will become independent.';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get moveToArea => 'Move to area';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get archivedProjects => 'Archived projects';
+
+  @override
+  String get noArchivedProjects => 'No archived projects';
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get noTasks => 'No tasks yet';
+
+  @override
+  String get noNotes => 'No notes yet';
+
+  @override
+  String get noFiles => 'No files yet';
+
+  @override
+  String get noLinks => 'No links yet';
+
+  @override
+  String get noUpcoming => 'Nothing upcoming yet';
+
+  @override
+  String get noInboxItems => 'Nothing in your Inbox yet';
+
+  @override
+  String get noCalendarItems => 'No scheduled items yet';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get systemLanguage => 'System language';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get persian => 'Persian';
+
+  @override
+  String get saveFailed => 'Could not save. Please try again.';
+
+  @override
+  String get loadFailed => 'Could not load local data.';
+
+  @override
+  String get nameRequired => 'Enter a name.';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String projectCount(int count) {
+    return '$count projects';
+  }
+}

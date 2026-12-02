@@ -1,0 +1,200 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:second_brain/main.dart';
+import 'package:second_brain/src/controllers/organization_controller.dart';
+import 'package:second_brain/src/controllers/settings_controller.dart';
+import 'package:second_brain/src/data/organization_repository.dart';
+import 'package:second_brain/src/data/settings_repository.dart';
+import 'package:second_brain/src/domain/organization.dart';
+
+class _MemoryOrganizationRepository implements OrganizationRepository {
+  final areas = <Area>[];
+  final projects = <Project>[];
+
+  @override
+  Future<OrganizationSnapshot> load() async =>
+      OrganizationSnapshot(areas: List.of(areas), projects: List.of(projects));
+
+  @override
+  Future<void> saveArea(Area area) async {
+    areas.removeWhere((value) => value.id == area.id);
+    areas.add(area);
+  }
+
+  @override
+  Future<void> deleteArea(String areaId) async =>
+      areas.removeWhere((value) => value.id == areaId);
+
+  @override
+  Future<void> saveProject(Project project) async {
+    projects.removeWhere((value) => value.id == project.id);
+    projects.add(project);
+  }
+}
+
+class _MemorySettingsRepository implements SettingsRepository {
+  @override
+  Future<String?> loadLanguageCode() async => null;
+
+  @override
+  Future<void> saveLanguageCode(String? languageCode) async {}
+}
+
+void main() {
+  testWidgets('a project can be created from the Projects screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final organization = OrganizationController(
+      _MemoryOrganizationRepository(),
+    );
+    final settings = SettingsController(_MemorySettingsRepository());
+    await organization.initialize();
+    await settings.initialize();
+
+    await tester.pumpWidget(
+      SecondBrainApp(organization: organization, settings: settings),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Projects by Area'), findsOneWidget);
+
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Project').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('General').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Wish list');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.check).first);
+    await tester.pumpAndSettle();
+
+    expect(organization.projects.single.name, 'Wish list');
+    expect(organization.projects.single.areaId, isNull);
+    expect(find.text('Wish list'), findsOneWidget);
+  });
+
+  testWidgets('an area is created and Persian switches the layout to RTL', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final organization = OrganizationController(
+      _MemoryOrganizationRepository(),
+    );
+    final settings = SettingsController(_MemorySettingsRepository());
+    await organization.initialize();
+    await settings.initialize();
+    await tester.pumpWidget(
+      SecondBrainApp(organization: organization, settings: settings),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Area').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Personal');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.check).first);
+    await tester.pumpAndSettle();
+    expect(organization.areas.single.name, 'Personal');
+    expect(find.text('Personal'), findsOneWidget);
+
+    await organization.saveProject(
+      name: 'Health',
+      areaId: organization.areas.single.id,
+      kind: ProjectKind.general,
+      stage: ProjectStage.planned,
+      dueDate: null,
+      iconKey: 'health',
+      colorValue: 0xFF22BF69,
+      shade: 3,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Health'), findsOneWidget);
+    await tester.tap(find.text('Personal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Health'), findsNothing);
+    await tester.tap(find.text('Personal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Health'), findsOneWidget);
+
+    await settings.setLanguageCode('fa');
+    await tester.pumpAndSettle();
+    final title = find.text('پروژه‌ها بر اساس حوزه');
+    expect(title, findsOneWidget);
+    expect(Directionality.of(tester.element(title)), TextDirection.rtl);
+  });
+
+  testWidgets('moving and archiving a project keep its ID', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final organization = OrganizationController(
+      _MemoryOrganizationRepository(),
+    );
+    final settings = SettingsController(_MemorySettingsRepository());
+    await organization.initialize();
+    await settings.initialize();
+    await organization.saveArea(
+      name: 'Work',
+      iconKey: 'work',
+      colorValue: 0xFF3B82F6,
+      shade: 3,
+    );
+    await organization.saveArea(
+      name: 'Personal',
+      iconKey: 'person',
+      colorValue: 0xFFA84BE8,
+      shade: 3,
+    );
+    await organization.saveProject(
+      name: 'Vinsta',
+      areaId: organization.areas.first.id,
+      kind: ProjectKind.general,
+      stage: ProjectStage.planned,
+      dueDate: null,
+      iconKey: 'project',
+      colorValue: 0xFF3B82F6,
+      shade: 3,
+    );
+    final originalId = organization.projects.single.id;
+    await tester.pumpWidget(
+      SecondBrainApp(organization: organization, settings: settings),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Move to area').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Personal').last);
+    await tester.pumpAndSettle();
+    expect(organization.projects.single.id, originalId);
+    expect(organization.projects.single.areaId, organization.areas.last.id);
+
+    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive').last);
+    await tester.pumpAndSettle();
+    expect(organization.projects.single.isArchived, isTrue);
+    expect(find.text('Vinsta'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Restore').last);
+    await tester.pumpAndSettle();
+    expect(organization.projects.single.id, originalId);
+    expect(organization.projects.single.isArchived, isFalse);
+    expect(find.text('Vinsta'), findsOneWidget);
+  });
+}
