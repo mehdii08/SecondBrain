@@ -18,6 +18,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectsByArea => 'Projects by Area';
 
   @override
+  String get welcomeTitle => 'Welcome to Second Brain';
+
+  @override
+  String get welcomeDescription =>
+      'A calm home for everything you\'re working on — organized into Areas and Projects.';
+
+  @override
+  String get areasInfoTitle => 'Areas';
+
+  @override
+  String get areasInfoDescription =>
+      'Broad parts of your life like Work, Health, or Travel.';
+
+  @override
+  String get projectsInfoTitle => 'Projects';
+
+  @override
+  String get projectsInfoDescription =>
+      'Goals that live inside an area, with their tasks, notes, and events.';
+
+  @override
+  String get createFirstArea => 'Create your first area';
+
+  @override
+  String get startByCreatingArea => 'Start by creating your first area.';
+
+  @override
   String get projects => 'Projects';
 
   @override

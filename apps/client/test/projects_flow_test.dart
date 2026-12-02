@@ -54,6 +54,12 @@ void main() {
     final settings = SettingsController(_MemorySettingsRepository());
     await organization.initialize();
     await settings.initialize();
+    await organization.saveArea(
+      name: 'Personal',
+      iconKey: 'person',
+      colorValue: 0xFFA84BE8,
+      shade: 3,
+    );
 
     await tester.pumpWidget(
       SecondBrainApp(organization: organization, settings: settings),
@@ -95,10 +101,14 @@ void main() {
       SecondBrainApp(organization: organization, settings: settings),
     );
     await tester.pumpAndSettle();
-
-    await tester.tap(find.byType(PopupMenuButton<String>).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Area').last);
+    expect(find.text('Welcome to Second Brain'), findsOneWidget);
+    expect(find.text('Areas'), findsOneWidget);
+    expect(find.text('Projects'), findsWidgets);
+    expect(find.text('Start by creating your first area.'), findsOneWidget);
+    expect(find.text('Projects by Area'), findsNothing);
+    expect(find.byType(PopupMenuButton<String>), findsNothing);
+    expect(find.byTooltip('Settings'), findsOneWidget);
+    await tester.tap(find.text('Create your first area'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Personal');
     tester.testTextInput.hide();
@@ -106,6 +116,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.check).first);
     await tester.pumpAndSettle();
     expect(organization.areas.single.name, 'Personal');
+    expect(find.text('Welcome to Second Brain'), findsNothing);
+    expect(find.text('Projects by Area'), findsOneWidget);
     expect(find.text('Personal'), findsOneWidget);
 
     await organization.saveProject(

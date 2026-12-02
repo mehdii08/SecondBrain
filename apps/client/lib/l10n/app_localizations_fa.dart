@@ -18,6 +18,33 @@ class AppLocalizationsFa extends AppLocalizations {
   String get projectsByArea => 'پروژه‌ها بر اساس حوزه';
 
   @override
+  String get welcomeTitle => 'به مغز دوم خوش آمدید';
+
+  @override
+  String get welcomeDescription =>
+      'خانه‌ای آرام برای همه کارهایی که در دست دارید؛ سامان‌یافته در حوزه‌ها و پروژه‌ها.';
+
+  @override
+  String get areasInfoTitle => 'حوزه‌ها';
+
+  @override
+  String get areasInfoDescription =>
+      'بخش‌های کلی زندگی شما، مانند کار، سلامت یا سفر.';
+
+  @override
+  String get projectsInfoTitle => 'پروژه‌ها';
+
+  @override
+  String get projectsInfoDescription =>
+      'هدف‌هایی درون یک حوزه، همراه با کارها، یادداشت‌ها و رویدادهایشان.';
+
+  @override
+  String get createFirstArea => 'اولین حوزه خود را بسازید';
+
+  @override
+  String get startByCreatingArea => 'با ساختن اولین حوزه خود شروع کنید.';
+
+  @override
   String get projects => 'پروژه‌ها';
 
   @override

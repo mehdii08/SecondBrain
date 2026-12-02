@@ -53,3 +53,4 @@ These are copies of the screenshots shared during product discovery. File number
 | `35827.jpg` | Home Calendar add menu: Task or Event |
 | `35831.jpg` | Calendar New Event form with Project placement defaulting to Inbox |
 | `35835.jpg` | Event Project placement picker: Inbox, projects by area, Unsorted projects |
+| `35844.jpg` | Empty Projects home: welcome onboarding before any area or project exists |

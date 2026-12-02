@@ -111,6 +111,54 @@ abstract class AppLocalizations {
   /// **'Projects by Area'**
   String get projectsByArea;
 
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Second Brain'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A calm home for everything you\'re working on — organized into Areas and Projects.'**
+  String get welcomeDescription;
+
+  /// No description provided for @areasInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas'**
+  String get areasInfoTitle;
+
+  /// No description provided for @areasInfoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Broad parts of your life like Work, Health, or Travel.'**
+  String get areasInfoDescription;
+
+  /// No description provided for @projectsInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get projectsInfoTitle;
+
+  /// No description provided for @projectsInfoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals that live inside an area, with their tasks, notes, and events.'**
+  String get projectsInfoDescription;
+
+  /// No description provided for @createFirstArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first area'**
+  String get createFirstArea;
+
+  /// No description provided for @startByCreatingArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Start by creating your first area.'**
+  String get startByCreatingArea;
+
   /// No description provided for @projects.
   ///
   /// In en, this message translates to:

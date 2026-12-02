@@ -4,6 +4,7 @@ This inventory ties the intended interface to [saved screenshots](screenshots/RE
 
 | Screen or flow | Brainee evidence | Intended behavior or observed layout | Reference detail not shown |
 | --- | --- | --- | --- |
+| Empty Projects home | `35844.jpg` | Before any area or project exists, show the welcome illustration, Areas/Projects explanation, Create your first area action, settings, and four home tabs. The normal grouped list appears after the first area is saved. | None for this captured state. |
 | Projects by Area | `35617.jpg`, `35621.jpg` | Independent projects, collapsible area groups, counts, add Project/Area, home tabs. | Area creation and editing; project move/reorder interactions. |
 | New Project | `35622.jpg`–`35626.jpg` | Type picker, name, optional area, status, due date, icon, color/shade, save. | Validation, edit flow, specialized type setup. |
 | Project Tasks | `35627.jpg`, `35629.jpg`, `35630.jpg`, `35702.jpg`–`35712.jpg`, `35714.jpg`–`35717.jpg` | Task list, quick creation, detail sheet, status/priority/date/time/repeat/reminder controls, subtasks, tags, related content. | Completion/status relationship, recurrence after edits, full subtask and link behavior. |

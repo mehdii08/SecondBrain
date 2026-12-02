@@ -8,6 +8,7 @@ SecondBrain should closely match the shared Brainee Android screenshots in struc
 - Home navigation has four destinations: Projects, Upcoming, Inbox, Calendar. Project navigation has five: Tasks, Notes, Files, Links, Calendar. Active destinations use blue icon/text and a soft blue rounded highlight (`35617`, `35627`, `35636`–`35640`, `35671`, `35672`).
 - Top bars use a back or settings action at left/right according to context, plus compact outline icon actions. Screen titles are large and left aligned on home screens, while creation sheets center their titles (`35617`, `35623`, `35702`).
 - On Android, the layout fills the phone. On a desktop browser, it remains a centered phone-sized canvas with empty surroundings; see [product decisions](decisions.md). Phone browsers use the full viewport.
+- The empty Projects home (`35844`) is a distinct onboarding composition. It keeps only the settings action in the top right, then centers a white rounded square with a blue two-page outline above the welcome title and two-line muted explanation. Below, one white rounded card explains Areas and Projects in two rows with purple and blue icon tiles. A full-width bright-blue **Create your first area** button and centered muted prompt follow. The four-tab bottom navigation remains visible. The normal Projects title, Unsorted header, and add menu appear only after content exists.
 
 ## Reusable surfaces
 

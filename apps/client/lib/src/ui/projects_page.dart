@@ -5,6 +5,7 @@ import '../controllers/organization_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../domain/organization.dart';
 import 'design.dart';
+import 'empty_projects_home.dart';
 import 'organization_forms.dart';
 import 'project_detail.dart';
 
@@ -231,6 +232,15 @@ class _ProjectsPageState extends State<ProjectsPage> {
     animation: widget.organization,
     builder: (context, _) {
       final strings = AppLocalizations.of(context);
+      if (!widget.organization.loading &&
+          widget.organization.error == null &&
+          widget.organization.areas.isEmpty &&
+          widget.organization.projects.isEmpty) {
+        return EmptyProjectsHome(
+          onSettings: openSettings,
+          onCreateArea: () => showAreaEditor(context, widget.organization),
+        );
+      }
       final active = widget.organization.projects
           .where((item) => !item.isArchived)
           .toList();
