@@ -5,8 +5,8 @@ This is the progress tracker and implementation order for building the [complete
 ## Current status
 
 - **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages pipeline; local Milestone 1 area/project creation, editing, and organization actions.
-- **Current focus:** Milestone 3 Calendar and event workflow. Home and project Calendar share local Day, 3-Day, Week, and Month views with project-scoped content and project-default creation. Events also appear in Upcoming and the Inbox Events category. Calendar project/area/type/status filters are implemented and checked in the local web preview. Android review is paused at the user's request; full content/interaction comparison, recurrence, and reminders remain open.
-- **Next:** Continue Milestone 3 with recurrence and local reminders. Resume Android review when the user asks.
+- **Current focus:** Milestone 3 recurrence foundation. Calendar project/area/type/status filters are implemented and checked in the local web preview. Android review is paused at the user's request. Optional recurrence rules now persist on task/event series records, and a Gregorian date generator handles supported intervals and month-end/leap-day clamping; editors, occurrence history/projections, and series scopes remain open.
+- **Next:** Add repeat controls and occurrence projections to task/event workflows, then local reminders. Resume Android review when the user asks.
 - **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
 
 ## How to maintain this roadmap
@@ -57,7 +57,11 @@ This is the progress tracker and implementation order for building the [complete
 - [ ] Implement event records, all-day and timed creation/editing, start/end validation, color, and Inbox/project placement.
 - [ ] Add events to Upcoming and to the Inbox Events category. Web behavior is verified locally; Android verification remains.
 - [ ] Build home and project Calendar in Day, 3-Day, Week, and Month views, with the selected date, all-day row, time grid, current-time line, and return-to-now action. Home and project views plus home project/area/type/status filters and project type/status filters are implemented and checked on web. Android verification and full visual/interaction review remain; Android checks are paused at the user's request.
-- [ ] Implement task and event repeat rules, separate occurrence history, due-date versus completion-date recurrence, and one-occurrence versus series edits.
+- [ ] Implement task and event repeat rules and occurrence behavior:
+  - [ ] Persist optional series rules and calculate calendar dates for daily, weekday, weekly, monthly, yearly, and custom intervals, including month-end and leap-day clamping.
+  - [ ] Add the documented repeat choices to task/event editors; completion-date basis is available for tasks, while events repeat by scheduled dates.
+  - [ ] Project occurrences consistently in Upcoming and Calendar; keep occurrence status and date/title exceptions separate from the series record.
+  - [ ] Offer This occurrence / Entire series choices for recurring-item edits and deletion, preserving completed history.
 - [ ] Implement reminder rules and permission-aware local notifications on Android, with the documented browser capability/fallback behavior.
 - [ ] Verify date-only and timed placement, recurrence history, permission denial/recovery, language/calendar display stability, and the Calendar reference layouts; publish the web build.
 
@@ -134,3 +138,4 @@ This is the progress tracker and implementation order for building the [complete
 | 2026-12-03 | Added Events to the Inbox landing and Events category, and included dated events in Upcoming alongside tasks. Inbox events can be created, opened, edited, and moved to a project. | `fvm flutter analyze` and `fvm flutter build web` passed. In a separate local web origin, created an event and verified that it appeared in Upcoming and Inbox → Events. Android verification remains open. No tests, push, or deployment performed. |
 | 2026-12-03 | Connected each project's Calendar tab to the shared Day, 3-Day, Week, and Month calendar, scoped to that project. Task and Event creation from a project Calendar default to the project. | `fvm flutter analyze` and `fvm flutter build web` passed. In a separate local web origin, created a project, opened its Calendar, verified the calendar layout, and confirmed the Event sheet selected that project by default; the saved event appeared in the project Calendar. Type/status filters and Android verification remain open. No tests, push, or deployment performed. |
 | 2026-12-03 | Added Calendar filters for project (including Inbox), area (including No area), content type, and task status on the home Calendar; project Calendar supports type and task-status filters within its project. | `fvm flutter analyze` and `fvm flutter build web` passed. In the local web preview, created a sample event, confirmed it rendered with Events selected, and opened the filter sheet plus area and status choices. Android checks skipped at the user's request. No tests, push, or deployment performed. |
+| 2026-12-03 | Started recurrence foundation: added optional repeat-rule fields to task/event records and a shared Gregorian date generator for presets and custom intervals. Bumped the local schema to version 2; records without a repeat field default to no rule. | `fvm flutter analyze` and `fvm flutter build web` passed. Repeat controls, occurrence history/projections, and recurrence behavior review remain open; no browser migration smoke check was performed for this data-only slice. No tests, push, or deployment performed. |

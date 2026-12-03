@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../data/organization_repository.dart';
 import '../domain/organization.dart';
+import '../domain/recurrence.dart';
 
 class OrganizationController extends ChangeNotifier {
   OrganizationController(this.repository);
@@ -162,6 +163,7 @@ class OrganizationController extends ChangeNotifier {
     TaskPriority priority = TaskPriority.none,
     String? dueDate,
     String? dueTime,
+    RecurrenceRule? recurrenceRule,
     String? iconKey,
     int? colorValue,
     int? shade,
@@ -190,6 +192,7 @@ class OrganizationController extends ChangeNotifier {
         priority: priority,
         dueDate: dueDate,
         dueTime: dueTime,
+        recurrenceRule: recurrenceRule,
         iconKey: iconKey ?? project?.iconKey ?? 'project',
         colorValue: colorValue ?? project?.colorValue ?? 0xFF71717A,
         shade: shade ?? project?.shade ?? 3,
@@ -221,6 +224,7 @@ class OrganizationController extends ChangeNotifier {
     String? startTime,
     String? endTime,
     int? timeZoneOffsetMinutes,
+    RecurrenceRule? recurrenceRule,
     int? colorValue,
     int shade = 3,
   }) async {
@@ -242,6 +246,7 @@ class OrganizationController extends ChangeNotifier {
         timeZoneOffsetMinutes: allDay
             ? 0
             : timeZoneOffsetMinutes ?? DateTime.now().timeZoneOffset.inMinutes,
+        recurrenceRule: recurrenceRule,
         colorValue: colorValue ?? project?.colorValue ?? 0xFF3B82F6,
         shade: shade,
         createdAt: now,

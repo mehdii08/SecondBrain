@@ -1,6 +1,7 @@
 import 'package:sembast/sembast.dart';
 
 import '../domain/organization.dart';
+import '../domain/recurrence.dart';
 
 abstract class OrganizationRepository {
   Future<OrganizationSnapshot> load();
@@ -91,6 +92,15 @@ class SembastOrganizationRepository implements OrganizationRepository {
     if (task.title.trim().isEmpty) {
       throw ArgumentError('Task title is required.');
     }
+    if (task.recurrenceRule != null && !task.recurrenceRule!.isValid) {
+      throw ArgumentError('Repeat interval must be positive.');
+    }
+    if (task.recurrenceRule != null && task.dueDate == null) {
+      throw ArgumentError('A repeating task needs a starting date.');
+    }
+    if (task.parentTaskId != null && task.recurrenceRule != null) {
+      throw ArgumentError('Subtasks cannot repeat independently.');
+    }
     if (task.projectId != null &&
         await _projects.record(task.projectId!).get(database) == null) {
       throw StateError('The selected project no longer exists.');
@@ -133,6 +143,11 @@ class SembastOrganizationRepository implements OrganizationRepository {
   Future<void> saveEvent(CalendarEvent event) async {
     if (event.title.trim().isEmpty) {
       throw ArgumentError('Event title is required.');
+    }
+    if (event.recurrenceRule != null &&
+        (!event.recurrenceRule!.isValid ||
+            event.recurrenceRule!.basis != RecurrenceBasis.dueDate)) {
+      throw ArgumentError('Events repeat by their scheduled dates.');
     }
     if (event.projectId != null &&
         await _projects.record(event.projectId!).get(database) == null) {
