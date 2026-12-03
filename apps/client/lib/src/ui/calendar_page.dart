@@ -227,10 +227,13 @@ class _CalendarPageState extends State<CalendarPage> {
                       ),
                       _buildAllDayRow(context, strings, constraints.maxWidth),
                       Expanded(
-                        child: _buildTimeGrid(
-                          context,
-                          localizations,
-                          constraints.maxWidth,
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _buildTimeGrid(
+                            context,
+                            localizations,
+                            constraints.maxWidth,
+                          ),
                         ),
                       ),
                     ],
@@ -248,25 +251,60 @@ class _CalendarPageState extends State<CalendarPage> {
     final monday = _monday(_selectedDate);
     final days = List.generate(7, (i) => monday.add(Duration(days: i)));
     final weekdays = localizations.narrowWeekdays;
+    final today = _day(DateTime.now());
+    final rangeEnd = _selectedDate.add(const Duration(days: 3));
     return SizedBox(
       height: 58,
       child: Row(
         children: [
           for (final date in days)
             Expanded(
-              child: InkWell(
-                onTap: () => setState(() => _selectedDate = date),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(weekdays[(date.weekday) % 7]),
-                    const SizedBox(height: 3),
-                    _DateCircle(
-                      label: '${date.day}',
-                      selected: _day(date) == _selectedDate,
+              child: Builder(
+                builder: (context) {
+                  final isInThreeDayRange =
+                      _view == _CalendarView.threeDay &&
+                      !date.isBefore(_selectedDate) &&
+                      date.isBefore(rangeEnd);
+                  final isToday = _day(date) == today;
+                  final isSelected = _day(date) == _selectedDate;
+                  return InkWell(
+                    onTap: () => setState(() => _selectedDate = date),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: isInThreeDayRange
+                            ? const Color(0xFFE2E2E8)
+                            : null,
+                        borderRadius: BorderRadius.horizontal(
+                          left: isInThreeDayRange && isSelected
+                              ? const Radius.circular(20)
+                              : Radius.zero,
+                          right:
+                              isInThreeDayRange &&
+                                  _day(date) ==
+                                      _day(
+                                        rangeEnd.subtract(
+                                          const Duration(days: 1),
+                                        ),
+                                      )
+                              ? const Radius.circular(20)
+                              : Radius.zero,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(weekdays[(date.weekday) % 7]),
+                          const SizedBox(height: 3),
+                          _DateCircle(
+                            label: '${date.day}',
+                            selected: isToday || isSelected,
+                            selectedColor: isToday ? brandBlue : Colors.black,
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
         ],
@@ -327,7 +365,12 @@ class _CalendarPageState extends State<CalendarPage> {
                   ),
                   _DateCircle(
                     label: '${date.day}',
-                    selected: _day(date) == _selectedDate,
+                    selected:
+                        _day(date) == _selectedDate ||
+                        _day(date) == _day(DateTime.now()),
+                    selectedColor: _day(date) == _day(DateTime.now())
+                        ? brandBlue
+                        : Colors.black,
                   ),
                 ],
               ),
@@ -452,7 +495,7 @@ class _CalendarPageState extends State<CalendarPage> {
                 children: [
                   for (var hour = _firstHour; hour <= _lastHour; hour++)
                     Positioned(
-                      top: (hour - _firstHour) * _hourHeight - 8,
+                      top: (hour - _firstHour) * _hourHeight + 4,
                       left: 8,
                       child: Text(
                         localizations.formatTimeOfDay(
@@ -644,7 +687,7 @@ class _CalendarPageState extends State<CalendarPage> {
     );
     return ListView(
       key: ValueKey('month-${month.year}-${month.month}'),
-      padding: const EdgeInsetsDirectional.only(bottom: 12),
+      padding: const EdgeInsetsDirectional.only(bottom: 24),
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
@@ -779,6 +822,7 @@ class _CalendarPageState extends State<CalendarPage> {
               child: _DateCircle(
                 label: '${date.day}',
                 selected: isToday || isSelected,
+                selectedColor: isToday ? brandBlue : Colors.black,
                 muted: !sameMonth,
                 small: true,
               ),
@@ -812,11 +856,13 @@ class _DateCircle extends StatelessWidget {
     required this.selected,
     this.muted = false,
     this.small = false,
+    this.selectedColor = brandBlue,
   });
   final String label;
   final bool selected;
   final bool muted;
   final bool small;
+  final Color selectedColor;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -824,7 +870,7 @@ class _DateCircle extends StatelessWidget {
     height: small ? 28 : 32,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: selected ? brandBlue : null,
+      color: selected ? selectedColor : null,
       shape: BoxShape.circle,
     ),
     child: Text(

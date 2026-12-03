@@ -56,3 +56,4 @@ These are copies of the screenshots shared during product discovery. File number
 | `35844.jpg` | Empty Projects home: welcome onboarding before any area or project exists |
 | `35864.jpg` | Empty area group: zero count and dashed New project action |
 | `35865.jpg` | Empty project Tasks tab: explanation card and New Task action |
+| `35948.jpg` | Home Calendar: selected non-today date, 3-Day range, and timed-grid viewport |
