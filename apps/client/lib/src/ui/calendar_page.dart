@@ -78,7 +78,6 @@ class _CalendarPageState extends State<CalendarPage> {
         ),
       };
     });
-    _scrollToTime();
   }
 
   void _goToNow() {
@@ -207,16 +206,37 @@ class _CalendarPageState extends State<CalendarPage> {
             ),
           ],
         ),
-        body: _view == _CalendarView.month
-            ? _buildMonth(context, localizations)
-            : Column(
-                children: [
-                  _buildDateStrip(context, localizations),
-                  _buildDayHeaders(context, localizations),
-                  _buildAllDayRow(context, strings),
-                  Expanded(child: _buildTimeGrid(context, localizations)),
-                ],
-              ),
+        body: LayoutBuilder(
+          builder: (context, constraints) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragEnd: (details) {
+              final velocity = details.primaryVelocity;
+              if (velocity != null && velocity != 0) {
+                _shift(velocity < 0 ? 1 : -1);
+              }
+            },
+            child: _view == _CalendarView.month
+                ? _buildMonth(context, localizations, constraints.maxWidth)
+                : Column(
+                    children: [
+                      _buildDateStrip(context, localizations),
+                      _buildDayHeaders(
+                        context,
+                        localizations,
+                        constraints.maxWidth,
+                      ),
+                      _buildAllDayRow(context, strings, constraints.maxWidth),
+                      Expanded(
+                        child: _buildTimeGrid(
+                          context,
+                          localizations,
+                          constraints.maxWidth,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
       );
     },
   );
@@ -228,36 +248,28 @@ class _CalendarPageState extends State<CalendarPage> {
     final monday = _monday(_selectedDate);
     final days = List.generate(7, (i) => monday.add(Duration(days: i)));
     final weekdays = localizations.narrowWeekdays;
-    return GestureDetector(
-      onHorizontalDragEnd: (details) {
-        if (details.primaryVelocity == null || details.primaryVelocity == 0) {
-          return;
-        }
-        _shift(details.primaryVelocity! < 0 ? 1 : -1);
-      },
-      child: SizedBox(
-        height: 58,
-        child: Row(
-          children: [
-            for (final date in days)
-              Expanded(
-                child: InkWell(
-                  onTap: () => setState(() => _selectedDate = date),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(weekdays[(date.weekday) % 7]),
-                      const SizedBox(height: 3),
-                      _DateCircle(
-                        label: '${date.day}',
-                        selected: _day(date) == _selectedDate,
-                      ),
-                    ],
-                  ),
+    return SizedBox(
+      height: 58,
+      child: Row(
+        children: [
+          for (final date in days)
+            Expanded(
+              child: InkWell(
+                onTap: () => setState(() => _selectedDate = date),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(weekdays[(date.weekday) % 7]),
+                    const SizedBox(height: 3),
+                    _DateCircle(
+                      label: '${date.day}',
+                      selected: _day(date) == _selectedDate,
+                    ),
+                  ],
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -265,11 +277,15 @@ class _CalendarPageState extends State<CalendarPage> {
   Widget _buildDayHeaders(
     BuildContext context,
     MaterialLocalizations localizations,
+    double width,
   ) {
     final dates = _visibleDates;
-    final width = MediaQuery.sizeOf(context).width;
     final gutter = 56.0;
     final columnWidth = (width - gutter) / dates.length;
+    final monthYear = localizations.formatMonthYear(_selectedDate).split(' ');
+    final shortMonth = monthYear.first.length > 3
+        ? monthYear.first.substring(0, 3)
+        : monthYear.first;
     return SizedBox(
       height: 58,
       child: Row(
@@ -281,8 +297,9 @@ class _CalendarPageState extends State<CalendarPage> {
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(start: 10),
                 child: Text(
-                  localizations.formatMonthYear(_selectedDate),
-                  style: const TextStyle(fontSize: 12, color: mutedText),
+                  '$shortMonth\n${monthYear.last}',
+                  maxLines: 2,
+                  style: const TextStyle(fontSize: 10, color: mutedText),
                 ),
               ),
             ),
@@ -359,9 +376,12 @@ class _CalendarPageState extends State<CalendarPage> {
   String _dateKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-  Widget _buildAllDayRow(BuildContext context, AppLocalizations strings) {
+  Widget _buildAllDayRow(
+    BuildContext context,
+    AppLocalizations strings,
+    double width,
+  ) {
     final dates = _visibleDates;
-    final width = MediaQuery.sizeOf(context).width;
     final gutter = 56.0;
     final col = (width - gutter) / dates.length;
     return SizedBox(
@@ -409,9 +429,9 @@ class _CalendarPageState extends State<CalendarPage> {
   Widget _buildTimeGrid(
     BuildContext context,
     MaterialLocalizations localizations,
+    double width,
   ) {
     final dates = _visibleDates;
-    final width = MediaQuery.sizeOf(context).width;
     final gutter = 56.0;
     final col = (width - gutter) / dates.length;
     final totalHeight = (_lastHour - _firstHour) * _hourHeight;
@@ -613,10 +633,10 @@ class _CalendarPageState extends State<CalendarPage> {
   Widget _buildMonth(
     BuildContext context,
     MaterialLocalizations localizations,
+    double width,
   ) {
     final month = DateTime(_selectedDate.year, _selectedDate.month, 1);
-    final totalWidth = MediaQuery.sizeOf(context).width;
-    final col = totalWidth / 7;
+    final col = width / 7;
     final weekdays = localizations.narrowWeekdays;
     final months = List.generate(
       3,
