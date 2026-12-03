@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 
 import 'dart:async';
 
 import 'l10n/app_localizations.dart';
 import 'src/controllers/organization_controller.dart';
 import 'src/controllers/settings_controller.dart';
+import 'src/data/attachment_storage.dart';
 import 'src/data/local_database.dart';
 import 'src/data/organization_repository.dart';
 import 'src/data/settings_repository.dart';
@@ -21,6 +23,7 @@ Future<void> main() async {
     final organization = OrganizationController(
       SembastOrganizationRepository(database),
       reminders: reminders,
+      attachmentStorage: createLocalAttachmentStorage(database),
     );
     final settings = SettingsController(SembastSettingsRepository(database));
     await Future.wait([organization.initialize(), settings.initialize()]);
@@ -73,6 +76,7 @@ class SecondBrainApp extends StatelessWidget {
       localizationsDelegates: const [
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
+        FlutterQuillLocalizations.delegate,
       ],
       theme: ThemeData(
         useMaterial3: true,

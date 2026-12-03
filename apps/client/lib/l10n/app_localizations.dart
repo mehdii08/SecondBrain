@@ -216,7 +216,7 @@ abstract class AppLocalizations {
   /// No description provided for @noteTitleRequired.
   ///
   /// In en, this message translates to:
-  /// **'Write at least one line before saving.'**
+  /// **'Add some text or an image before saving.'**
   String get noteTitleRequired;
 
   /// No description provided for @noNotesInProject.
@@ -279,17 +279,17 @@ abstract class AppLocalizations {
   /// **'Format text'**
   String get formatText;
 
-  /// No description provided for @noteMediaNextStep.
+  /// No description provided for @photoNote.
   ///
   /// In en, this message translates to:
-  /// **'Photo and camera attachments are coming in the Files step.'**
-  String get noteMediaNextStep;
+  /// **'Photo note'**
+  String get photoNote;
 
-  /// No description provided for @noteFormattingNextStep.
+  /// No description provided for @attachmentFailed.
   ///
   /// In en, this message translates to:
-  /// **'Rich text formatting is coming in the next Notes step.'**
-  String get noteFormattingNextStep;
+  /// **'Could not add that image. Check that it is available and try again.'**
+  String get attachmentFailed;
 
   /// No description provided for @files.
   ///

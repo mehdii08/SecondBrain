@@ -4,16 +4,22 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../data/organization_repository.dart';
+import '../data/attachment_storage_contract.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence.dart';
 import '../domain/recurrence_projection.dart';
 import '../services/reminder_service.dart';
 
 class OrganizationController extends ChangeNotifier {
-  OrganizationController(this.repository, {this.reminders});
+  OrganizationController(
+    this.repository, {
+    this.reminders,
+    this.attachmentStorage,
+  });
 
   final OrganizationRepository repository;
   final ReminderService? reminders;
+  final AttachmentStorage? attachmentStorage;
   final _uuid = const Uuid();
 
   List<Area> areas = const [];
@@ -21,6 +27,7 @@ class OrganizationController extends ChangeNotifier {
   List<ProjectTask> tasks = const [];
   List<Note> notes = const [];
   List<NoteDraft> noteDrafts = const [];
+  List<StoredAttachment> attachments = const [];
   List<CalendarEvent> events = const [];
   List<RecurrenceOccurrence> occurrences = const [];
   bool loading = true;
@@ -43,6 +50,7 @@ class OrganizationController extends ChangeNotifier {
     tasks = snapshot.tasks;
     notes = snapshot.notes;
     noteDrafts = snapshot.noteDrafts;
+    attachments = snapshot.attachments;
     events = snapshot.events;
     occurrences = snapshot.occurrences;
     error = null;
@@ -154,6 +162,8 @@ class OrganizationController extends ChangeNotifier {
       id: noteId ?? _uuid.v4(),
       projectId: note?.projectId ?? projectId,
       content: note?.content ?? '',
+      richContent: note?.richContent,
+      attachmentIds: note?.attachmentIds ?? const [],
       createdAt: note?.createdAt ?? now,
       updatedAt: now,
     );
@@ -164,13 +174,9 @@ class OrganizationController extends ChangeNotifier {
     return draft;
   }
 
-  Future<void> saveNoteDraft(NoteDraft draft, String content) async {
-    final next = draft.copyWith(
-      content: content,
-      updatedAt: DateTime.now().toUtc(),
-    );
-    await repository.saveNoteDraft(next);
-    noteDrafts = [...noteDrafts.where((item) => item.id != next.id), next]
+  Future<void> saveNoteDraft(NoteDraft draft) async {
+    await repository.saveNoteDraft(draft);
+    noteDrafts = [...noteDrafts.where((item) => item.id != draft.id), draft]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
   }
 
@@ -182,6 +188,8 @@ class OrganizationController extends ChangeNotifier {
         id: draft.id,
         projectId: draft.projectId,
         content: draft.content,
+        richContent: draft.richContent,
+        attachmentIds: draft.attachmentIds,
         createdAt: previous?.createdAt ?? draft.createdAt,
         updatedAt: now,
       ),
@@ -190,8 +198,57 @@ class OrganizationController extends ChangeNotifier {
   }
 
   Future<void> updateNote(Note note) async {
+    final oldNote = notes.where((item) => item.id == note.id).firstOrNull;
+    if (oldNote != null && oldNote.projectId != note.projectId) {
+      final linkedIds = oldNote.attachmentIds.toSet();
+      for (final attachment in attachments) {
+        if (linkedIds.contains(attachment.id)) {
+          await repository.saveAttachment(
+            attachment.copyWith(
+              projectId: note.projectId,
+              updatedAt: DateTime.now().toUtc(),
+            ),
+          );
+        }
+      }
+    }
     await repository.saveNote(note.copyWith(updatedAt: DateTime.now().toUtc()));
     await refresh();
+  }
+
+  Future<StoredAttachment> addImageAttachment({
+    required String fileName,
+    required String mimeType,
+    required Uint8List bytes,
+    required String? projectId,
+  }) async {
+    final storage = attachmentStorage;
+    if (storage == null) {
+      throw StateError('Local attachment storage is not configured.');
+    }
+    if (projectId != null &&
+        !projects.any((project) => project.id == projectId)) {
+      throw StateError('The selected project no longer exists.');
+    }
+    final now = DateTime.now().toUtc();
+    final attachment = StoredAttachment(
+      id: _uuid.v4(),
+      projectId: projectId,
+      fileName: fileName,
+      mimeType: mimeType,
+      sizeBytes: bytes.length,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await storage.put(attachment.id, bytes);
+    try {
+      await repository.saveAttachment(attachment);
+    } catch (_) {
+      await storage.delete(attachment.id);
+      rethrow;
+    }
+    await refresh();
+    return attachment;
   }
 
   Future<void> discardNoteDraft(NoteDraft draft) async {

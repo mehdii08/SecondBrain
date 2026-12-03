@@ -72,7 +72,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notePlaceholder => 'Write something...';
 
   @override
-  String get noteTitleRequired => 'Write at least one line before saving.';
+  String get noteTitleRequired => 'Add some text or an image before saving.';
 
   @override
   String get noNotesInProject => 'No notes in this project';
@@ -105,12 +105,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formatText => 'Format text';
 
   @override
-  String get noteMediaNextStep =>
-      'Photo and camera attachments are coming in the Files step.';
+  String get photoNote => 'Photo note';
 
   @override
-  String get noteFormattingNextStep =>
-      'Rich text formatting is coming in the next Notes step.';
+  String get attachmentFailed =>
+      'Could not add that image. Check that it is available and try again.';
 
   @override
   String get files => 'Files';

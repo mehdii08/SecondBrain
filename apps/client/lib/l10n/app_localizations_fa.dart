@@ -72,7 +72,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get notePlaceholder => 'چیزی بنویسید...';
 
   @override
-  String get noteTitleRequired => 'برای ذخیره دست‌کم یک خط بنویسید.';
+  String get noteTitleRequired =>
+      'پیش از ذخیره، متنی بنویسید یا عکسی اضافه کنید.';
 
   @override
   String get noNotesInProject => 'یادداشتی در این پروژه نیست';
@@ -105,12 +106,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get formatText => 'قالب‌بندی متن';
 
   @override
-  String get noteMediaNextStep =>
-      'افزودن عکس و دوربین در مرحلهٔ فایل‌ها اضافه می‌شود.';
+  String get photoNote => 'یادداشت تصویری';
 
   @override
-  String get noteFormattingNextStep =>
-      'قالب‌بندی متن در مرحلهٔ بعدی یادداشت‌ها اضافه می‌شود.';
+  String get attachmentFailed =>
+      'افزودن تصویر انجام نشد. در دسترس بودن آن را بررسی و دوباره تلاش کنید.';
 
   @override
   String get files => 'فایل‌ها';

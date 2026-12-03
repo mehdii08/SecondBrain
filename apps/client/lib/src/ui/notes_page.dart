@@ -1,7 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:flutter_quill/flutter_quill.dart' as quill;
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/attachment_storage_contract.dart';
 import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
@@ -163,6 +168,8 @@ class _NoteEntry {
 
   DateTime get updatedAt => note?.updatedAt ?? draft!.updatedAt;
   String get content => note?.content ?? draft!.content;
+  bool get hasAttachments =>
+      (note?.attachmentIds ?? draft!.attachmentIds).isNotEmpty;
   bool get isDraft => note == null;
 }
 
@@ -176,14 +183,17 @@ class _NoteRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final contentLines = entry.content
+    final visibleContent = _cleanPlainText(entry.content);
+    final contentLines = visibleContent
         .split('\n')
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty)
         .toList();
     final title = entry.isDraft
-        ? (contentLines.isEmpty ? strings.newNote : contentLines.first)
-        : entry.note!.title;
+        ? (contentLines.isEmpty
+              ? (entry.hasAttachments ? strings.photoNote : strings.newNote)
+              : contentLines.first)
+        : (entry.note!.title.isEmpty ? strings.photoNote : entry.note!.title);
     final preview = contentLines.length > 1
         ? contentLines.skip(1).take(2).join(' ')
         : contentLines.firstOrNull ?? '';
@@ -246,7 +256,9 @@ class NoteEditorSheet extends StatefulWidget {
 }
 
 class _NoteEditorSheetState extends State<NoteEditorSheet> {
-  late final TextEditingController textController;
+  late final quill.QuillController documentController;
+  late final String savedBaseline;
+  late final _LocalAttachmentEmbedBuilder attachmentEmbedBuilder;
   late NoteDraft currentDraft;
   Timer? saveTimer;
   Future<void> pendingWrites = Future<void>.value();
@@ -254,56 +266,123 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
   bool closing = false;
   bool allowPop = false;
 
-  Future<void> _popSheet() async {
-    if (!mounted) return;
-    setState(() => allowPop = true);
-    await WidgetsBinding.instance.endOfFrame;
-    if (mounted) Navigator.pop(context);
-  }
-
   @override
   void initState() {
     super.initState();
     currentDraft = widget.draft;
-    textController = TextEditingController(text: currentDraft.content);
-    textController.addListener(_scheduleDraftWrite);
+    documentController = quill.QuillController(
+      document: _documentFor(
+        richContent: currentDraft.richContent,
+        plainContent: currentDraft.content,
+      ),
+      selection: const TextSelection.collapsed(offset: 0),
+    );
+    savedBaseline = _encodeDocument(
+      widget.note == null
+          ? quill.Document()
+          : _documentFor(
+              richContent: widget.note!.richContent,
+              plainContent: widget.note!.content,
+            ),
+    );
+    attachmentEmbedBuilder = _LocalAttachmentEmbedBuilder(
+      widget.organization.attachmentStorage,
+    );
+    documentController.addListener(_scheduleDraftWrite);
   }
 
   @override
   void dispose() {
     saveTimer?.cancel();
-    textController.removeListener(_scheduleDraftWrite);
-    if (textController.text != currentDraft.content) {
-      unawaited(_enqueueDraftWrite(textController.text));
+    documentController.removeListener(_scheduleDraftWrite);
+    if (_encodeDocument(documentController.document) !=
+            currentDraft.richContent ||
+        _plainText(documentController.document) != currentDraft.content) {
+      unawaited(_enqueueDraftWrite());
     }
-    textController.dispose();
+    documentController.dispose();
     super.dispose();
+  }
+
+  String _encodeDocument(quill.Document document) =>
+      jsonEncode(document.toDelta().toJson());
+
+  quill.Document _documentFor({
+    String? richContent,
+    required String plainContent,
+  }) {
+    if (richContent != null) {
+      try {
+        return quill.Document.fromJson(
+          jsonDecode(richContent) as List<dynamic>,
+        );
+      } on Object {
+        // A bad rich-content row stays editable from its plain-text projection.
+      }
+    }
+    final text = plainContent.endsWith('\n') ? plainContent : '$plainContent\n';
+    return quill.Document.fromJson([
+      {'insert': text},
+    ]);
+  }
+
+  String _plainText(quill.Document document) => document
+      .toPlainText()
+      .replaceAll('\uFFFC', '')
+      .replaceFirst(RegExp(r'\n$'), '');
+
+  List<String> _attachmentIds(quill.Document document) {
+    final ids = <String>{};
+    for (final operation in document.toDelta().toJson()) {
+      final insert = operation['insert'];
+      if (insert is Map && insert['secondBrainFile'] is String) {
+        ids.add(insert['secondBrainFile'] as String);
+      }
+    }
+    return ids.toList();
   }
 
   void _scheduleDraftWrite() {
     saveTimer?.cancel();
     saveTimer = Timer(const Duration(milliseconds: 350), () {
-      unawaited(_enqueueDraftWrite(textController.text));
+      unawaited(_enqueueDraftWrite());
     });
   }
 
-  Future<void> _enqueueDraftWrite(String content) {
+  Future<void> _enqueueDraftWrite() {
+    final content = _plainText(documentController.document);
+    final richContent = _encodeDocument(documentController.document);
+    final attachmentIds = _attachmentIds(documentController.document);
     pendingWrites = pendingWrites.then((_) async {
-      if (content == currentDraft.content) return;
+      if (content == currentDraft.content &&
+          richContent == currentDraft.richContent &&
+          _sameIds(attachmentIds, currentDraft.attachmentIds)) {
+        return;
+      }
       final next = currentDraft.copyWith(
         content: content,
+        richContent: richContent,
+        attachmentIds: attachmentIds,
         updatedAt: DateTime.now().toUtc(),
       );
-      await widget.organization.saveNoteDraft(next, content);
+      await widget.organization.saveNoteDraft(next);
       currentDraft = next;
     });
     return pendingWrites;
   }
 
+  bool _sameIds(List<String> first, List<String> second) {
+    if (first.length != second.length) return false;
+    final right = second.toSet();
+    return first.every(right.contains);
+  }
+
   Future<void> _save() async {
     if (saving) return;
     final strings = AppLocalizations.of(context);
-    if (textController.text.trim().isEmpty) {
+    final content = _plainText(documentController.document);
+    final attachmentIds = _attachmentIds(documentController.document);
+    if (content.trim().isEmpty && attachmentIds.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(strings.noteTitleRequired)));
       return;
@@ -311,10 +390,12 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
     setState(() => saving = true);
     saveTimer?.cancel();
     try {
-      await _enqueueDraftWrite(textController.text);
+      await _enqueueDraftWrite();
       await widget.organization.saveNote(
         currentDraft.copyWith(
-          content: textController.text,
+          content: content,
+          richContent: _encodeDocument(documentController.document),
+          attachmentIds: attachmentIds,
           updatedAt: DateTime.now().toUtc(),
         ),
       );
@@ -331,7 +412,8 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
   Future<void> _close() async {
     if (closing || saving) return;
     closing = true;
-    final changed = textController.text != (widget.note?.content ?? '');
+    final changed =
+        _encodeDocument(documentController.document) != savedBaseline;
     if (!changed) {
       saveTimer?.cancel();
       await pendingWrites;
@@ -373,9 +455,79 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
     }
   }
 
-  void _showPendingFeature(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+  Future<void> _popSheet() async {
+    if (!mounted) return;
+    setState(() => allowPop = true);
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    final strings = AppLocalizations.of(context);
+    try {
+      final picked = await ImagePicker().pickImage(source: source);
+      if (picked == null || !mounted) return;
+      final bytes = await picked.readAsBytes();
+      if (bytes.isEmpty) throw StateError('The selected image is empty.');
+      final attachment = await widget.organization.addImageAttachment(
+        fileName: picked.name,
+        mimeType: picked.mimeType ?? 'image/jpeg',
+        bytes: bytes,
+        projectId: currentDraft.projectId,
+      );
+      if (!mounted) return;
+      final selection = documentController.selection;
+      documentController.replaceText(
+        selection.start,
+        selection.end - selection.start,
+        quill.BlockEmbed('secondBrainFile', attachment.id),
+        TextSelection.collapsed(offset: selection.start + 1),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(strings.attachmentFailed)));
+      }
+    }
+  }
+
+  Future<void> _showFormattingTools() async {
+    final strings = AppLocalizations.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: Colors.white,
+      builder: (context) => Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: 6),
+              child: Text(strings.formatText),
+            ),
+            quill.QuillSimpleToolbar(
+              controller: documentController,
+              config: const quill.QuillSimpleToolbarConfig(
+                showFontFamily: false,
+                showFontSize: false,
+                showColorButton: false,
+                showBackgroundColorButton: false,
+                showClearFormat: false,
+                showIndent: false,
+                showSearchButton: false,
+                showSubscript: false,
+                showSuperscript: false,
+                showDirection: false,
+                multiRowsDisplay: true,
+                showDividers: false,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -425,19 +577,14 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 8),
-                  child: TextField(
-                    controller: textController,
-                    expands: true,
-                    minLines: null,
-                    maxLines: null,
-                    textAlignVertical: TextAlignVertical.top,
-                    keyboardType: TextInputType.multiline,
-                    textCapitalization: TextCapitalization.sentences,
-                    style: const TextStyle(fontSize: 17, height: 1.5),
-                    decoration: InputDecoration(
-                      hintText: strings.notePlaceholder,
-                      hintStyle: const TextStyle(color: Color(0xFFB8B8BE)),
-                      border: InputBorder.none,
+                  child: quill.QuillEditor.basic(
+                    controller: documentController,
+                    config: quill.QuillEditorConfig(
+                      placeholder: strings.notePlaceholder,
+                      padding: EdgeInsets.zero,
+                      scrollable: true,
+                      textCapitalization: TextCapitalization.sentences,
+                      embedBuilders: [attachmentEmbedBuilder],
                     ),
                   ),
                 ),
@@ -455,21 +602,17 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
                       children: [
                         IconButton(
                           tooltip: strings.photoLibrary,
-                          onPressed: () =>
-                              _showPendingFeature(strings.noteMediaNextStep),
+                          onPressed: () => _pickImage(ImageSource.gallery),
                           icon: const Icon(Icons.image_outlined),
                         ),
                         IconButton(
                           tooltip: strings.takePhoto,
-                          onPressed: () =>
-                              _showPendingFeature(strings.noteMediaNextStep),
+                          onPressed: () => _pickImage(ImageSource.camera),
                           icon: const Icon(Icons.photo_camera_outlined),
                         ),
                         IconButton(
                           tooltip: strings.formatText,
-                          onPressed: () => _showPendingFeature(
-                            strings.noteFormattingNextStep,
-                          ),
+                          onPressed: _showFormattingTools,
                           icon: const Icon(Icons.text_fields, size: 27),
                         ),
                       ],
@@ -481,6 +624,60 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
           ),
         ),
       ),
+    );
+  }
+}
+
+String _cleanPlainText(String content) => content.replaceAll('\uFFFC', '');
+
+class _LocalAttachmentEmbedBuilder extends quill.EmbedBuilder {
+  _LocalAttachmentEmbedBuilder(this.storage);
+
+  final AttachmentStorage? storage;
+  final Map<String, Future<Uint8List?>> _imageLoads = {};
+
+  @override
+  String get key => 'secondBrainFile';
+
+  @override
+  Widget build(BuildContext context, quill.EmbedContext embedContext) {
+    final id = (embedContext.node.value as dynamic).data as String;
+    final activeStorage = storage;
+    if (activeStorage == null) {
+      return const Icon(Icons.broken_image_outlined);
+    }
+    final image = _imageLoads.putIfAbsent(id, () => activeStorage.get(id));
+    return FutureBuilder<Uint8List?>(
+      future: image,
+      builder: (context, snapshot) {
+        final bytes = snapshot.data;
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const SizedBox(
+            height: 150,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (bytes == null || bytes.isEmpty) {
+          return const SizedBox(
+            height: 100,
+            child: Center(child: Icon(Icons.broken_image_outlined)),
+          );
+        }
+        return LayoutBuilder(
+          builder: (context, constraints) => ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: constraints.maxWidth.isFinite
+                  ? constraints.maxWidth
+                  : 360,
+              maxHeight: 320,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.memory(bytes, fit: BoxFit.contain),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -268,7 +268,11 @@ class _InboxPageState extends State<InboxPage> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text(strings.delete),
-          content: Text(strings.deleteItemConfirmation(note.title)),
+          content: Text(
+            strings.deleteItemConfirmation(
+              note.title.isEmpty ? strings.photoNote : note.title,
+            ),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),

@@ -57,6 +57,16 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Delete a note from a Project or Inbox with confirmation
 - [ ] Undo a note deletion from a Project or Inbox
 - [ ] English and Persian note editor layout
+- [ ] Apply and reopen heading, bold, italic, underline, and strike formatting
+- [ ] Apply and reopen bullet, numbered, and checklist formatting
+- [ ] Apply and reopen quote and code block formatting
+- [ ] Add and reopen a link in rich note text
+- [ ] Pick a photo from the gallery and embed it in a note
+- [ ] Capture a photo with the camera and embed it in a note
+- [ ] Reopen a rich note and confirm its image remains visible
+- [ ] Recover rich formatting and image embeds from a draft after restart or reload
+- [ ] Save an image-only note and see the localized photo-note title
+- [ ] Move a note with an image from Inbox to a Project and confirm the image remains visible
 
 ## Inbox and moving items
 
@@ -133,8 +143,8 @@ This checklist is for hands-on review of the features implemented in the local c
 
 ## Later roadmap scope (not part of this local review yet)
 
-- Rich-text note formatting and working image/camera attachments
-- Files, byte storage, previews, import, and export
+- Complete Files lists, general file imports, previews, storage usage, and import/export
+- Remove a note image embed without deleting its independent file record
 - Saved links and metadata previews
 - App-wide Library and cross-project search
 - Folders, tags, and related-content links

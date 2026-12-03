@@ -12,6 +12,7 @@ erDiagram
     PROJECT o|--o{ TASK : contains
     PROJECT o|--o{ NOTE : contains
     PROJECT o|--o{ FILE_ITEM : contains
+    NOTE o{--o{ FILE_ITEM : embeds
     PROJECT o|--o{ LINK_ITEM : contains
     PROJECT o|--o{ EVENT : contains
     TASK o|--o{ TASK : subtasks
@@ -39,9 +40,9 @@ An optional Project relationship on Task, Note, File, Link, or Event represents 
 | Folder | Stable ID, project ID, optional parent folder ID, name, display order. Reference descriptions say folders can nest and hold the five content types. |
 | Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, icon/color/shade appearance, tags, repeat setting, and zero or more reminder offsets in minutes before the due time. SecondBrain uses no separate task start date. |
 | Task occurrence | A projected instance keyed by series task ID and original scheduled local date. It carries effective status/date/title values, combining the task series with any occurrence exception. |
-| Note | Stable ID, optional project ID, optional folder ID, content, created/updated timestamps. The current text-only editor derives the list title from the first non-empty line; rich text, media, folders, and tags remain in the full product scope. |
-| Note draft | Temporary editor state keyed by the future/saved note ID, with optional project ID, text content, and timestamps. Saving promotes it to a Note; discarding removes only the draft. |
-| File | Stable ID, optional project ID, optional folder ID, file metadata, preview metadata, tags, and a reference to stored bytes. |
+| Note | Stable ID, optional project ID, optional folder ID, plain-text projection for title/preview, rich editor document, embedded attachment IDs, and created/updated timestamps. Existing plain-text notes continue to open and are upgraded when saved through the rich editor. |
+| Note draft | Temporary editor state keyed by the future/saved note ID, with optional project ID, plain-text projection, rich editor document, embedded attachment IDs, and timestamps. Saving promotes it to a Note; discarding removes only the draft. |
+| File | Stable ID, optional project ID, optional folder ID, file metadata, preview metadata, tags, and a reference to separately stored bytes. A file can be embedded in a note while remaining a first-class file record. |
 | Link | Stable ID, optional project ID, optional folder ID, URL, optional title/description, preview image/favicon metadata, tags. |
 | Event | Stable ID, optional project ID (Calendar-created events save to Inbox when absent), optional folder ID, title, description, start/end date and time, all-day state, repeat, zero or more reminder offsets in minutes before the event start, color/shade, tags. |
 | Event occurrence | A projected instance keyed by event series ID and original scheduled start date. Duration, times, placement, and appearance come from the event series; an occurrence may override its displayed date or title. |
@@ -62,7 +63,7 @@ An optional Project relationship on Task, Note, File, Link, or Event represents 
 - Tasks, notes, files, links, and events may have no project while in Inbox. The user confirmed that Calendar creation defaults to Inbox and can target an existing project. SecondBrain will allow an unassigned event to remain in Inbox and expose it through an Events card.
 - Assigning an Inbox item to a project preserves its identity, content, dates, attachments, and relationships. This is an accepted SecondBrain rule, whether or not Brainee implements it exactly.
 - Each content item has one home location. Related-item connections are many-to-many and may cross projects; a link between items does not move or duplicate either item.
-- A file record and its bytes are separate concepts. This keeps Android storage, browser storage, and a future remote file store behind the same application-facing operations.
+- A file record and its bytes are separate concepts. Notes embed files by stable ID; removing an embed does not delete the file record or bytes. The local storage contract has platform implementations for app-private Android files and browser-persistent IndexedDB blobs, leaving room for a future remote store.
 - Future accounts add ownership to these records. The initial local version has one local data space per installation; Android and web do not automatically sync. Full portable backup can transfer data manually.
 
 ## Field groups and meaning
@@ -88,9 +89,9 @@ This list makes the domain vocabulary explicit without committing to a database 
 
 ### Content and relationships
 
-- Notes store rich content rather than only a plain text string. Exact editor document structure is a technical choice to make after the formatting behavior is documented.
-- The first Notes implementation stores plain text in its own record and stores interrupted editor drafts separately. The persistent record shape leaves the full rich-text and media contract open for the next Notes slice.
-- Files need metadata (name, type, byte size, preview details) and a separate reference to stored bytes. The preview and storage-usage UI depend on this metadata.
+- Notes store both rich content and a plain-text projection for previews and search. The current editor serializes rich content as a Quill Delta document and stores attachment IDs in the note record; older text-only rows are read as plain text.
+- Interrupted editor drafts store the same rich document and attachment IDs separately from the saved note. Saving promotes the draft and removes it; discarding removes only the draft.
+- Files store metadata (name, MIME type, byte size) separately from bytes. Current local attachment capture supports images; file browsing, previews, general imports, export, and storage-usage UI remain future work.
 - Links have URL, optional title and description, and optional fetched preview metadata such as image and favicon. Metadata can be unavailable while offline; exact fallback UI is open.
 - Tags have project or global scope. A content item may have multiple tags; exact per-type limits are not shown.
 - Related content is a many-to-many relationship between existing items, distinct from placing them in the same project. An item can relate to multiple tasks across projects. Duplicate/self links are disallowed; hierarchy cycles are disallowed for subtasks and folders.

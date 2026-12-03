@@ -63,6 +63,12 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
+  Future<void> saveAttachment(StoredAttachment attachment) async {}
+
+  @override
+  Future<void> deleteAttachment(String attachmentId) async {}
+
+  @override
   Future<void> deleteNoteDraft(String noteId) async {
     noteDrafts.removeWhere((value) => value.id == noteId);
   }

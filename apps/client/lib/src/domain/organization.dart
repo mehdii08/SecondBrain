@@ -173,6 +173,7 @@ class OrganizationSnapshot {
     this.tasks = const [],
     this.notes = const [],
     this.noteDrafts = const [],
+    this.attachments = const [],
     this.events = const [],
     this.occurrences = const [],
   });
@@ -182,6 +183,7 @@ class OrganizationSnapshot {
   final List<ProjectTask> tasks;
   final List<Note> notes;
   final List<NoteDraft> noteDrafts;
+  final List<StoredAttachment> attachments;
   final List<CalendarEvent> events;
   final List<RecurrenceOccurrence> occurrences;
 }
@@ -191,13 +193,15 @@ enum TaskStatus { toDo, inProgress, done, skipped }
 enum TaskPriority { none, low, medium, high }
 
 /// A note belongs to one project or to Inbox when [projectId] is null.
-/// Content is plain text in this initial Notes slice; the editor format can
-/// evolve to structured rich content without changing note ownership/identity.
+/// [content] remains a plain-text projection for previews and search, while
+/// [richContent] holds the editor's Quill Delta document when available.
 class Note {
   const Note({
     required this.id,
     required this.projectId,
     required this.content,
+    this.richContent,
+    this.attachmentIds = const [],
     required this.createdAt,
     required this.updatedAt,
   });
@@ -205,6 +209,8 @@ class Note {
   final String id;
   final String? projectId;
   final String content;
+  final String? richContent;
+  final List<String> attachmentIds;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -218,6 +224,8 @@ class Note {
   Note copyWith({
     Object? projectId = _unchanged,
     String? content,
+    Object? richContent = _unchanged,
+    List<String>? attachmentIds,
     DateTime? updatedAt,
   }) => Note(
     id: id,
@@ -225,6 +233,10 @@ class Note {
         ? this.projectId
         : projectId as String?,
     content: content ?? this.content,
+    richContent: identical(richContent, _unchanged)
+        ? this.richContent
+        : richContent as String?,
+    attachmentIds: attachmentIds ?? this.attachmentIds,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -232,6 +244,8 @@ class Note {
   Map<String, Object?> toMap() => {
     'projectId': projectId,
     'content': content,
+    'richContent': richContent,
+    'attachmentIds': attachmentIds,
     'createdAt': createdAt.toUtc().toIso8601String(),
     'updatedAt': updatedAt.toUtc().toIso8601String(),
   };
@@ -240,6 +254,10 @@ class Note {
     id: id,
     projectId: map['projectId'] as String?,
     content: map['content'] as String? ?? '',
+    richContent: map['richContent'] as String?,
+    attachmentIds: (map['attachmentIds'] as List<Object?>? ?? const [])
+        .whereType<String>()
+        .toList(),
     createdAt: DateTime.parse(map['createdAt'] as String),
     updatedAt: DateTime.parse(map['updatedAt'] as String),
   );
@@ -251,6 +269,8 @@ class NoteDraft {
     required this.id,
     required this.projectId,
     required this.content,
+    this.richContent,
+    this.attachmentIds = const [],
     required this.createdAt,
     required this.updatedAt,
   });
@@ -258,13 +278,24 @@ class NoteDraft {
   final String id;
   final String? projectId;
   final String content;
+  final String? richContent;
+  final List<String> attachmentIds;
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  NoteDraft copyWith({String? content, DateTime? updatedAt}) => NoteDraft(
+  NoteDraft copyWith({
+    String? content,
+    Object? richContent = _unchanged,
+    List<String>? attachmentIds,
+    DateTime? updatedAt,
+  }) => NoteDraft(
     id: id,
     projectId: projectId,
     content: content ?? this.content,
+    richContent: identical(richContent, _unchanged)
+        ? this.richContent
+        : richContent as String?,
+    attachmentIds: attachmentIds ?? this.attachmentIds,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -272,6 +303,8 @@ class NoteDraft {
   Map<String, Object?> toMap() => {
     'projectId': projectId,
     'content': content,
+    'richContent': richContent,
+    'attachmentIds': attachmentIds,
     'createdAt': createdAt.toUtc().toIso8601String(),
     'updatedAt': updatedAt.toUtc().toIso8601String(),
   };
@@ -280,9 +313,69 @@ class NoteDraft {
     id: id,
     projectId: map['projectId'] as String?,
     content: map['content'] as String? ?? '',
+    richContent: map['richContent'] as String?,
+    attachmentIds: (map['attachmentIds'] as List<Object?>? ?? const [])
+        .whereType<String>()
+        .toList(),
     createdAt: DateTime.parse(map['createdAt'] as String),
     updatedAt: DateTime.parse(map['updatedAt'] as String),
   );
+}
+
+/// A file stored locally and exposed as a reusable attachment.
+class StoredAttachment {
+  const StoredAttachment({
+    required this.id,
+    required this.projectId,
+    required this.fileName,
+    required this.mimeType,
+    required this.sizeBytes,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String? projectId;
+  final String fileName;
+  final String mimeType;
+  final int sizeBytes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  StoredAttachment copyWith({
+    Object? projectId = _unchanged,
+    DateTime? updatedAt,
+  }) => StoredAttachment(
+    id: id,
+    projectId: identical(projectId, _unchanged)
+        ? this.projectId
+        : projectId as String?,
+    fileName: fileName,
+    mimeType: mimeType,
+    sizeBytes: sizeBytes,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'projectId': projectId,
+    'fileName': fileName,
+    'mimeType': mimeType,
+    'sizeBytes': sizeBytes,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+
+  factory StoredAttachment.fromMap(String id, Map<String, Object?> map) =>
+      StoredAttachment(
+        id: id,
+        projectId: map['projectId'] as String?,
+        fileName: map['fileName'] as String? ?? 'image',
+        mimeType: map['mimeType'] as String? ?? 'application/octet-stream',
+        sizeBytes: map['sizeBytes'] as int? ?? 0,
+        createdAt: DateTime.parse(map['createdAt'] as String),
+        updatedAt: DateTime.parse(map['updatedAt'] as String),
+      );
 }
 
 /// A task belongs to one project or to Inbox when [projectId] is null.

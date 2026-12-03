@@ -10,6 +10,8 @@ abstract class OrganizationRepository {
   Future<void> saveProject(Project project);
   Future<void> saveNote(Note note);
   Future<void> saveNoteDraft(NoteDraft draft);
+  Future<void> saveAttachment(StoredAttachment attachment);
+  Future<void> deleteAttachment(String attachmentId);
   Future<void> deleteNoteDraft(String noteId);
   Future<void> deleteNote(String noteId);
   Future<void> saveTask(ProjectTask task);
@@ -28,6 +30,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
   final _projects = stringMapStoreFactory.store('projects');
   final _notes = stringMapStoreFactory.store('notes');
   final _noteDrafts = stringMapStoreFactory.store('note_drafts');
+  final _attachments = stringMapStoreFactory.store('attachments');
   final _tasks = stringMapStoreFactory.store('tasks');
   final _events = stringMapStoreFactory.store('events');
   final _occurrences = stringMapStoreFactory.store('recurrence_occurrences');
@@ -38,6 +41,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
     final projectRecords = await _projects.find(database);
     final noteRecords = await _notes.find(database);
     final noteDraftRecords = await _noteDrafts.find(database);
+    final attachmentRecords = await _attachments.find(database);
     final taskRecords = await _tasks.find(database);
     final eventRecords = await _events.find(database);
     final occurrenceRecords = await _occurrences.find(database);
@@ -61,6 +65,11 @@ class SembastOrganizationRepository implements OrganizationRepository {
             .map((record) => NoteDraft.fromMap(record.key, record.value))
             .toList()
           ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final attachments =
+        attachmentRecords
+            .map((record) => StoredAttachment.fromMap(record.key, record.value))
+            .toList()
+          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final tasks =
         taskRecords
             .map((record) => ProjectTask.fromMap(record.key, record.value))
@@ -80,6 +89,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       tasks: tasks,
       notes: notes,
       noteDrafts: noteDrafts,
+      attachments: attachments,
       events: events,
       occurrences: occurrences,
     );
@@ -119,7 +129,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
 
   @override
   Future<void> saveNote(Note note) async {
-    if (note.title.isEmpty) {
+    if (note.title.isEmpty && note.attachmentIds.isEmpty) {
       throw ArgumentError('A note needs at least one non-empty line.');
     }
     if (note.projectId != null &&
@@ -139,6 +149,20 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw StateError('The selected project no longer exists.');
     }
     await _noteDrafts.record(draft.id).put(database, draft.toMap());
+  }
+
+  @override
+  Future<void> saveAttachment(StoredAttachment attachment) async {
+    if (attachment.projectId != null &&
+        await _projects.record(attachment.projectId!).get(database) == null) {
+      throw StateError('The selected project no longer exists.');
+    }
+    await _attachments.record(attachment.id).put(database, attachment.toMap());
+  }
+
+  @override
+  Future<void> deleteAttachment(String attachmentId) async {
+    await _attachments.record(attachmentId).delete(database);
   }
 
   @override
