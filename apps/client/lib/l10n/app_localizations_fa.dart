@@ -235,6 +235,24 @@ class AppLocalizationsFa extends AppLocalizations {
   String get newEvent => 'رویداد جدید';
 
   @override
+  String get dayView => 'روز';
+
+  @override
+  String get threeDayView => '۳ روزه';
+
+  @override
+  String get weekView => 'هفته';
+
+  @override
+  String get monthView => 'ماه';
+
+  @override
+  String get goToNow => 'رفتن به اکنون';
+
+  @override
+  String get calendarView => 'نمای تقویم';
+
+  @override
   String get eventTitleHint => 'چه اتفاقی می‌افتد؟';
 
   @override

@@ -236,6 +236,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newEvent => 'New Event';
 
   @override
+  String get dayView => 'Day';
+
+  @override
+  String get threeDayView => '3-Day';
+
+  @override
+  String get weekView => 'Week';
+
+  @override
+  String get monthView => 'Month';
+
+  @override
+  String get goToNow => 'Go to now';
+
+  @override
+  String get calendarView => 'Calendar view';
+
+  @override
   String get eventTitleHint => 'What\'s happening?';
 
   @override

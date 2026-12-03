@@ -5,8 +5,8 @@ This is the progress tracker and implementation order for building the [complete
 ## Current status
 
 - **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages pipeline; local Milestone 1 area/project creation, editing, and organization actions.
-- **Current focus:** Milestone 3 event foundations. Local event records, storage, and a create/edit sheet are implemented and await hands-on review. The calendar tab now has the Task/Event creation entry point; calendar views and Upcoming integration remain open.
-- **Next:** Review event creation on web and Android, then add events to the Calendar and Upcoming views and build the documented calendar layouts.
+- **Current focus:** Milestone 3 Calendar and event workflow. Home Calendar now has local Day, 3-Day, Week, and Month views with task/event placement; hands-on comparison against the supplied screenshots remains open. Project Calendar and Upcoming/Inbox event integration remain open.
+- **Next:** Review the home Calendar on Android and web, then complete project Calendar and event integration in Upcoming and Inbox.
 - **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
 
 ## How to maintain this roadmap
@@ -127,3 +127,4 @@ This is the progress tracker and implementation order for building the [complete
 | 2026-12-03 | Added the top-right create menu to the empty Projects welcome screen, with Project and Area choices. Project creation starts with No area selected. | Existing project type and editor flow reused. Awaiting hands-on review; no tests/builds run. Not pushed or deployed. |
 | 2026-12-03 | Added local event records with all-day and timed schedules, validation, color, optional project/Inbox placement, timezone offset storage, and a bilingual create/edit sheet. The Calendar tab now opens Task or Event capture and lists saved events for editing. | English/Persian strings generated, Dart formatted, and `fvm flutter analyze` passed. No tests or app builds run; runtime behavior and screenshot fidelity await hands-on review. No push or deployment performed. |
 | 2026-12-03 | Matched Calendar `+` to the Projects `+` context menu. It offers Task and Event as direct menu choices; Event opens the event editor. | Dart formatted and `fvm flutter analyze` passed. Awaiting user confirmation in the running app. No push or deployment performed. |
+| 2026-12-03 | Replaced the temporary Calendar event list with Day, 3-Day, Week, and Month layouts. Added the date strip, all-day row, timed grid, current-time line, go-to-now, month navigation, localized view menu, task/event rendering, and tap-to-edit. | `fvm flutter analyze` and `fvm flutter build web` passed. Android runtime and screenshot comparison remain unverified; no tests, push, or deployment performed. |

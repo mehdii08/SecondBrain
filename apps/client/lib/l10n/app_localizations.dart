@@ -531,6 +531,42 @@ abstract class AppLocalizations {
   /// **'New Event'**
   String get newEvent;
 
+  /// No description provided for @dayView.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get dayView;
+
+  /// No description provided for @threeDayView.
+  ///
+  /// In en, this message translates to:
+  /// **'3-Day'**
+  String get threeDayView;
+
+  /// No description provided for @weekView.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get weekView;
+
+  /// No description provided for @monthView.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get monthView;
+
+  /// No description provided for @goToNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to now'**
+  String get goToNow;
+
+  /// No description provided for @calendarView.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar view'**
+  String get calendarView;
+
   /// No description provided for @eventTitleHint.
   ///
   /// In en, this message translates to:
