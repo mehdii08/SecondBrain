@@ -531,12 +531,6 @@ abstract class AppLocalizations {
   /// **'New Event'**
   String get newEvent;
 
-  /// No description provided for @addToCalendar.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to Calendar'**
-  String get addToCalendar;
-
   /// No description provided for @eventTitleHint.
   ///
   /// In en, this message translates to:

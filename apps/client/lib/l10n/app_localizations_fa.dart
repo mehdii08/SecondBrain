@@ -235,9 +235,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get newEvent => 'رویداد جدید';
 
   @override
-  String get addToCalendar => 'افزودن به تقویم';
-
-  @override
   String get eventTitleHint => 'چه اتفاقی می‌افتد؟';
 
   @override

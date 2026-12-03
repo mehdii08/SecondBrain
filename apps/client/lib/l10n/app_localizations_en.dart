@@ -236,9 +236,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newEvent => 'New Event';
 
   @override
-  String get addToCalendar => 'Add to Calendar';
-
-  @override
   String get eventTitleHint => 'What\'s happening?';
 
   @override

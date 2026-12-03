@@ -33,49 +33,6 @@ class CalendarPage extends StatelessWidget {
     }
   }
 
-  Future<void> _chooseCreate(BuildContext context) async {
-    final strings = AppLocalizations.of(context);
-    final type = await showModalBottomSheet<String>(
-      context: context,
-      constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SheetHeading(
-                title: strings.addToCalendar,
-                onClose: () => Navigator.pop(sheetContext),
-              ),
-              Card(
-                color: Colors.white,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.task_alt_outlined),
-                      title: Text(strings.newTask),
-                      onTap: () => Navigator.pop(sheetContext, 'task'),
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.event_outlined),
-                      title: Text(strings.newEvent),
-                      onTap: () => Navigator.pop(sheetContext, 'event'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (type != null && context.mounted) await _create(context, type);
-  }
-
   Future<void> _edit(BuildContext context, CalendarEvent event) =>
       showModalBottomSheet<void>(
         context: context,
@@ -102,10 +59,13 @@ class CalendarPage extends StatelessWidget {
           backgroundColor: pageColor,
           title: Text(strings.calendar),
           actions: [
-            IconButton(
-              tooltip: strings.addToCalendar,
-              icon: const Icon(Icons.add, size: 29),
-              onPressed: () => _chooseCreate(context),
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.add, size: 31),
+              onSelected: (type) => _create(context, type),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'task', child: Text(strings.newTask)),
+                PopupMenuItem(value: 'event', child: Text(strings.newEvent)),
+              ],
             ),
           ],
         ),
