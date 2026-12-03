@@ -21,7 +21,7 @@ class CalendarPage extends StatefulWidget {
 }
 
 class _CalendarPageState extends State<CalendarPage> {
-  static const _firstHour = 6;
+  static const _firstHour = 0;
   static const _lastHour = 23;
   static const _hourHeight = 76.0;
   final _timeController = ScrollController();
@@ -228,7 +228,7 @@ class _CalendarPageState extends State<CalendarPage> {
                       _buildAllDayRow(context, strings, constraints.maxWidth),
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.only(top: 8, bottom: 12),
                           child: _buildTimeGrid(
                             context,
                             localizations,
@@ -477,7 +477,7 @@ class _CalendarPageState extends State<CalendarPage> {
     final dates = _visibleDates;
     final gutter = 56.0;
     final col = (width - gutter) / dates.length;
-    final totalHeight = (_lastHour - _firstHour) * _hourHeight;
+    final totalHeight = (_lastHour - _firstHour + 1) * _hourHeight;
     final now = DateTime.now();
     final showNow = dates.any((date) => _day(date) == _day(now));
     final nowTop =
