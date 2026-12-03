@@ -9,10 +9,12 @@ class EmptyProjectsHome extends StatelessWidget {
     super.key,
     required this.onSettings,
     required this.onCreateArea,
+    required this.onCreateProject,
   });
 
   final VoidCallback onSettings;
   final VoidCallback onCreateArea;
+  final VoidCallback onCreateProject;
 
   @override
   Widget build(BuildContext context) {
@@ -22,13 +24,47 @@ class EmptyProjectsHome extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 0),
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: IconButton(
-                onPressed: onSettings,
-                icon: const Icon(Icons.settings_outlined),
-                tooltip: strings.settings,
-              ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                IconButton(
+                  onPressed: onSettings,
+                  icon: const Icon(Icons.settings_outlined),
+                  tooltip: strings.settings,
+                ),
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.add, size: 31),
+                  onSelected: (value) {
+                    if (value == 'area') {
+                      onCreateArea();
+                    } else {
+                      onCreateProject();
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'project',
+                      child: Row(
+                        children: [
+                          const Icon(Icons.crop_portrait_outlined),
+                          const SizedBox(width: 14),
+                          Text(strings.project),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'area',
+                      child: Row(
+                        children: [
+                          const Icon(Icons.dashboard_outlined),
+                          const SizedBox(width: 14),
+                          Text(strings.area),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
           Expanded(

@@ -239,6 +239,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         return EmptyProjectsHome(
           onSettings: openSettings,
           onCreateArea: () => showAreaEditor(context, widget.organization),
+          onCreateProject: () => showNewProject(context, widget.organization),
         );
       }
       final active = widget.organization.projects
