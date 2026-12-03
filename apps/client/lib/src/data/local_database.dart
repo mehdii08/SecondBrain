@@ -3,7 +3,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sembast/sembast_io.dart';
 import 'package:sembast_web/sembast_web.dart';
 
-const localSchemaVersion = 4;
+const localSchemaVersion = 5;
 
 Future<Database> openLocalDatabase() async {
   final factory = kIsWeb ? databaseFactoryWeb : databaseFactoryIo;
@@ -20,6 +20,8 @@ Future<Database> openLocalDatabase() async {
       // their own store; existing recurrence series need no migration.
       // Version 4 adds a deletion tombstone to occurrence exceptions. Older
       // exception rows decode with the tombstone disabled.
+      // Version 5 adds optional reminder-offset lists to tasks and events.
+      // Existing records decode with an empty list and need no rewrite.
       if (oldVersion > newVersion) {
         throw StateError('A newer SecondBrain database cannot be opened.');
       }

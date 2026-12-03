@@ -1,0 +1,129 @@
+# Local app test checklist
+
+This checklist is for hands-on review of the features implemented in the local client through the current development roadmap. It uses test titles only so the developer can run several areas together and report the titles that pass or fail. All items are pending user review; analyzer/build success is not a substitute for checking app behavior. Android checks are paused at the user's request.
+
+## App shell and language
+
+- [ ] First launch with an empty workspace
+- [ ] Centered phone-sized web app on a desktop browser
+- [ ] Four home tabs and navigation between them
+- [ ] English labels and layout
+- [ ] Persian labels and right-to-left layout
+- [ ] Data remains separate between Android and web installations
+
+## Areas and Projects
+
+- [ ] Welcome screen and Create your first area action
+- [ ] Create and edit an Area
+- [ ] Empty Area dashed New project action
+- [ ] Area project-count + action with the selected Area prefilled
+- [ ] Create a Project in an Area
+- [ ] Create a Project with No area
+- [ ] Projects grouped by Area and Unsorted projects
+- [ ] Collapse and expand Area and Unsorted groups
+- [ ] Project type, status, due date, icon, color, and shade
+- [ ] Move and reorder Projects
+- [ ] Delete an Area while keeping its Projects independent
+- [ ] Archive and restore a Project
+- [ ] Empty Project Tasks screen and New Task action
+
+## Tasks and task details
+
+- [ ] Create a task in a Project
+- [ ] Quick-create a task with title and description
+- [ ] Edit a task title and description
+- [ ] Set and change task status
+- [ ] Set and change task priority
+- [ ] Set a date-only due date
+- [ ] Set and change a due time
+- [ ] Complete a task and undo completion
+- [ ] Create and edit one-level subtasks
+- [ ] Complete a subtask independently of its parent
+- [ ] Persist task details after restarting or reloading the app
+
+## Inbox and moving items
+
+- [ ] Inbox landing cards and empty state
+- [ ] Create an Inbox task
+- [ ] Open and edit an Inbox task
+- [ ] Long-press an Inbox task to open item actions
+- [ ] Select a destination Project in Move to Project
+- [ ] Confirm or cancel moving an Inbox item
+- [ ] Preserve task identity, due date, priority, and recurrence when moving
+- [ ] Keep an Inbox task out of Projects until it is moved
+- [ ] Inbox Events card and event list
+- [ ] Move an Inbox event to a Project
+
+## Upcoming
+
+- [ ] Upcoming date groups for tasks and events
+- [ ] Overdue, Today, future-date, and No date task groups
+- [ ] Inbox and Project labels on dated items
+- [ ] Project and Area filters
+- [ ] Priority and content-type filters
+- [ ] Search and combined filters
+- [ ] Complete or edit an Upcoming task
+- [ ] Open an Upcoming event
+
+## Calendar
+
+- [ ] Home Calendar Day view
+- [ ] Home Calendar 3-Day view
+- [ ] Home Calendar Week view
+- [ ] Home Calendar Month view
+- [ ] Horizontal date navigation and vertical time-grid scrolling
+- [ ] Date strip selection, today marker, and non-today selection marker
+- [ ] Selected-date range band in 3-Day view
+- [ ] All-day row and timed task/event placement
+- [ ] Full 00:00–23:59 time grid with top and bottom inset
+- [ ] Current-time line and Go to now date/time positioning
+- [ ] Home Calendar project, Area, type, and status filters
+- [ ] Calendar + menu opens Task and Event choices
+- [ ] Create a task from Calendar with selected date and project placement
+- [ ] Create an event from Calendar with selected date and project placement
+- [ ] Event title, description, all-day schedule, start/end validation, color, and placement
+- [ ] Project Calendar views and project-default item placement
+- [ ] Open and edit an item from Calendar
+
+## Recurrence
+
+- [ ] Never, daily, weekday, weekly, monthly, and yearly repeat choices
+- [ ] Custom repeat frequency and interval
+- [ ] By Due Dates and By Completion Date task repeat types
+- [ ] Event repeat by scheduled dates
+- [ ] Month-end and leap-day recurrence dates
+- [ ] Recurring task occurrence projection in Project Tasks and Upcoming
+- [ ] Recurring task and event occurrence projection in Calendar
+- [ ] Complete and undo one recurring task occurrence
+- [ ] Edit This occurrence and Entire series
+- [ ] Delete This occurrence and Entire series
+- [ ] Undo occurrence and series deletion
+- [ ] Preserve completed history and occurrence exceptions after editing a series
+- [ ] Recurrence state after app restart or web reload
+
+## Local reminders
+
+- [ ] Select preset and custom reminder offsets for a task
+- [ ] Select preset and custom reminder offsets for an event
+- [ ] First-use notification permission explanation and request
+- [ ] Save an item when notification permission is denied
+- [ ] Reminder status and settings route after permission denial
+- [ ] Android local alert at the configured reminder time
+- [ ] Notification tap opens the related item
+- [ ] Reminder rescheduling after item edit, move, completion, or recurrence update
+- [ ] Reminder state and pending alert recovery after app restart or device reboot
+- [ ] Web in-app reminder fallback when scheduled browser alerts are unavailable
+
+## Later roadmap scope (not part of this local review yet)
+
+- Notes, rich text, and embedded media
+- Files, byte storage, previews, import, and export
+- Saved links and metadata previews
+- App-wide Library and cross-project search
+- Folders, tags, and related-content links
+- Backup and restore
+- Optional Jalali date display
+- Accessibility settings and theme options
+- Trip and Journal project types
+- Android share-sheet capture and widget
+- Backend accounts and synchronization

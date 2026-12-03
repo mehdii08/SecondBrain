@@ -7,6 +7,7 @@ import '../domain/recurrence.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'recurrence_editor.dart';
+import 'reminder_picker.dart';
 
 class EventEditorSheet extends StatefulWidget {
   const EventEditorSheet({
@@ -38,6 +39,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
   late TimeOfDay endTime;
   late int colorValue;
   RecurrenceRule? recurrenceRule;
+  List<int> reminderOffsetsMinutes = const [];
   String? projectId;
   bool saving = false;
   bool titleError = false;
@@ -79,6 +81,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     endTime = _parseTime(event?.endTime) ?? defaultEnd;
     colorValue = event?.colorValue ?? colors[5];
     recurrenceRule = event?.recurrenceRule;
+    reminderOffsetsMinutes = List.of(event?.reminderOffsetsMinutes ?? const []);
   }
 
   DateTime? _parseDate(String? value) =>
@@ -302,6 +305,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                 ).timeZoneOffset.inMinutes,
           colorValue: colorValue,
           recurrenceRule: recurrenceRule,
+          reminderOffsetsMinutes: reminderOffsetsMinutes,
         );
       } else if (widget.occurrence != null) {
         await widget.organization.saveEventOccurrenceEdits(
@@ -329,6 +333,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                   ).timeZoneOffset.inMinutes,
             colorValue: colorValue,
             recurrenceRule: recurrenceRule,
+            reminderOffsetsMinutes: reminderOffsetsMinutes,
           ),
         );
       }
@@ -536,6 +541,31 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                         ),
                         onTap: chooseRepeat,
                       ),
+                      if (widget.organization.reminders != null) ...[
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.alarm_outlined),
+                          title: Text(strings.reminders),
+                          trailing: Text(
+                            reminderOffsetsMinutes.isEmpty
+                                ? strings.select
+                                : strings.reminderCount(
+                                    reminderOffsetsMinutes.length,
+                                  ),
+                            style: const TextStyle(color: brandBlue),
+                          ),
+                          onTap: () async {
+                            final value = await showReminderPicker(
+                              context,
+                              current: reminderOffsetsMinutes,
+                              service: widget.organization.reminders!,
+                            );
+                            if (value != null && mounted) {
+                              setState(() => reminderOffsetsMinutes = value);
+                            }
+                          },
+                        ),
+                      ],
                     ],
                   ],
                 ),

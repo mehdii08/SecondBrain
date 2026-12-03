@@ -37,17 +37,17 @@ An optional Project relationship on Task, Note, File, Link, or Event represents 
 | Area | Stable ID, name, icon/color, display order; groups zero or more projects. |
 | Project | Stable ID, name, optional area ID, type (General/Trip/Journal), status, optional due date, icon, color/shade, display order. |
 | Folder | Stable ID, project ID, optional parent folder ID, name, display order. Reference descriptions say folders can nest and hold the five content types. |
-| Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, icon/color/shade appearance, tags, repeat setting, and reminders. SecondBrain uses no separate task start date. |
+| Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, icon/color/shade appearance, tags, repeat setting, and zero or more reminder offsets in minutes before the due time. SecondBrain uses no separate task start date. |
 | Task occurrence | A projected instance keyed by series task ID and original scheduled local date. It carries effective status/date/title values, combining the task series with any occurrence exception. |
 | Note | Stable ID, optional project ID, optional folder ID, rich content, tags. The editor supports text and embedded media. |
 | File | Stable ID, optional project ID, optional folder ID, file metadata, preview metadata, tags, and a reference to stored bytes. |
 | Link | Stable ID, optional project ID, optional folder ID, URL, optional title/description, preview image/favicon metadata, tags. |
-| Event | Stable ID, optional project ID (Calendar-created events save to Inbox when absent), optional folder ID, title, description, start/end date and time, all-day state, repeat, reminders, color/shade, tags. |
+| Event | Stable ID, optional project ID (Calendar-created events save to Inbox when absent), optional folder ID, title, description, start/end date and time, all-day state, repeat, zero or more reminder offsets in minutes before the event start, color/shade, tags. |
 | Event occurrence | A projected instance keyed by event series ID and original scheduled start date. Duration, times, placement, and appearance come from the event series; an occurrence may override its displayed date or title. |
 | Occurrence exception | Stable ID derived from item kind, series ID, and original occurrence date. It stores task status/completion date, task/event date/title overrides, or an occurrence deletion tombstone without duplicating the series record. |
 | Tag | Stable ID, label and appearance; either project-scoped or global, as shown by the tag picker. |
 | Item relationship | A typed many-to-many connection between two items, such as a task and note or file and event. It may cross projects and does not change item ownership. Duplicate and self-links are disallowed. |
-| Reminder | An alert tied to a task or event, with a scheduled time or offset. Multiple reminders are described for tasks. |
+| Reminder | An alert offset tied to a task or event. Zero means at the due/start time; positive whole minutes mean that many minutes before. Duplicate offsets on one item are removed. |
 | Repeat rule | A recurring schedule for a task or event. Task recurrence may be based on due date or completion date. |
 | Journal entry | Stable ID, project ID, local date, rich content, optional mood and photos; many entries may share a date. |
 | Trip place | Stable ID, project ID, name, optional address/map URL and coordinates, notes, and related content. |

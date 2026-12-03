@@ -199,6 +199,7 @@ class ProjectTask {
     this.dueDate,
     this.dueTime,
     this.recurrenceRule,
+    this.reminderOffsetsMinutes = const [],
     required this.iconKey,
     required this.colorValue,
     required this.shade,
@@ -220,6 +221,9 @@ class ProjectTask {
   /// Local wall-clock time in HH:mm form. Only valid together with [dueDate].
   final String? dueTime;
   final RecurrenceRule? recurrenceRule;
+
+  /// Offsets in minutes before the due time. Zero means at the due time.
+  final List<int> reminderOffsetsMinutes;
   final String iconKey;
   final int colorValue;
   final int shade;
@@ -238,6 +242,7 @@ class ProjectTask {
     Object? dueDate = _unchanged,
     Object? dueTime = _unchanged,
     Object? recurrenceRule = _unchanged,
+    List<int>? reminderOffsetsMinutes,
     String? iconKey,
     int? colorValue,
     int? shade,
@@ -263,6 +268,8 @@ class ProjectTask {
     recurrenceRule: identical(recurrenceRule, _unchanged)
         ? this.recurrenceRule
         : recurrenceRule as RecurrenceRule?,
+    reminderOffsetsMinutes:
+        reminderOffsetsMinutes ?? this.reminderOffsetsMinutes,
     iconKey: iconKey ?? this.iconKey,
     colorValue: colorValue ?? this.colorValue,
     shade: shade ?? this.shade,
@@ -280,6 +287,7 @@ class ProjectTask {
     'dueDate': dueDate,
     'dueTime': dueTime,
     'recurrenceRule': recurrenceRule?.toMap(),
+    'reminderOffsetsMinutes': reminderOffsetsMinutes,
     'iconKey': iconKey,
     'colorValue': colorValue,
     'shade': shade,
@@ -310,6 +318,11 @@ class ProjectTask {
                 Map<String, Object?>.from(map['recurrenceRule'] as Map),
               )
             : null,
+        reminderOffsetsMinutes:
+            (map['reminderOffsetsMinutes'] as List?)
+                ?.whereType<int>()
+                .toList() ??
+            const [],
         iconKey: map['iconKey'] as String? ?? 'project',
         colorValue: map['colorValue'] as int? ?? 0xFF3B82F6,
         shade: map['shade'] as int? ?? 3,
@@ -333,6 +346,7 @@ class CalendarEvent {
     required this.endTime,
     required this.timeZoneOffsetMinutes,
     this.recurrenceRule,
+    this.reminderOffsetsMinutes = const [],
     required this.colorValue,
     required this.shade,
     required this.createdAt,
@@ -350,6 +364,9 @@ class CalendarEvent {
   final String? endTime;
   final int timeZoneOffsetMinutes;
   final RecurrenceRule? recurrenceRule;
+
+  /// Offsets in minutes before the event start. Zero means at the start.
+  final List<int> reminderOffsetsMinutes;
   final int colorValue;
   final int shade;
   final DateTime createdAt;
@@ -365,6 +382,7 @@ class CalendarEvent {
     Object? startTime = _unchanged,
     Object? endTime = _unchanged,
     Object? recurrenceRule = _unchanged,
+    List<int>? reminderOffsetsMinutes,
     int? timeZoneOffsetMinutes,
     int? colorValue,
     int? shade,
@@ -386,6 +404,8 @@ class CalendarEvent {
     recurrenceRule: identical(recurrenceRule, _unchanged)
         ? this.recurrenceRule
         : recurrenceRule as RecurrenceRule?,
+    reminderOffsetsMinutes:
+        reminderOffsetsMinutes ?? this.reminderOffsetsMinutes,
     timeZoneOffsetMinutes: timeZoneOffsetMinutes ?? this.timeZoneOffsetMinutes,
     colorValue: colorValue ?? this.colorValue,
     shade: shade ?? this.shade,
@@ -404,6 +424,7 @@ class CalendarEvent {
     'endTime': endTime,
     'timeZoneOffsetMinutes': timeZoneOffsetMinutes,
     'recurrenceRule': recurrenceRule?.toMap(),
+    'reminderOffsetsMinutes': reminderOffsetsMinutes,
     'colorValue': colorValue,
     'shade': shade,
     'createdAt': createdAt.toUtc().toIso8601String(),
@@ -427,6 +448,11 @@ class CalendarEvent {
                 Map<String, Object?>.from(map['recurrenceRule'] as Map),
               )
             : null,
+        reminderOffsetsMinutes:
+            (map['reminderOffsetsMinutes'] as List?)
+                ?.whereType<int>()
+                .toList() ??
+            const [],
         colorValue: map['colorValue'] as int? ?? 0xFF3B82F6,
         shade: map['shade'] as int? ?? 3,
         createdAt: DateTime.parse(map['createdAt'] as String),

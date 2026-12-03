@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -5,11 +7,13 @@ import '../data/organization_repository.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence.dart';
 import '../domain/recurrence_projection.dart';
+import '../services/reminder_service.dart';
 
 class OrganizationController extends ChangeNotifier {
-  OrganizationController(this.repository);
+  OrganizationController(this.repository, {this.reminders});
 
   final OrganizationRepository repository;
+  final ReminderService? reminders;
   final _uuid = const Uuid();
 
   List<Area> areas = const [];
@@ -40,6 +44,8 @@ class OrganizationController extends ChangeNotifier {
     error = null;
     loading = false;
     notifyListeners();
+    final service = reminders;
+    if (service != null) unawaited(service.synchronize(snapshot));
   }
 
   Future<void> saveArea({
@@ -167,6 +173,7 @@ class OrganizationController extends ChangeNotifier {
     String? dueDate,
     String? dueTime,
     RecurrenceRule? recurrenceRule,
+    List<int> reminderOffsetsMinutes = const [],
     String? iconKey,
     int? colorValue,
     int? shade,
@@ -196,6 +203,7 @@ class OrganizationController extends ChangeNotifier {
         dueDate: dueDate,
         dueTime: dueTime,
         recurrenceRule: recurrenceRule,
+        reminderOffsetsMinutes: reminderOffsetsMinutes.toSet().toList()..sort(),
         iconKey: iconKey ?? project?.iconKey ?? 'project',
         colorValue: colorValue ?? project?.colorValue ?? 0xFF71717A,
         shade: shade ?? project?.shade ?? 3,
@@ -268,6 +276,7 @@ class OrganizationController extends ChangeNotifier {
     String? endTime,
     int? timeZoneOffsetMinutes,
     RecurrenceRule? recurrenceRule,
+    List<int> reminderOffsetsMinutes = const [],
     int? colorValue,
     int shade = 3,
   }) async {
@@ -290,6 +299,7 @@ class OrganizationController extends ChangeNotifier {
             ? 0
             : timeZoneOffsetMinutes ?? DateTime.now().timeZoneOffset.inMinutes,
         recurrenceRule: recurrenceRule,
+        reminderOffsetsMinutes: reminderOffsetsMinutes.toSet().toList()..sort(),
         colorValue: colorValue ?? project?.colorValue ?? 0xFF3B82F6,
         shade: shade,
         createdAt: now,

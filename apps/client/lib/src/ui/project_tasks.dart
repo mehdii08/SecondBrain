@@ -7,6 +7,7 @@ import '../domain/recurrence.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'recurrence_editor.dart';
+import 'reminder_picker.dart';
 
 class ProjectTasksView extends StatelessWidget {
   const ProjectTasksView({
@@ -219,6 +220,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   String? dueDate;
   String? dueTime;
   RecurrenceRule? recurrenceRule;
+  List<int> reminderOffsetsMinutes = const [];
 
   @override
   void initState() {
@@ -231,6 +233,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
     dueDate = widget.occurrence?.date ?? task?.dueDate;
     dueTime = task?.dueTime;
     recurrenceRule = task?.recurrenceRule;
+    reminderOffsetsMinutes = List.of(task?.reminderOffsetsMinutes ?? const []);
   }
 
   @override
@@ -259,6 +262,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
           dueTime: dueTime,
           parentTaskId: widget.parentTaskId,
           recurrenceRule: recurrenceRule,
+          reminderOffsetsMinutes: reminderOffsetsMinutes,
         );
       } else if (widget.occurrence != null) {
         await widget.organization.saveTaskOccurrenceEdits(
@@ -276,6 +280,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
             dueDate: dueDate,
             dueTime: dueTime,
             recurrenceRule: recurrenceRule,
+            reminderOffsetsMinutes: reminderOffsetsMinutes,
           ),
         );
       }
@@ -560,6 +565,29 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         }
                       },
                     ),
+                  if (widget.occurrence == null &&
+                      dueDate != null &&
+                      widget.organization.reminders != null)
+                    ActionChip(
+                      avatar: const Icon(Icons.alarm_outlined, size: 18),
+                      label: Text(
+                        reminderOffsetsMinutes.isEmpty
+                            ? strings.reminders
+                            : strings.reminderCount(
+                                reminderOffsetsMinutes.length,
+                              ),
+                      ),
+                      onPressed: () async {
+                        final value = await showReminderPicker(
+                          context,
+                          current: reminderOffsetsMinutes,
+                          service: widget.organization.reminders!,
+                        );
+                        if (value != null && mounted) {
+                          setState(() => reminderOffsetsMinutes = value);
+                        }
+                      },
+                    ),
                   if (widget.occurrence == null && dueDate != null)
                     ActionChip(
                       label: Text(strings.clearDate),
@@ -567,6 +595,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         dueDate = null;
                         dueTime = null;
                         recurrenceRule = null;
+                        reminderOffsetsMinutes = const [];
                       }),
                     ),
                 ],

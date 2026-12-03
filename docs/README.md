@@ -3,6 +3,7 @@
 Use this folder for SecondBrain planning and design documents.
 
 - [Development roadmap](development-roadmap.md) — current focus, ordered implementation steps, completed work, and verification log.
+- [Local app test checklist](testing-checklist.md) — title-only hands-on checks for implemented local features and a summary of later roadmap scope.
 - [Product decisions](decisions.md) — confirmed choices and decisions still pending.
 - [Complete product specification](product-specification.md) — intended full behavior, including explicit SecondBrain rules for reference gaps.
 - [Review summary](review-summary.md) — accepted choices and intentional additions to check before documentation sign-off.

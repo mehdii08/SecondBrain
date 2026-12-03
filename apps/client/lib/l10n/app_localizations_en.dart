@@ -562,6 +562,104 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
+  String get reminders => 'Reminders';
+
+  @override
+  String reminderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reminders',
+      one: '1 reminder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onTime => 'On time';
+
+  @override
+  String get fiveMinutesBefore => '5 min before';
+
+  @override
+  String get fifteenMinutesBefore => '15 min before';
+
+  @override
+  String get thirtyMinutesBefore => '30 min before';
+
+  @override
+  String get oneHourBefore => '1 hour before';
+
+  @override
+  String get oneDayBefore => '1 day before';
+
+  @override
+  String get customReminder => 'Custom...';
+
+  @override
+  String customReminderDuration(int days, int hours, int minutes) {
+    return '$days d $hours h $minutes min before';
+  }
+
+  @override
+  String get days => 'Days';
+
+  @override
+  String get hours => 'Hours';
+
+  @override
+  String get minutes => 'Minutes';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get reminderPermissionTitle => 'Allow reminder notifications';
+
+  @override
+  String get reminderPermissionExplanation =>
+      'SecondBrain uses notifications to alert you about scheduled tasks and events. You can still save reminders if you do not allow notifications.';
+
+  @override
+  String get allowNotifications => 'Allow notifications';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get reminderPermissionDenied =>
+      'Your reminder is saved, but alerts are disabled. Allow notifications in system settings.';
+
+  @override
+  String get reminderNotificationsUnavailable =>
+      'This platform cannot send background notifications. Reminders can appear while the app is open.';
+
+  @override
+  String get webBackgroundAlertsUnavailable =>
+      'Browsers cannot schedule background notifications. This reminder can alert only while SecondBrain stays open.';
+
+  @override
+  String get notificationSettings => 'Notification settings';
+
+  @override
+  String get browserNotificationSettingsHint =>
+      'Open this website\'s permissions from your browser\'s address bar or site settings, allow notifications, then reload SecondBrain.';
+
+  @override
+  String reminderDue(String title) {
+    return 'Reminder: $title';
+  }
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get add => 'Add';
+
+  @override
   String get systemLanguage => 'System language';
 
   @override

@@ -1,24 +1,41 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:async';
+
 import 'l10n/app_localizations.dart';
 import 'src/controllers/organization_controller.dart';
 import 'src/controllers/settings_controller.dart';
 import 'src/data/local_database.dart';
 import 'src/data/organization_repository.dart';
 import 'src/data/settings_repository.dart';
+import 'src/services/reminder_service.dart';
 import 'src/ui/design.dart';
 import 'src/ui/home_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
+    final reminders = ReminderService();
+    await reminders.initialize();
     final database = await openLocalDatabase();
     final organization = OrganizationController(
       SembastOrganizationRepository(database),
+      reminders: reminders,
     );
     final settings = SettingsController(SembastSettingsRepository(database));
     await Future.wait([organization.initialize(), settings.initialize()]);
-    runApp(SecondBrainApp(organization: organization, settings: settings));
+    reminders.languageCode = settings.languageCode ?? 'en';
+    settings.addListener(() {
+      reminders.languageCode = settings.languageCode ?? 'en';
+      organization.refresh();
+    });
+    runApp(
+      SecondBrainApp(
+        organization: organization,
+        settings: settings,
+        reminders: reminders,
+      ),
+    );
   } catch (error) {
     runApp(
       MaterialApp(
@@ -31,14 +48,17 @@ Future<void> main() async {
 }
 
 class SecondBrainApp extends StatelessWidget {
-  const SecondBrainApp({
+  SecondBrainApp({
     super.key,
     required this.organization,
     required this.settings,
+    this.reminders,
   });
 
   final OrganizationController organization;
   final SettingsController settings;
+  final ReminderService? reminders;
+  late final ReminderService activeReminders = reminders ?? ReminderService();
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -68,7 +88,12 @@ class SecondBrainApp extends StatelessWidget {
           ),
         ),
       ),
-      home: HomeShell(organization: organization, settings: settings),
+      home: HomeShell(
+        organization: organization,
+        settings: settings,
+        reminders: activeReminders,
+        initialReminderPayload: activeReminders.launchPayload,
+      ),
     ),
   );
 }

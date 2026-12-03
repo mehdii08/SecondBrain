@@ -146,6 +146,11 @@ class SembastOrganizationRepository implements OrganizationRepository {
     if (task.shade < 0 || task.shade > 5) {
       throw ArgumentError('Invalid task shade.');
     }
+    if (task.reminderOffsetsMinutes.any(
+      (offset) => offset < 0 || offset > 525600,
+    )) {
+      throw ArgumentError('Reminder offsets must be between 0 and 365 days.');
+    }
     await _tasks.record(task.id).put(database, task.toMap());
   }
 
@@ -227,6 +232,11 @@ class SembastOrganizationRepository implements OrganizationRepository {
     }
     if (event.shade < 0 || event.shade > 5) {
       throw ArgumentError('Invalid event shade.');
+    }
+    if (event.reminderOffsetsMinutes.any(
+      (offset) => offset < 0 || offset > 525600,
+    )) {
+      throw ArgumentError('Reminder offsets must be between 0 and 365 days.');
     }
     await _events.record(event.id).put(database, event.toMap());
   }

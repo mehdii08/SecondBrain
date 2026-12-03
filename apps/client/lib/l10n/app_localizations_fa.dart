@@ -562,6 +562,104 @@ class AppLocalizationsFa extends AppLocalizations {
   String get language => 'زبان';
 
   @override
+  String get reminders => 'یادآورها';
+
+  @override
+  String reminderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count یادآور',
+      one: '۱ یادآور',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onTime => 'سرِ وقت';
+
+  @override
+  String get fiveMinutesBefore => '۵ دقیقه قبل';
+
+  @override
+  String get fifteenMinutesBefore => '۱۵ دقیقه قبل';
+
+  @override
+  String get thirtyMinutesBefore => '۳۰ دقیقه قبل';
+
+  @override
+  String get oneHourBefore => '۱ ساعت قبل';
+
+  @override
+  String get oneDayBefore => '۱ روز قبل';
+
+  @override
+  String get customReminder => 'سفارشی...';
+
+  @override
+  String customReminderDuration(int days, int hours, int minutes) {
+    return '$days روز و $hours ساعت و $minutes دقیقه قبل';
+  }
+
+  @override
+  String get days => 'روز';
+
+  @override
+  String get hours => 'ساعت';
+
+  @override
+  String get minutes => 'دقیقه';
+
+  @override
+  String get none => 'هیچ‌کدام';
+
+  @override
+  String get reminderPermissionTitle => 'اجازهٔ اعلان یادآورها';
+
+  @override
+  String get reminderPermissionExplanation =>
+      'SecondBrain برای یادآوری کارها و رویدادهای زمان‌بندی‌شده از اعلان‌ها استفاده می‌کند. حتی اگر اجازهٔ اعلان ندهید، می‌توانید یادآور را ذخیره کنید.';
+
+  @override
+  String get allowNotifications => 'اجازهٔ اعلان‌ها';
+
+  @override
+  String get notNow => 'فعلاً نه';
+
+  @override
+  String get reminderPermissionDenied =>
+      'یادآور ذخیره شد، اما اعلان‌ها غیرفعال هستند. اجازهٔ اعلان را در تنظیمات سیستم فعال کنید.';
+
+  @override
+  String get reminderNotificationsUnavailable =>
+      'این پلتفرم نمی‌تواند اعلان پس‌زمینه بفرستد. یادآورها هنگام باز بودن برنامه نمایش داده می‌شوند.';
+
+  @override
+  String get webBackgroundAlertsUnavailable =>
+      'مرورگرها اعلان پس‌زمینهٔ زمان‌بندی‌شده را پشتیبانی نمی‌کنند. این یادآور فقط وقتی SecondBrain باز است اعلان می‌دهد.';
+
+  @override
+  String get notificationSettings => 'تنظیمات اعلان';
+
+  @override
+  String get browserNotificationSettingsHint =>
+      'مجوزهای این وب‌سایت را از نوار نشانی یا تنظیمات سایت مرورگر باز کنید، اعلان‌ها را مجاز کنید و SecondBrain را دوباره بارگیری کنید.';
+
+  @override
+  String reminderDue(String title) {
+    return 'یادآور: $title';
+  }
+
+  @override
+  String get open => 'باز کردن';
+
+  @override
+  String get ok => 'باشه';
+
+  @override
+  String get add => 'افزودن';
+
+  @override
   String get systemLanguage => 'زبان دستگاه';
 
   @override

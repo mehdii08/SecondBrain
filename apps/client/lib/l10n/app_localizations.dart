@@ -1143,6 +1143,168 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @reminderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reminder} other{{count} reminders}}'**
+  String reminderCount(int count);
+
+  /// No description provided for @onTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get onTime;
+
+  /// No description provided for @fiveMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'5 min before'**
+  String get fiveMinutesBefore;
+
+  /// No description provided for @fifteenMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'15 min before'**
+  String get fifteenMinutesBefore;
+
+  /// No description provided for @thirtyMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'30 min before'**
+  String get thirtyMinutesBefore;
+
+  /// No description provided for @oneHourBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour before'**
+  String get oneHourBefore;
+
+  /// No description provided for @oneDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before'**
+  String get oneDayBefore;
+
+  /// No description provided for @customReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom...'**
+  String get customReminder;
+
+  /// No description provided for @customReminderDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} d {hours} h {minutes} min before'**
+  String customReminderDuration(int days, int hours, int minutes);
+
+  /// No description provided for @days.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get days;
+
+  /// No description provided for @hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get hours;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get minutes;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @reminderPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow reminder notifications'**
+  String get reminderPermissionTitle;
+
+  /// No description provided for @reminderPermissionExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'SecondBrain uses notifications to alert you about scheduled tasks and events. You can still save reminders if you do not allow notifications.'**
+  String get reminderPermissionExplanation;
+
+  /// No description provided for @allowNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get allowNotifications;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @reminderPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminder is saved, but alerts are disabled. Allow notifications in system settings.'**
+  String get reminderPermissionDenied;
+
+  /// No description provided for @reminderNotificationsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This platform cannot send background notifications. Reminders can appear while the app is open.'**
+  String get reminderNotificationsUnavailable;
+
+  /// No description provided for @webBackgroundAlertsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Browsers cannot schedule background notifications. This reminder can alert only while SecondBrain stays open.'**
+  String get webBackgroundAlertsUnavailable;
+
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notificationSettings;
+
+  /// No description provided for @browserNotificationSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this website\'s permissions from your browser\'s address bar or site settings, allow notifications, then reload SecondBrain.'**
+  String get browserNotificationSettingsHint;
+
+  /// No description provided for @reminderDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {title}'**
+  String reminderDue(String title);
+
+  /// No description provided for @open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get open;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
   /// No description provided for @systemLanguage.
   ///
   /// In en, this message translates to:
