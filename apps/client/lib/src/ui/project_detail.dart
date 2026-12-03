@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
+import '../domain/organization.dart';
 import 'design.dart';
 import 'organization_forms.dart';
 import 'project_tasks.dart';

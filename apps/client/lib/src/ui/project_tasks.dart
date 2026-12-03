@@ -123,11 +123,12 @@ class ProjectTasksView extends StatelessWidget {
               child: Material(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(22),
-                child: CheckboxListTile(
-                  value: task.isDone,
-                  onChanged: (_) => onToggle(task),
+                child: ListTile(
                   onTap: () => onOpen(task),
-                  controlAffinity: ListTileControlAffinity.leading,
+                  leading: Checkbox(
+                    value: task.isDone,
+                    onChanged: (_) => onToggle(task),
+                  ),
                   title: Text(
                     task.title,
                     style: TextStyle(
@@ -321,8 +322,9 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                           ],
                         ),
                       );
-                      if (value != null && mounted)
+                      if (value != null && mounted) {
                         setState(() => status = value);
+                      }
                     },
                   ),
                   ActionChip(
@@ -342,8 +344,9 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                           ],
                         ),
                       );
-                      if (value != null && mounted)
+                      if (value != null && mounted) {
                         setState(() => priority = value);
+                      }
                     },
                   ),
                   ActionChip(
@@ -360,11 +363,12 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         firstDate: DateTime(2000),
                         lastDate: DateTime(2100),
                       );
-                      if (value != null && mounted)
+                      if (value != null && mounted) {
                         setState(() {
                           dueDate =
                               '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
                         });
+                      }
                     },
                   ),
                   if (dueDate != null)
@@ -381,11 +385,12 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                                   minute: int.parse(dueTime!.substring(3, 5)),
                                 ),
                         );
-                        if (time != null && mounted)
+                        if (time != null && mounted) {
                           setState(
                             () => dueTime =
                                 '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
                           );
+                        }
                       },
                     ),
                   if (dueDate != null)
