@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../data/organization_repository.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence.dart';
+import '../domain/recurrence_projection.dart';
 
 class OrganizationController extends ChangeNotifier {
   OrganizationController(this.repository);
@@ -15,6 +16,7 @@ class OrganizationController extends ChangeNotifier {
   List<Project> projects = const [];
   List<ProjectTask> tasks = const [];
   List<CalendarEvent> events = const [];
+  List<RecurrenceOccurrence> occurrences = const [];
   bool loading = true;
   String? error;
 
@@ -34,6 +36,7 @@ class OrganizationController extends ChangeNotifier {
     projects = snapshot.projects;
     tasks = snapshot.tasks;
     events = snapshot.events;
+    occurrences = snapshot.occurrences;
     error = null;
     loading = false;
     notifyListeners();
@@ -262,4 +265,60 @@ class OrganizationController extends ChangeNotifier {
     );
     await refresh();
   }
+
+  Future<void> saveOccurrence(RecurrenceOccurrence occurrence) async {
+    await repository.saveOccurrence(
+      occurrence.copyWith(updatedAt: DateTime.now().toUtc()),
+    );
+    await refresh();
+  }
+
+  Future<void> deleteOccurrence(RecurrenceOccurrence occurrence) async {
+    await repository.deleteOccurrence(occurrence);
+    await refresh();
+  }
+
+  Future<void> setTaskOccurrenceStatus(
+    TaskOccurrenceProjection occurrence,
+    TaskStatus status,
+  ) async {
+    final previous = occurrence.exception;
+    final series = occurrence.series;
+    final baseStatus = occurrence.occurrenceDate == series.dueDate
+        ? series.status
+        : TaskStatus.toDo;
+    final keepsOtherOverrides =
+        previous?.dateOverride != null || previous?.titleOverride != null;
+    if (status == baseStatus && !keepsOtherOverrides) {
+      if (previous != null) await repository.deleteOccurrence(previous);
+      await refresh();
+      return;
+    }
+    final terminal = status == TaskStatus.done || status == TaskStatus.skipped;
+    final now = DateTime.now();
+    final completionDate = terminal ? _localDateKey(now) : null;
+    final exception = previous == null
+        ? RecurrenceOccurrence(
+            kind: RecurrenceItemKind.task,
+            seriesId: series.id,
+            occurrenceDate: occurrence.occurrenceDate,
+            taskStatus: status == baseStatus ? null : status,
+            completedAt: terminal ? now.toUtc() : null,
+            completionDate: completionDate,
+            updatedAt: now.toUtc(),
+          )
+        : previous.copyWith(
+            taskStatus: status == baseStatus ? null : status,
+            completedAt: terminal ? now.toUtc() : null,
+            completionDate: completionDate,
+            updatedAt: now.toUtc(),
+          );
+    await repository.saveOccurrence(exception);
+    await refresh();
+  }
 }
+
+String _localDateKey(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-'
+    '${date.month.toString().padLeft(2, '0')}-'
+    '${date.day.toString().padLeft(2, '0')}';

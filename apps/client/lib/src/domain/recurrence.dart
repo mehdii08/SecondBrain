@@ -61,13 +61,16 @@ List<DateTime> recurrenceDates({
 
   if (rule.pattern == RecurrencePattern.weekdays) {
     final dates = <DateTime>[];
+    var firstCandidate = start.isAfter(lowerBound) ? start : lowerBound;
+    while (firstCandidate.weekday > DateTime.friday) {
+      firstCandidate = firstCandidate.add(const Duration(days: 1));
+    }
     for (
-      var candidate = start;
+      var candidate = firstCandidate;
       !candidate.isAfter(upperBound) && dates.length < limit;
       candidate = DateTime(candidate.year, candidate.month, candidate.day + 1)
     ) {
-      if (!candidate.isBefore(lowerBound) &&
-          candidate.weekday >= DateTime.monday &&
+      if (candidate.weekday >= DateTime.monday &&
           candidate.weekday <= DateTime.friday) {
         dates.add(candidate);
       }
@@ -100,6 +103,32 @@ List<DateTime> recurrenceDates({
 
 DateTime _dateOnly(DateTime value) =>
     DateTime(value.year, value.month, value.day);
+
+/// Returns the next scheduled date from the completion date of an occurrence.
+/// This is used only when a task's recurrence basis is completion date.
+DateTime nextRecurrenceDate(DateTime completedAt, RecurrenceRule rule) {
+  if (!rule.isValid) throw ArgumentError('Repeat interval must be positive.');
+  final anchor = _dateOnly(completedAt);
+  final unit = rule.pattern == RecurrencePattern.custom
+      ? rule.unit
+      : switch (rule.pattern) {
+          RecurrencePattern.daily ||
+          RecurrencePattern.weekdays => RecurrenceUnit.day,
+          RecurrencePattern.weekly => RecurrenceUnit.week,
+          RecurrencePattern.monthly => RecurrenceUnit.month,
+          RecurrencePattern.yearly => RecurrenceUnit.year,
+          RecurrencePattern.custom => rule.unit,
+        };
+  final interval = rule.pattern == RecurrencePattern.custom ? rule.interval : 1;
+  var next = _dateAt(anchor, 1, unit, interval);
+  if (rule.pattern == RecurrencePattern.weekdays) {
+    while (next.weekday == DateTime.saturday ||
+        next.weekday == DateTime.sunday) {
+      next = next.add(const Duration(days: 1));
+    }
+  }
+  return next;
+}
 
 int _firstCandidateIndex(
   DateTime anchor,

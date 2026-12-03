@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
+import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'event_editor.dart';
 import 'project_tasks.dart';
@@ -44,6 +45,8 @@ class _CalendarPageState extends State<CalendarPage> {
   _CalendarTaskStatusFilter _taskStatusFilter =
       _CalendarTaskStatusFilter.active;
   Timer? _clock;
+  List<TaskOccurrenceProjection> _projectedTasks = const [];
+  List<EventOccurrenceProjection> _projectedEvents = const [];
 
   static const _allFilterValue = '__all__';
   static const _inboxFilterValue = '__inbox__';
@@ -82,6 +85,14 @@ class _CalendarPageState extends State<CalendarPage> {
     ),
     _CalendarView.month => const [],
   };
+
+  DateTime get _projectionStart => _view == _CalendarView.month
+      ? DateTime(_selectedDate.year, _selectedDate.month, 1)
+      : _visibleDates.first;
+
+  DateTime get _projectionEnd => _view == _CalendarView.month
+      ? DateTime(_selectedDate.year, _selectedDate.month + 3, 0)
+      : _visibleDates.last;
 
   void _shift(int direction) {
     setState(() {
@@ -159,20 +170,19 @@ class _CalendarPageState extends State<CalendarPage> {
     _CalendarTaskStatusFilter.skipped => status == TaskStatus.skipped,
   };
 
-  Iterable<ProjectTask> get _visibleTasks => _showsTasks
-      ? widget.organization.tasks.where(
+  Iterable<TaskOccurrenceProjection> get _visibleTasks => _showsTasks
+      ? _projectedTasks.where(
           (task) =>
-              task.parentTaskId == null &&
-              _matchesPlacement(task.projectId) &&
+              _matchesPlacement(task.series.projectId) &&
               _matchesTaskStatus(task.status),
         )
-      : const <ProjectTask>[];
+      : const <TaskOccurrenceProjection>[];
 
-  Iterable<CalendarEvent> get _visibleEvents => _showsEvents
-      ? widget.organization.events.where(
-          (event) => _matchesPlacement(event.projectId),
+  Iterable<EventOccurrenceProjection> get _visibleEvents => _showsEvents
+      ? _projectedEvents.where(
+          (event) => _matchesPlacement(event.series.projectId),
         )
-      : const <CalendarEvent>[];
+      : const <EventOccurrenceProjection>[];
 
   String _statusFilterLabel(
     AppLocalizations strings,
@@ -462,6 +472,18 @@ class _CalendarPageState extends State<CalendarPage> {
     builder: (context, _) {
       final strings = AppLocalizations.of(context);
       final localizations = MaterialLocalizations.of(context);
+      _projectedTasks = projectTaskOccurrences(
+        tasks: widget.organization.tasks,
+        exceptions: widget.organization.occurrences,
+        from: _projectionStart,
+        through: _projectionEnd,
+      );
+      _projectedEvents = projectEventOccurrences(
+        events: widget.organization.events,
+        exceptions: widget.organization.occurrences,
+        from: _projectionStart,
+        through: _projectionEnd,
+      );
       return Scaffold(
         appBar: AppBar(
           backgroundColor: pageColor,
@@ -701,27 +723,27 @@ class _CalendarPageState extends State<CalendarPage> {
     final day = _day(date);
     final items = <Widget>[];
     for (final task in _visibleTasks.where(
-      (task) => task.dueDate == _dateKey(day) && task.dueTime == null,
+      (task) => task.date == _dateKey(day) && task.series.dueTime == null,
     )) {
       items.add(
         _CalendarPill(
           title: task.title,
           color: const Color(0xFF71717A),
-          onTap: () => _editTask(context, task),
+          onTap: () => _editTask(context, task.series),
         ),
       );
     }
     for (final event in _visibleEvents.where(
       (event) =>
-          event.allDay &&
+          event.series.allDay &&
           _dateKey(day).compareTo(event.startDate) >= 0 &&
           _dateKey(day).compareTo(event.endDate) <= 0,
     )) {
       items.add(
         _CalendarPill(
           title: event.title,
-          color: Color(event.colorValue),
-          onTap: () => _editEvent(context, event),
+          color: Color(event.series.colorValue),
+          onTap: () => _editEvent(context, event.series),
         ),
       );
     }
@@ -922,9 +944,9 @@ class _CalendarPageState extends State<CalendarPage> {
     final key = _dateKey(date);
     final result = <Widget>[];
     for (final task in _visibleTasks.where(
-      (task) => task.dueDate == key && task.dueTime != null,
+      (task) => task.date == key && task.series.dueTime != null,
     )) {
-      final pieces = task.dueTime!.split(':');
+      final pieces = task.series.dueTime!.split(':');
       final minutes = int.parse(pieces[0]) * 60 + int.parse(pieces[1]);
       final top = (minutes - _firstHour * 60) / 60 * _hourHeight;
       if (top < 0 || top >= height) continue;
@@ -937,21 +959,21 @@ class _CalendarPageState extends State<CalendarPage> {
           child: _CalendarEventBlock(
             title: task.title,
             color: const Color(0xFFE53935),
-            onTap: () => _editTask(context, task),
+            onTap: () => _editTask(context, task.series),
           ),
         ),
       );
     }
     for (final event in _visibleEvents.where(
       (event) =>
-          !event.allDay &&
+          !event.series.allDay &&
           key.compareTo(event.startDate) >= 0 &&
           key.compareTo(event.endDate) <= 0 &&
-          event.startTime != null &&
-          event.endTime != null,
+          event.series.startTime != null &&
+          event.series.endTime != null,
     )) {
-      final startParts = event.startTime!.split(':');
-      final endParts = event.endTime!.split(':');
+      final startParts = event.series.startTime!.split(':');
+      final endParts = event.series.endTime!.split(':');
       final start = event.startDate == key
           ? int.parse(startParts[0]) * 60 + int.parse(startParts[1])
           : _firstHour * 60;
@@ -971,8 +993,8 @@ class _CalendarPageState extends State<CalendarPage> {
           height: blockHeight,
           child: _CalendarEventBlock(
             title: event.title,
-            color: Color(event.colorValue),
-            onTap: () => _editEvent(context, event),
+            color: Color(event.series.colorValue),
+            onTap: () => _editEvent(context, event.series),
           ),
         ),
       );
@@ -1093,14 +1115,12 @@ class _CalendarPageState extends State<CalendarPage> {
           key.compareTo(item.startDate) >= 0 &&
           key.compareTo(item.endDate) <= 0,
     )) {
-      labels.add((event.title, Color(event.colorValue)));
+      labels.add((event.title, Color(event.series.colorValue)));
     }
-    for (final task in _visibleTasks.where(
-      (item) => item.dueDate == key && item.parentTaskId == null,
-    )) {
+    for (final task in _visibleTasks.where((item) => item.date == key)) {
       labels.add((
         task.title,
-        task.dueTime == null
+        task.series.dueTime == null
             ? const Color(0xFF71717A)
             : const Color(0xFFE53935),
       ));

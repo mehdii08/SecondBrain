@@ -172,12 +172,14 @@ class OrganizationSnapshot {
     required this.projects,
     this.tasks = const [],
     this.events = const [],
+    this.occurrences = const [],
   });
 
   final List<Area> areas;
   final List<Project> projects;
   final List<ProjectTask> tasks;
   final List<CalendarEvent> events;
+  final List<RecurrenceOccurrence> occurrences;
 }
 
 enum TaskStatus { toDo, inProgress, done, skipped }
@@ -428,6 +430,95 @@ class CalendarEvent {
         colorValue: map['colorValue'] as int? ?? 0xFF3B82F6,
         shade: map['shade'] as int? ?? 3,
         createdAt: DateTime.parse(map['createdAt'] as String),
+        updatedAt: DateTime.parse(map['updatedAt'] as String),
+      );
+}
+
+enum RecurrenceItemKind { task, event }
+
+/// A durable exception or completion state for one occurrence in a series.
+/// [occurrenceDate] is the original generated date and remains the stable key
+/// even if [dateOverride] moves that occurrence to another day.
+class RecurrenceOccurrence {
+  const RecurrenceOccurrence({
+    required this.kind,
+    required this.seriesId,
+    required this.occurrenceDate,
+    this.taskStatus,
+    this.dateOverride,
+    this.titleOverride,
+    this.completedAt,
+    this.completionDate,
+    required this.updatedAt,
+  });
+
+  final RecurrenceItemKind kind;
+  final String seriesId;
+  final String occurrenceDate;
+  final TaskStatus? taskStatus;
+  final String? dateOverride;
+  final String? titleOverride;
+  final DateTime? completedAt;
+  final String? completionDate;
+  final DateTime updatedAt;
+
+  String get id => '${kind.name}__${seriesId}__$occurrenceDate';
+
+  RecurrenceOccurrence copyWith({
+    Object? taskStatus = _unchanged,
+    Object? dateOverride = _unchanged,
+    Object? titleOverride = _unchanged,
+    Object? completedAt = _unchanged,
+    Object? completionDate = _unchanged,
+    DateTime? updatedAt,
+  }) => RecurrenceOccurrence(
+    kind: kind,
+    seriesId: seriesId,
+    occurrenceDate: occurrenceDate,
+    taskStatus: identical(taskStatus, _unchanged)
+        ? this.taskStatus
+        : taskStatus as TaskStatus?,
+    dateOverride: identical(dateOverride, _unchanged)
+        ? this.dateOverride
+        : dateOverride as String?,
+    titleOverride: identical(titleOverride, _unchanged)
+        ? this.titleOverride
+        : titleOverride as String?,
+    completedAt: identical(completedAt, _unchanged)
+        ? this.completedAt
+        : completedAt as DateTime?,
+    completionDate: identical(completionDate, _unchanged)
+        ? this.completionDate
+        : completionDate as String?,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'kind': kind.name,
+    'seriesId': seriesId,
+    'occurrenceDate': occurrenceDate,
+    'taskStatus': taskStatus?.name,
+    'dateOverride': dateOverride,
+    'titleOverride': titleOverride,
+    'completedAt': completedAt?.toUtc().toIso8601String(),
+    'completionDate': completionDate,
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+
+  factory RecurrenceOccurrence.fromMap(Map<String, Object?> map) =>
+      RecurrenceOccurrence(
+        kind: RecurrenceItemKind.values.byName(map['kind'] as String),
+        seriesId: map['seriesId'] as String,
+        occurrenceDate: map['occurrenceDate'] as String,
+        taskStatus: map['taskStatus'] == null
+            ? null
+            : TaskStatus.values.byName(map['taskStatus'] as String),
+        dateOverride: map['dateOverride'] as String?,
+        titleOverride: map['titleOverride'] as String?,
+        completedAt: map['completedAt'] == null
+            ? null
+            : DateTime.parse(map['completedAt'] as String),
+        completionDate: map['completionDate'] as String?,
         updatedAt: DateTime.parse(map['updatedAt'] as String),
       );
 }

@@ -16,6 +16,8 @@ erDiagram
     PROJECT o|--o{ EVENT : contains
     TASK o|--o{ TASK : subtasks
     TASK ||--o{ TASK_OCCURRENCE : repeats_as
+    TASK ||--o{ OCCURRENCE_EXCEPTION : overrides
+    EVENT ||--o{ OCCURRENCE_EXCEPTION : overrides
     PROJECT ||--o{ JOURNAL_ENTRY : journals
     PROJECT ||--o{ TRIP_PLACE : trip_places
     PROJECT ||--o{ PACKING_ITEM : packing
@@ -36,11 +38,13 @@ An optional Project relationship on Task, Note, File, Link, or Event represents 
 | Project | Stable ID, name, optional area ID, type (General/Trip/Journal), status, optional due date, icon, color/shade, display order. |
 | Folder | Stable ID, project ID, optional parent folder ID, name, display order. Reference descriptions say folders can nest and hold the five content types. |
 | Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, icon/color/shade appearance, tags, repeat setting, and reminders. SecondBrain uses no separate task start date. |
-| Task occurrence | Stable ID, series task ID, scheduled local date/time, status, completion/skip timestamp, and optional per-occurrence overrides. Completed history survives series edits. |
+| Task occurrence | A projected instance keyed by series task ID and original scheduled local date. It carries effective status/date/title values, combining the task series with any occurrence exception. |
 | Note | Stable ID, optional project ID, optional folder ID, rich content, tags. The editor supports text and embedded media. |
 | File | Stable ID, optional project ID, optional folder ID, file metadata, preview metadata, tags, and a reference to stored bytes. |
 | Link | Stable ID, optional project ID, optional folder ID, URL, optional title/description, preview image/favicon metadata, tags. |
 | Event | Stable ID, optional project ID (Calendar-created events save to Inbox when absent), optional folder ID, title, description, start/end date and time, all-day state, repeat, reminders, color/shade, tags. |
+| Event occurrence | A projected instance keyed by event series ID and original scheduled start date. Duration, times, placement, and appearance come from the event series; an occurrence may override its displayed date or title. |
+| Occurrence exception | Stable ID derived from item kind, series ID, and original occurrence date. It stores task status/completion date or task/event date/title overrides without duplicating the series record. |
 | Tag | Stable ID, label and appearance; either project-scoped or global, as shown by the tag picker. |
 | Item relationship | A typed many-to-many connection between two items, such as a task and note or file and event. It may cross projects and does not change item ownership. Duplicate and self-links are disallowed. |
 | Reminder | An alert tied to a task or event, with a scheduled time or offset. Multiple reminders are described for tasks. |
@@ -77,6 +81,7 @@ This list makes the domain vocabulary explicit without committing to a database 
 - Project type has at least General, Trip, Journal. Project status has Idea, Planned, In Progress, Completed, Cancelled.
 - Task status has To Do, In Progress, Done, Skipped. Priority has High, Medium, Low, No Priority. The visible completion circle and Done status need one consistent rule.
 - A task has an optional due date and optional time. SecondBrain does not add a separate task start date; events represent time ranges. Recurring tasks have one series and independently tracked occurrences.
+- Occurrence exceptions keep the original generated date as their stable key. A moved occurrence retains that key while its displayed date changes. Completion-date recurrence advances from the saved local completion date, avoiding a timezone conversion that would shift it to another day.
 - An event has start and end date/time plus an all-day flag. SecondBrain requires the end to follow the start; Brainee's exact validation UI is unobserved.
 - Task and event recurrence need a rule, frequency, and occurrence behavior. Task custom repeat supports By Due Dates and By Completion Date. Reminders use preset or custom offsets relative to the relevant date/time.
 

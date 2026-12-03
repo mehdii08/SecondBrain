@@ -12,6 +12,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   final projects = <Project>[];
   final tasks = <ProjectTask>[];
   final events = <CalendarEvent>[];
+  final occurrences = <RecurrenceOccurrence>[];
 
   @override
   Future<OrganizationSnapshot> load() async => OrganizationSnapshot(
@@ -19,6 +20,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
     projects: List.of(projects),
     tasks: List.of(tasks),
     events: List.of(events),
+    occurrences: List.of(occurrences),
   );
 
   @override
@@ -53,6 +55,17 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   Future<void> saveEvent(CalendarEvent event) async {
     events.removeWhere((value) => value.id == event.id);
     events.add(event);
+  }
+
+  @override
+  Future<void> saveOccurrence(RecurrenceOccurrence occurrence) async {
+    occurrences.removeWhere((value) => value.id == occurrence.id);
+    occurrences.add(occurrence);
+  }
+
+  @override
+  Future<void> deleteOccurrence(RecurrenceOccurrence occurrence) async {
+    occurrences.removeWhere((value) => value.id == occurrence.id);
   }
 }
 

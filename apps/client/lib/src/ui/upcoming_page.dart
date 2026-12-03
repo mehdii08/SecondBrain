@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
+import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'event_editor.dart';
 import 'project_tasks.dart';
@@ -152,6 +153,19 @@ class _UpcomingPageState extends State<UpcomingPage> {
         EventEditorSheet(organization: widget.organization, event: event),
   );
 
+  Future<void> _setOccurrenceStatus(
+    TaskOccurrenceProjection occurrence,
+    TaskStatus status,
+  ) async {
+    if (occurrence.isRecurring) {
+      await widget.organization.setTaskOccurrenceStatus(occurrence, status);
+    } else {
+      await widget.organization.updateTask(
+        occurrence.series.copyWith(status: status),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.organization,
@@ -159,6 +173,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
       final strings = AppLocalizations.of(context);
       final today = DateUtils.dateOnly(DateTime.now());
       final todayKey = _dateKey(today);
+      final upcomingThrough = DateTime(9999, 12, 31);
       final groupedItems = <String, List<_UpcomingItem>>{};
       final noDateItems = <_UpcomingItem>[];
       bool matchesPlacement(String? itemProjectId) {
@@ -185,35 +200,80 @@ class _UpcomingPageState extends State<UpcomingPage> {
           groupedItems.putIfAbsent(date, () => []).add(item);
 
       if (typeFilter != _UpcomingTypeFilter.events) {
-        for (final task in widget.organization.tasks) {
-          if (task.parentTaskId != null ||
-              task.status == TaskStatus.done ||
+        for (final occurrence in projectTaskOccurrences(
+          tasks: widget.organization.tasks,
+          exceptions: widget.organization.occurrences,
+          from: today,
+          through: upcomingThrough,
+          includeOverdue: true,
+        )) {
+          final task = occurrence.series;
+          if (occurrence.status == TaskStatus.done ||
+              occurrence.status == TaskStatus.skipped ||
+              (priorityFilter != null && task.priority != priorityFilter) ||
+              !matchesPlacement(task.projectId) ||
+              !matchesQuery(occurrence.title, task.description)) {
+            continue;
+          }
+          addToDate(occurrence.date, _UpcomingItem.task(occurrence));
+        }
+        for (final task in widget.organization.tasks.where(
+          (task) => task.parentTaskId == null && task.dueDate == null,
+        )) {
+          if (task.status == TaskStatus.done ||
               task.status == TaskStatus.skipped ||
               (priorityFilter != null && task.priority != priorityFilter) ||
               !matchesPlacement(task.projectId) ||
               !matchesQuery(task.title, task.description)) {
             continue;
           }
-          final item = _UpcomingItem.task(task);
-          if (task.dueDate == null) {
-            noDateItems.add(item);
-          } else {
-            addToDate(task.dueDate!, item);
-          }
+          noDateItems.add(
+            _UpcomingItem.task(
+              TaskOccurrenceProjection(
+                series: task,
+                occurrenceDate: '',
+                date: '',
+                title: task.title,
+                status: task.status,
+                exception: null,
+              ),
+            ),
+          );
         }
       }
 
       if (typeFilter != _UpcomingTypeFilter.tasks) {
-        for (final event in widget.organization.events) {
-          if (event.endDate.compareTo(todayKey) < 0 ||
+        final recurringEvents = widget.organization.events.where(
+          (event) => event.recurrenceRule != null,
+        );
+        final standaloneEvents = widget.organization.events.where(
+          (event) => event.recurrenceRule == null,
+        );
+        final eventOccurrences = [
+          ...projectEventOccurrences(
+            events: recurringEvents,
+            exceptions: widget.organization.occurrences,
+            from: today.subtract(const Duration(days: 366)),
+            through: upcomingThrough,
+          ),
+          ...projectEventOccurrences(
+            events: standaloneEvents,
+            exceptions: widget.organization.occurrences,
+            from: DateTime(1900),
+            through: upcomingThrough,
+          ),
+        ];
+        for (final occurrence in eventOccurrences) {
+          final event = occurrence.series;
+          if (occurrence.endDate.compareTo(todayKey) < 0 ||
               !matchesPlacement(event.projectId) ||
-              !matchesQuery(event.title, event.description)) {
+              !matchesQuery(occurrence.title, event.description)) {
             continue;
           }
-          final visibleDate = event.startDate.compareTo(todayKey) < 0
+          final visibleDate = occurrence.startDate.compareTo(todayKey) < 0
               ? todayKey
-              : event.startDate;
-          addToDate(visibleDate, _UpcomingItem.event(event));
+              : occurrence.startDate;
+          addToDate(visibleDate, _UpcomingItem.event(occurrence));
         }
       }
 
@@ -394,13 +454,13 @@ class _UpcomingPageState extends State<UpcomingPage> {
                     for (final item in items)
                       if (item.task case final task?)
                         _UpcomingTaskTile(
-                          task: task,
+                          occurrence: task,
                           project: widget.organization.projects
-                              .where((p) => p.id == task.projectId)
+                              .where((p) => p.id == task.series.projectId)
                               .firstOrNull,
-                          onOpen: () => openTask(task),
+                          onOpen: () => openTask(task.series),
                           onToggle: () async {
-                            await widget.organization.setTaskDone(task, true);
+                            await _setOccurrenceStatus(task, TaskStatus.done);
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context)
                               ..hideCurrentSnackBar()
@@ -409,8 +469,8 @@ class _UpcomingPageState extends State<UpcomingPage> {
                                   content: Text(strings.taskStatusDone),
                                   action: SnackBarAction(
                                     label: strings.undo,
-                                    onPressed: () => widget.organization
-                                        .setTaskDone(task, false),
+                                    onPressed: () =>
+                                        _setOccurrenceStatus(task, task.status),
                                   ),
                                 ),
                               );
@@ -418,11 +478,11 @@ class _UpcomingPageState extends State<UpcomingPage> {
                         )
                       else if (item.event case final event?)
                         _UpcomingEventTile(
-                          event: event,
+                          occurrence: event,
                           project: widget.organization.projects
-                              .where((p) => p.id == event.projectId)
+                              .where((p) => p.id == event.series.projectId)
                               .firstOrNull,
-                          onOpen: () => openEvent(event),
+                          onOpen: () => openEvent(event.series),
                         ),
                     const SizedBox(height: 18),
                   ],
@@ -455,18 +515,19 @@ class _FilterChip extends StatelessWidget {
 
 class _UpcomingTaskTile extends StatelessWidget {
   const _UpcomingTaskTile({
-    required this.task,
+    required this.occurrence,
     required this.project,
     required this.onOpen,
     required this.onToggle,
   });
-  final ProjectTask task;
+  final TaskOccurrenceProjection occurrence;
   final Project? project;
   final VoidCallback onOpen;
   final VoidCallback onToggle;
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final task = occurrence.series;
     return Padding(
       padding: const EdgeInsets.only(bottom: 7),
       child: Material(
@@ -474,8 +535,11 @@ class _UpcomingTaskTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         child: ListTile(
           onTap: onOpen,
-          leading: Checkbox(value: task.isDone, onChanged: (_) => onToggle()),
-          title: Text(task.title),
+          leading: Checkbox(
+            value: occurrence.status == TaskStatus.done,
+            onChanged: (_) => onToggle(),
+          ),
+          title: Text(occurrence.title),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -499,18 +563,19 @@ class _UpcomingTaskTile extends StatelessWidget {
 
 class _UpcomingEventTile extends StatelessWidget {
   const _UpcomingEventTile({
-    required this.event,
+    required this.occurrence,
     required this.project,
     required this.onOpen,
   });
 
-  final CalendarEvent event;
+  final EventOccurrenceProjection occurrence;
   final Project? project;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final event = occurrence.series;
     final schedule = event.allDay
         ? strings.allDay
         : '${event.startTime ?? ''} – ${event.endTime ?? ''}';
@@ -529,7 +594,7 @@ class _UpcomingEventTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
             ),
           ),
-          title: Text(event.title),
+          title: Text(occurrence.title),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -547,17 +612,21 @@ class _UpcomingEventTile extends StatelessWidget {
 }
 
 class _UpcomingItem {
-  const _UpcomingItem.task(ProjectTask value) : task = value, event = null;
-  const _UpcomingItem.event(CalendarEvent value) : task = null, event = value;
+  const _UpcomingItem.task(TaskOccurrenceProjection value)
+    : task = value,
+      event = null;
+  const _UpcomingItem.event(EventOccurrenceProjection value)
+    : task = null,
+      event = value;
 
-  final ProjectTask? task;
-  final CalendarEvent? event;
+  final TaskOccurrenceProjection? task;
+  final EventOccurrenceProjection? event;
 
   String get title => task?.title ?? event!.title;
 
   String get sortTime {
-    if (task case final value?) return value.dueTime ?? '00:00';
-    final value = event!;
+    if (task case final value?) return value.series.dueTime ?? '00:00';
+    final value = event!.series;
     return value.allDay ? '00:00' : value.startTime ?? '99:99';
   }
 }

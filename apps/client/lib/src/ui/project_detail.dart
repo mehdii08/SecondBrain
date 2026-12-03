@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
+import '../domain/recurrence_projection.dart';
 import 'calendar_page.dart';
 import 'design.dart';
 import 'organization_forms.dart';
@@ -51,6 +52,29 @@ class _ProjectDetailState extends State<ProjectDetail> {
         );
       }
       final project = matches.first;
+      final projectTasks = widget.organization.tasks
+          .where(
+            (task) => task.projectId == project.id && task.parentTaskId == null,
+          )
+          .toList();
+      final today = DateUtils.dateOnly(DateTime.now());
+      final nextRecurringOccurrences = <String, TaskOccurrenceProjection>{};
+      for (final occurrence in projectTaskOccurrences(
+        tasks: projectTasks.where((task) => task.recurrenceRule != null),
+        exceptions: widget.organization.occurrences,
+        from: today.subtract(const Duration(days: 366)),
+        through: DateTime(9999, 12, 31),
+        includeOverdue: true,
+      )) {
+        if (occurrence.status == TaskStatus.done ||
+            occurrence.status == TaskStatus.skipped) {
+          continue;
+        }
+        final previous = nextRecurringOccurrences[occurrence.series.id];
+        if (previous == null || occurrence.date.compareTo(previous.date) < 0) {
+          nextRecurringOccurrences[occurrence.series.id] = occurrence;
+        }
+      }
       final labels = [
         strings.tasks,
         strings.notes,
@@ -113,20 +137,29 @@ class _ProjectDetailState extends State<ProjectDetail> {
               )
             : selectedTab == 0
             ? ProjectTasksView(
-                tasks: widget.organization.tasks
-                    .where(
-                      (task) =>
-                          task.projectId == project.id &&
-                          task.parentTaskId == null,
-                    )
-                    .toList(),
+                tasks: projectTasks,
+                recurringOccurrences: nextRecurringOccurrences,
                 newestFirst: newestTasksFirst,
                 onAdd: showTaskCapture,
                 onOpen: showTaskEditor,
-                onToggle: (task) async {
+                onToggle: (row) async {
                   try {
-                    final nextDone = !task.isDone;
-                    await widget.organization.setTaskDone(task, nextDone);
+                    final occurrence = row.occurrence;
+                    final currentDone =
+                        occurrence?.status == TaskStatus.done ||
+                        (occurrence == null && row.task.isDone);
+                    final nextDone = !currentDone;
+                    final nextStatus = nextDone
+                        ? TaskStatus.done
+                        : TaskStatus.toDo;
+                    if (occurrence != null) {
+                      await widget.organization.setTaskOccurrenceStatus(
+                        occurrence,
+                        nextStatus,
+                      );
+                    } else {
+                      await widget.organization.setTaskDone(row.task, nextDone);
+                    }
                     if (context.mounted) {
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
@@ -140,10 +173,17 @@ class _ProjectDetailState extends State<ProjectDetail> {
                             action: SnackBarAction(
                               label: strings.undo,
                               onPressed: () {
-                                widget.organization.setTaskDone(
-                                  task,
-                                  task.isDone,
-                                );
+                                if (occurrence != null) {
+                                  widget.organization.setTaskOccurrenceStatus(
+                                    occurrence,
+                                    occurrence.status,
+                                  );
+                                } else {
+                                  widget.organization.setTaskDone(
+                                    row.task,
+                                    row.task.isDone,
+                                  );
+                                }
                               },
                             ),
                           ),

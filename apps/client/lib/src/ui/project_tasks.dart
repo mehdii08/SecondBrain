@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence.dart';
+import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'recurrence_editor.dart';
 
@@ -11,6 +12,7 @@ class ProjectTasksView extends StatelessWidget {
   const ProjectTasksView({
     super.key,
     required this.tasks,
+    required this.recurringOccurrences,
     required this.newestFirst,
     required this.onAdd,
     required this.onToggle,
@@ -18,9 +20,10 @@ class ProjectTasksView extends StatelessWidget {
   });
 
   final List<ProjectTask> tasks;
+  final Map<String, TaskOccurrenceProjection> recurringOccurrences;
   final bool newestFirst;
   final VoidCallback onAdd;
-  final ValueChanged<ProjectTask> onToggle;
+  final ValueChanged<ProjectTaskRow> onToggle;
   final ValueChanged<ProjectTask> onOpen;
 
   @override
@@ -97,12 +100,20 @@ class ProjectTasksView extends StatelessWidget {
       );
     }
 
-    final sorted = List<ProjectTask>.of(tasks)
-      ..sort(
-        (a, b) => newestFirst
-            ? b.createdAt.compareTo(a.createdAt)
-            : a.createdAt.compareTo(b.createdAt),
-      );
+    final sorted =
+        tasks
+            .map(
+              (task) => ProjectTaskRow(
+                task: task,
+                occurrence: recurringOccurrences[task.id],
+              ),
+            )
+            .toList()
+          ..sort(
+            (a, b) => newestFirst
+                ? b.task.createdAt.compareTo(a.task.createdAt)
+                : a.task.createdAt.compareTo(b.task.createdAt),
+          );
     return SafeArea(
       child: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(10, 22, 10, 24),
@@ -119,37 +130,37 @@ class ProjectTasksView extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          for (final task in sorted)
+          for (final row in sorted)
             Padding(
               padding: const EdgeInsets.only(bottom: 7),
               child: Material(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(22),
                 child: ListTile(
-                  onTap: () => onOpen(task),
+                  onTap: () => onOpen(row.task),
                   leading: Checkbox(
-                    value: task.isDone,
-                    onChanged: (_) => onToggle(task),
+                    value: row.displayTask.isDone,
+                    onChanged: (_) => onToggle(row),
                   ),
                   title: Text(
-                    task.title,
+                    row.displayTask.title,
                     style: TextStyle(
-                      decoration: task.isDone
+                      decoration: row.displayTask.isDone
                           ? TextDecoration.lineThrough
                           : null,
                     ),
                   ),
-                  subtitle: task.description.isEmpty
-                      ? _TaskMetadata(task: task)
+                  subtitle: row.task.description.isEmpty
+                      ? _TaskMetadata(task: row.displayTask)
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              task.description,
+                              row.task.description,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            _TaskMetadata(task: task),
+                            _TaskMetadata(task: row.displayTask),
                           ],
                         ),
                 ),
@@ -157,6 +168,23 @@ class ProjectTasksView extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class ProjectTaskRow {
+  const ProjectTaskRow({required this.task, this.occurrence});
+
+  final ProjectTask task;
+  final TaskOccurrenceProjection? occurrence;
+
+  ProjectTask get displayTask {
+    final current = occurrence;
+    if (current == null) return task;
+    return task.copyWith(
+      title: current.title,
+      dueDate: current.date,
+      status: current.status,
     );
   }
 }

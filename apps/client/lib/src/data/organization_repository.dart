@@ -10,6 +10,8 @@ abstract class OrganizationRepository {
   Future<void> saveProject(Project project);
   Future<void> saveTask(ProjectTask task);
   Future<void> saveEvent(CalendarEvent event);
+  Future<void> saveOccurrence(RecurrenceOccurrence occurrence);
+  Future<void> deleteOccurrence(RecurrenceOccurrence occurrence);
 }
 
 class SembastOrganizationRepository implements OrganizationRepository {
@@ -20,6 +22,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
   final _projects = stringMapStoreFactory.store('projects');
   final _tasks = stringMapStoreFactory.store('tasks');
   final _events = stringMapStoreFactory.store('events');
+  final _occurrences = stringMapStoreFactory.store('recurrence_occurrences');
 
   @override
   Future<OrganizationSnapshot> load() async {
@@ -27,6 +30,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
     final projectRecords = await _projects.find(database);
     final taskRecords = await _tasks.find(database);
     final eventRecords = await _events.find(database);
+    final occurrenceRecords = await _occurrences.find(database);
     final areas =
         areaRecords
             .map((record) => Area.fromMap(record.key, record.value))
@@ -47,11 +51,15 @@ class SembastOrganizationRepository implements OrganizationRepository {
             .map((record) => CalendarEvent.fromMap(record.key, record.value))
             .toList()
           ..sort((a, b) => a.startDate.compareTo(b.startDate));
+    final occurrences = occurrenceRecords
+        .map((record) => RecurrenceOccurrence.fromMap(record.value))
+        .toList();
     return OrganizationSnapshot(
       areas: areas,
       projects: projects,
       tasks: tasks,
       events: events,
+      occurrences: occurrences,
     );
   }
 
@@ -189,5 +197,55 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw ArgumentError('Invalid event shade.');
     }
     await _events.record(event.id).put(database, event.toMap());
+  }
+
+  @override
+  Future<void> saveOccurrence(RecurrenceOccurrence occurrence) async {
+    final date = occurrence.occurrenceDate;
+    if (!_validDate(date) ||
+        (occurrence.dateOverride != null &&
+            !_validDate(occurrence.dateOverride!))) {
+      throw ArgumentError('Invalid recurrence occurrence date.');
+    }
+    if (occurrence.kind == RecurrenceItemKind.task) {
+      final task = await _tasks.record(occurrence.seriesId).get(database);
+      if (task == null || task['recurrenceRule'] == null) {
+        throw StateError('The repeating task no longer exists.');
+      }
+    } else {
+      final event = await _events.record(occurrence.seriesId).get(database);
+      if (event == null || event['recurrenceRule'] == null) {
+        throw StateError('The repeating event no longer exists.');
+      }
+      if (occurrence.taskStatus != null ||
+          occurrence.completedAt != null ||
+          occurrence.completionDate != null) {
+        throw ArgumentError('Events do not have task completion states.');
+      }
+    }
+    if (occurrence.completionDate != null &&
+        !_validDate(occurrence.completionDate!)) {
+      throw ArgumentError('Invalid occurrence completion date.');
+    }
+    if (occurrence.titleOverride != null &&
+        occurrence.titleOverride!.trim().isEmpty) {
+      throw ArgumentError('Occurrence title cannot be empty.');
+    }
+    await _occurrences.record(occurrence.id).put(database, occurrence.toMap());
+  }
+
+  @override
+  Future<void> deleteOccurrence(RecurrenceOccurrence occurrence) async {
+    await _occurrences.record(occurrence.id).delete(database);
+  }
+
+  bool _validDate(String value) {
+    if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) return false;
+    final parsed = DateTime.tryParse(value);
+    return parsed != null &&
+        '${parsed.year.toString().padLeft(4, '0')}-'
+                '${parsed.month.toString().padLeft(2, '0')}-'
+                '${parsed.day.toString().padLeft(2, '0')}' ==
+            value;
   }
 }
