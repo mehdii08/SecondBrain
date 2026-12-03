@@ -8,6 +8,7 @@ abstract class OrganizationRepository {
   Future<void> deleteArea(String areaId);
   Future<void> saveProject(Project project);
   Future<void> saveTask(ProjectTask task);
+  Future<void> saveEvent(CalendarEvent event);
 }
 
 class SembastOrganizationRepository implements OrganizationRepository {
@@ -17,12 +18,14 @@ class SembastOrganizationRepository implements OrganizationRepository {
   final _areas = stringMapStoreFactory.store('areas');
   final _projects = stringMapStoreFactory.store('projects');
   final _tasks = stringMapStoreFactory.store('tasks');
+  final _events = stringMapStoreFactory.store('events');
 
   @override
   Future<OrganizationSnapshot> load() async {
     final areaRecords = await _areas.find(database);
     final projectRecords = await _projects.find(database);
     final taskRecords = await _tasks.find(database);
+    final eventRecords = await _events.find(database);
     final areas =
         areaRecords
             .map((record) => Area.fromMap(record.key, record.value))
@@ -38,7 +41,17 @@ class SembastOrganizationRepository implements OrganizationRepository {
             .map((record) => ProjectTask.fromMap(record.key, record.value))
             .toList()
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    return OrganizationSnapshot(areas: areas, projects: projects, tasks: tasks);
+    final events =
+        eventRecords
+            .map((record) => CalendarEvent.fromMap(record.key, record.value))
+            .toList()
+          ..sort((a, b) => a.startDate.compareTo(b.startDate));
+    return OrganizationSnapshot(
+      areas: areas,
+      projects: projects,
+      tasks: tasks,
+      events: events,
+    );
   }
 
   @override
@@ -114,5 +127,52 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw ArgumentError('Invalid task shade.');
     }
     await _tasks.record(task.id).put(database, task.toMap());
+  }
+
+  @override
+  Future<void> saveEvent(CalendarEvent event) async {
+    if (event.title.trim().isEmpty) {
+      throw ArgumentError('Event title is required.');
+    }
+    if (event.projectId != null &&
+        await _projects.record(event.projectId!).get(database) == null) {
+      throw StateError('The selected project no longer exists.');
+    }
+    bool validDate(String value) {
+      if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) return false;
+      final parsed = DateTime.tryParse(value);
+      return parsed != null &&
+          '${parsed.year.toString().padLeft(4, '0')}-'
+                  '${parsed.month.toString().padLeft(2, '0')}-'
+                  '${parsed.day.toString().padLeft(2, '0')}' ==
+              value;
+    }
+
+    bool validTime(String? value) =>
+        value != null && RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(value);
+
+    if (!validDate(event.startDate) || !validDate(event.endDate)) {
+      throw ArgumentError('Invalid event date.');
+    }
+    if (event.allDay) {
+      if (event.endDate.compareTo(event.startDate) < 0) {
+        throw ArgumentError(
+          'Event end date must not be before its start date.',
+        );
+      }
+    } else {
+      if (!validTime(event.startTime) || !validTime(event.endTime)) {
+        throw ArgumentError('Timed events need valid start and end times.');
+      }
+      final start = DateTime.parse('${event.startDate}T${event.startTime}:00');
+      final end = DateTime.parse('${event.endDate}T${event.endTime}:00');
+      if (!end.isAfter(start)) {
+        throw ArgumentError('Event end must be after its start.');
+      }
+    }
+    if (event.shade < 0 || event.shade > 5) {
+      throw ArgumentError('Invalid event shade.');
+    }
+    await _events.record(event.id).put(database, event.toMap());
   }
 }

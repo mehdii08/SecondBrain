@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../controllers/settings_controller.dart';
 import 'design.dart';
+import 'calendar_page.dart';
 import 'inbox_page.dart';
 import 'projects_page.dart';
 import 'upcoming_page.dart';
@@ -49,10 +50,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
           UpcomingPage(organization: widget.organization),
           InboxPage(organization: widget.organization),
-          _EmptyHomePage(
-            title: strings.calendar,
-            message: strings.noCalendarItems,
-          ),
+          CalendarPage(organization: widget.organization),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -108,28 +106,4 @@ class _HomeShellState extends State<HomeShell> {
       ),
     );
   }
-}
-
-class _EmptyHomePage extends StatelessWidget {
-  const _EmptyHomePage({required this.title, required this.message});
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 75),
-          Text(title, style: const TextStyle(fontSize: 27)),
-          const SizedBox(height: 50),
-          Center(
-            child: Text(message, style: const TextStyle(color: mutedText)),
-          ),
-        ],
-      ),
-    ),
-  );
 }

@@ -232,6 +232,37 @@ class AppLocalizationsFa extends AppLocalizations {
   String get taskTitleHint => 'چه کاری باید انجام شود؟';
 
   @override
+  String get newEvent => 'رویداد جدید';
+
+  @override
+  String get eventTitleHint => 'چه اتفاقی می‌افتد؟';
+
+  @override
+  String get eventDescriptionHint => 'توضیحی اضافه کنید...';
+
+  @override
+  String get allDay => 'تمام‌روز';
+
+  @override
+  String get starts => 'شروع';
+
+  @override
+  String get ends => 'پایان';
+
+  @override
+  String get eventEndBeforeStart =>
+      'زمان پایان رویداد باید بعد از زمان شروع باشد.';
+
+  @override
+  String get chooseProject => 'انتخاب پروژه';
+
+  @override
+  String get eventSaved => 'رویداد ذخیره شد';
+
+  @override
+  String get selectEventDate => 'انتخاب تاریخ';
+
+  @override
   String get taskDescriptionHint => 'افزودن توضیح...';
 
   @override

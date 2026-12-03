@@ -13,6 +13,7 @@ class OrganizationController extends ChangeNotifier {
   List<Area> areas = const [];
   List<Project> projects = const [];
   List<ProjectTask> tasks = const [];
+  List<CalendarEvent> events = const [];
   bool loading = true;
   String? error;
 
@@ -31,6 +32,7 @@ class OrganizationController extends ChangeNotifier {
     areas = snapshot.areas;
     projects = snapshot.projects;
     tasks = snapshot.tasks;
+    events = snapshot.events;
     error = null;
     loading = false;
     notifyListeners();
@@ -206,6 +208,53 @@ class OrganizationController extends ChangeNotifier {
 
   Future<void> updateTask(ProjectTask task) async {
     await repository.saveTask(task.copyWith(updatedAt: DateTime.now().toUtc()));
+    await refresh();
+  }
+
+  Future<void> createEvent({
+    String? projectId,
+    required String title,
+    String description = '',
+    required bool allDay,
+    required String startDate,
+    required String endDate,
+    String? startTime,
+    String? endTime,
+    int? timeZoneOffsetMinutes,
+    int? colorValue,
+    int shade = 3,
+  }) async {
+    final project = projectId == null
+        ? null
+        : projects.where((item) => item.id == projectId).firstOrNull;
+    final now = DateTime.now().toUtc();
+    await repository.saveEvent(
+      CalendarEvent(
+        id: _uuid.v4(),
+        projectId: projectId,
+        title: title.trim(),
+        description: description.trim(),
+        allDay: allDay,
+        startDate: startDate,
+        endDate: endDate,
+        startTime: allDay ? null : startTime,
+        endTime: allDay ? null : endTime,
+        timeZoneOffsetMinutes: allDay
+            ? 0
+            : timeZoneOffsetMinutes ?? DateTime.now().timeZoneOffset.inMinutes,
+        colorValue: colorValue ?? project?.colorValue ?? 0xFF3B82F6,
+        shade: shade,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await refresh();
+  }
+
+  Future<void> updateEvent(CalendarEvent event) async {
+    await repository.saveEvent(
+      event.copyWith(updatedAt: DateTime.now().toUtc()),
+    );
     await refresh();
   }
 }

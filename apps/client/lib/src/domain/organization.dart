@@ -169,11 +169,13 @@ class OrganizationSnapshot {
     required this.areas,
     required this.projects,
     this.tasks = const [],
+    this.events = const [],
   });
 
   final List<Area> areas;
   final List<Project> projects;
   final List<ProjectTask> tasks;
+  final List<CalendarEvent> events;
 }
 
 enum TaskStatus { toDo, inProgress, done, skipped }
@@ -293,6 +295,110 @@ class ProjectTask {
         dueDate: map['dueDate'] as String?,
         dueTime: map['dueTime'] as String?,
         iconKey: map['iconKey'] as String? ?? 'project',
+        colorValue: map['colorValue'] as int? ?? 0xFF3B82F6,
+        shade: map['shade'] as int? ?? 3,
+        createdAt: DateTime.parse(map['createdAt'] as String),
+        updatedAt: DateTime.parse(map['updatedAt'] as String),
+      );
+}
+
+/// A calendar event belongs to one project or to Inbox when [projectId] is null.
+/// Dates are Gregorian YYYY-MM-DD values; times are local HH:mm wall-clock values.
+class CalendarEvent {
+  const CalendarEvent({
+    required this.id,
+    required this.projectId,
+    required this.title,
+    required this.description,
+    required this.allDay,
+    required this.startDate,
+    required this.endDate,
+    required this.startTime,
+    required this.endTime,
+    required this.timeZoneOffsetMinutes,
+    required this.colorValue,
+    required this.shade,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String? projectId;
+  final String title;
+  final String description;
+  final bool allDay;
+  final String startDate;
+  final String endDate;
+  final String? startTime;
+  final String? endTime;
+  final int timeZoneOffsetMinutes;
+  final int colorValue;
+  final int shade;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  CalendarEvent copyWith({
+    Object? projectId = _unchanged,
+    String? title,
+    String? description,
+    bool? allDay,
+    String? startDate,
+    String? endDate,
+    Object? startTime = _unchanged,
+    Object? endTime = _unchanged,
+    int? timeZoneOffsetMinutes,
+    int? colorValue,
+    int? shade,
+    DateTime? updatedAt,
+  }) => CalendarEvent(
+    id: id,
+    projectId: identical(projectId, _unchanged)
+        ? this.projectId
+        : projectId as String?,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    allDay: allDay ?? this.allDay,
+    startDate: startDate ?? this.startDate,
+    endDate: endDate ?? this.endDate,
+    startTime: identical(startTime, _unchanged)
+        ? this.startTime
+        : startTime as String?,
+    endTime: identical(endTime, _unchanged) ? this.endTime : endTime as String?,
+    timeZoneOffsetMinutes: timeZoneOffsetMinutes ?? this.timeZoneOffsetMinutes,
+    colorValue: colorValue ?? this.colorValue,
+    shade: shade ?? this.shade,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'projectId': projectId,
+    'title': title,
+    'description': description,
+    'allDay': allDay,
+    'startDate': startDate,
+    'endDate': endDate,
+    'startTime': startTime,
+    'endTime': endTime,
+    'timeZoneOffsetMinutes': timeZoneOffsetMinutes,
+    'colorValue': colorValue,
+    'shade': shade,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+
+  factory CalendarEvent.fromMap(String id, Map<String, Object?> map) =>
+      CalendarEvent(
+        id: id,
+        projectId: map['projectId'] as String?,
+        title: map['title'] as String,
+        description: map['description'] as String? ?? '',
+        allDay: map['allDay'] as bool? ?? false,
+        startDate: map['startDate'] as String,
+        endDate: map['endDate'] as String,
+        startTime: map['startTime'] as String?,
+        endTime: map['endTime'] as String?,
+        timeZoneOffsetMinutes: map['timeZoneOffsetMinutes'] as int? ?? 0,
         colorValue: map['colorValue'] as int? ?? 0xFF3B82F6,
         shade: map['shade'] as int? ?? 3,
         createdAt: DateTime.parse(map['createdAt'] as String),

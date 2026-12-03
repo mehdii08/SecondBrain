@@ -233,6 +233,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskTitleHint => 'What needs to be done?';
 
   @override
+  String get newEvent => 'New Event';
+
+  @override
+  String get eventTitleHint => 'What\'s happening?';
+
+  @override
+  String get eventDescriptionHint => 'Add a description...';
+
+  @override
+  String get allDay => 'All Day';
+
+  @override
+  String get starts => 'Starts';
+
+  @override
+  String get ends => 'Ends';
+
+  @override
+  String get eventEndBeforeStart => 'The event must end after it starts.';
+
+  @override
+  String get chooseProject => 'Choose project';
+
+  @override
+  String get eventSaved => 'Event saved';
+
+  @override
+  String get selectEventDate => 'Select date';
+
+  @override
   String get taskDescriptionHint => 'Add a description...';
 
   @override

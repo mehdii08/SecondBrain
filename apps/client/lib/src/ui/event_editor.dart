@@ -1,0 +1,505 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../controllers/organization_controller.dart';
+import '../domain/organization.dart';
+import 'design.dart';
+
+class EventEditorSheet extends StatefulWidget {
+  const EventEditorSheet({
+    super.key,
+    required this.organization,
+    this.event,
+    this.initialDate,
+  });
+
+  final OrganizationController organization;
+  final CalendarEvent? event;
+  final DateTime? initialDate;
+
+  @override
+  State<EventEditorSheet> createState() => _EventEditorSheetState();
+}
+
+class _EventEditorSheetState extends State<EventEditorSheet> {
+  final titleController = TextEditingController();
+  final descriptionController = TextEditingController();
+  late bool allDay;
+  late DateTime startDate;
+  late DateTime endDate;
+  late TimeOfDay startTime;
+  late TimeOfDay endTime;
+  late int colorValue;
+  String? projectId;
+  bool saving = false;
+  bool titleError = false;
+
+  static const colors = <int>[
+    0xFFE53935,
+    0xFFF97316,
+    0xFFEAB308,
+    0xFF22C55E,
+    0xFF14B8A6,
+    0xFF3B82F6,
+    0xFFA855F7,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final event = widget.event;
+    final now = DateTime.now();
+    final roundedHour = now.minute == 0 ? now.hour : now.hour + 1;
+    final defaultStart = TimeOfDay(hour: roundedHour % 24, minute: 0);
+    final defaultEnd = TimeOfDay(hour: (roundedHour + 1) % 24, minute: 0);
+    final defaultDate =
+        widget.initialDate ??
+        (roundedHour >= 24 ? now.add(const Duration(days: 1)) : now);
+    titleController.text = event?.title ?? '';
+    descriptionController.text = event?.description ?? '';
+    projectId = event?.projectId;
+    allDay = event?.allDay ?? false;
+    startDate = _parseDate(event?.startDate) ?? defaultDate;
+    endDate =
+        _parseDate(event?.endDate) ??
+        (roundedHour % 24 == 23
+            ? defaultDate.add(const Duration(days: 1))
+            : defaultDate);
+    startTime = _parseTime(event?.startTime) ?? defaultStart;
+    endTime = _parseTime(event?.endTime) ?? defaultEnd;
+    colorValue = event?.colorValue ?? colors[5];
+  }
+
+  DateTime? _parseDate(String? value) =>
+      value == null ? null : DateTime.tryParse(value);
+
+  TimeOfDay? _parseTime(String? value) {
+    if (value == null) return null;
+    final parts = value.split(':');
+    if (parts.length != 2) return null;
+    return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+  }
+
+  String _dateString(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+
+  String _timeString(TimeOfDay time) =>
+      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    descriptionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> chooseProject() async {
+    final selected = await showModalBottomSheet<String?>(
+      context: context,
+      backgroundColor: pageColor,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(title: Text(AppLocalizations.of(context).chooseProject)),
+            ListTile(
+              leading: const Icon(Icons.inbox_outlined),
+              title: Text(AppLocalizations.of(context).inbox),
+              trailing: projectId == null ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.pop(context, ''),
+            ),
+            for (final area in widget.organization.areas)
+              if (widget.organization.projects.any(
+                (p) => p.areaId == area.id,
+              )) ...[
+                ListTile(title: Text(area.name), dense: true),
+                for (final project in widget.organization.projects.where(
+                  (p) => p.areaId == area.id,
+                ))
+                  ListTile(
+                    contentPadding: const EdgeInsetsDirectional.only(
+                      start: 32,
+                      end: 16,
+                    ),
+                    title: Text(project.name),
+                    trailing: projectId == project.id
+                        ? const Icon(Icons.check, color: brandBlue)
+                        : null,
+                    onTap: () => Navigator.pop(context, project.id),
+                  ),
+              ],
+            if (widget.organization.projects.any((p) => p.areaId == null))
+              ListTile(
+                title: Text(AppLocalizations.of(context).unsortedProjects),
+                dense: true,
+              ),
+            for (final project in widget.organization.projects.where(
+              (p) => p.areaId == null,
+            ))
+              ListTile(
+                contentPadding: const EdgeInsetsDirectional.only(
+                  start: 32,
+                  end: 16,
+                ),
+                title: Text(project.name),
+                trailing: projectId == project.id
+                    ? const Icon(Icons.check, color: brandBlue)
+                    : null,
+                onTap: () => Navigator.pop(context, project.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (selected != null && mounted) {
+      setState(() => projectId = selected.isEmpty ? null : selected);
+    }
+  }
+
+  Future<void> chooseDate({required bool start}) async {
+    final current = start ? startDate : endDate;
+    final value = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2200),
+      helpText: AppLocalizations.of(context).selectEventDate,
+    );
+    if (value != null && mounted) {
+      setState(() {
+        if (start) {
+          startDate = value;
+          if (endDate.isBefore(startDate)) endDate = startDate;
+        } else {
+          endDate = value;
+        }
+      });
+    }
+  }
+
+  Future<void> chooseTime({required bool start}) async {
+    final value = await showTimePicker(
+      context: context,
+      initialTime: start ? startTime : endTime,
+    );
+    if (value != null && mounted) {
+      setState(() {
+        if (start) {
+          startTime = value;
+          final startAt = DateTime(
+            startDate.year,
+            startDate.month,
+            startDate.day,
+            value.hour,
+            value.minute,
+          );
+          final endAt = DateTime(
+            endDate.year,
+            endDate.month,
+            endDate.day,
+            endTime.hour,
+            endTime.minute,
+          );
+          if (!endAt.isAfter(startAt)) {
+            endDate = startDate;
+            endTime = TimeOfDay(
+              hour: (value.hour + 1) % 24,
+              minute: value.minute,
+            );
+          }
+        } else {
+          endTime = value;
+        }
+      });
+    }
+  }
+
+  Future<void> save() async {
+    if (titleController.text.trim().isEmpty) {
+      setState(() => titleError = true);
+      return;
+    }
+    if (!allDay) {
+      final start = DateTime(
+        startDate.year,
+        startDate.month,
+        startDate.day,
+        startTime.hour,
+        startTime.minute,
+      );
+      final end = DateTime(
+        endDate.year,
+        endDate.month,
+        endDate.day,
+        endTime.hour,
+        endTime.minute,
+      );
+      if (!end.isAfter(start)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).eventEndBeforeStart),
+          ),
+        );
+        return;
+      }
+    } else if (endDate.isBefore(startDate)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).eventEndBeforeStart),
+        ),
+      );
+      return;
+    }
+
+    setState(() => saving = true);
+    try {
+      final event = widget.event;
+      if (event == null) {
+        await widget.organization.createEvent(
+          projectId: projectId,
+          title: titleController.text,
+          description: descriptionController.text,
+          allDay: allDay,
+          startDate: _dateString(startDate),
+          endDate: _dateString(endDate),
+          startTime: _timeString(startTime),
+          endTime: _timeString(endTime),
+          timeZoneOffsetMinutes: allDay
+              ? 0
+              : DateTime(
+                  startDate.year,
+                  startDate.month,
+                  startDate.day,
+                ).timeZoneOffset.inMinutes,
+          colorValue: colorValue,
+        );
+      } else {
+        await widget.organization.updateEvent(
+          event.copyWith(
+            projectId: projectId,
+            title: titleController.text.trim(),
+            description: descriptionController.text.trim(),
+            allDay: allDay,
+            startDate: _dateString(startDate),
+            endDate: _dateString(endDate),
+            startTime: allDay ? null : _timeString(startTime),
+            endTime: allDay ? null : _timeString(endTime),
+            timeZoneOffsetMinutes: allDay
+                ? 0
+                : DateTime(
+                    startDate.year,
+                    startDate.month,
+                    startDate.day,
+                  ).timeZoneOffset.inMinutes,
+            colorValue: colorValue,
+          ),
+        );
+      }
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) {
+        setState(() => saving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
+        );
+      }
+    }
+  }
+
+  String _formatDate(BuildContext context, DateTime value) =>
+      MaterialLocalizations.of(context).formatShortDate(value);
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final currentProject = projectId == null
+        ? null
+        : widget.organization.projects
+              .where((p) => p.id == projectId)
+              .firstOrNull;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          16,
+          12,
+          16,
+          18 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SheetHeading(
+                title: widget.event == null ? strings.newEvent : strings.edit,
+                onClose: () => Navigator.pop(context),
+                onSave: saving ? null : save,
+              ),
+              TextField(
+                controller: titleController,
+                autofocus: true,
+                textCapitalization: TextCapitalization.sentences,
+                style: const TextStyle(fontSize: 23),
+                decoration: InputDecoration(
+                  hintText: strings.eventTitleHint,
+                  errorText: titleError ? strings.nameRequired : null,
+                  border: InputBorder.none,
+                ),
+                onChanged: (_) {
+                  if (titleError) setState(() => titleError = false);
+                },
+              ),
+              TextField(
+                controller: descriptionController,
+                minLines: 1,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: strings.eventDescriptionHint,
+                  border: InputBorder.none,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _SectionLabel(strings.schedule),
+              Card(
+                color: Colors.white,
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      secondary: const Icon(Icons.event_available_outlined),
+                      title: Text(strings.allDay),
+                      value: allDay,
+                      onChanged: (value) => setState(() => allDay = value),
+                    ),
+                    const Divider(height: 1),
+                    _ScheduleRow(
+                      icon: Icons.south_west,
+                      label: strings.starts,
+                      date: _formatDate(context, startDate),
+                      time: allDay ? null : startTime.format(context),
+                      onDate: () => chooseDate(start: true),
+                      onTime: allDay ? null : () => chooseTime(start: true),
+                    ),
+                    const Divider(height: 1),
+                    _ScheduleRow(
+                      icon: Icons.north_east,
+                      label: strings.ends,
+                      date: _formatDate(context, endDate),
+                      time: allDay ? null : endTime.format(context),
+                      onDate: () => chooseDate(start: false),
+                      onTime: allDay ? null : () => chooseTime(start: false),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              _SectionLabel(strings.project),
+              Card(
+                color: Colors.white,
+                child: ListTile(
+                  leading: const Icon(Icons.inbox_outlined),
+                  title: Text(strings.project),
+                  trailing: TextButton(
+                    onPressed: chooseProject,
+                    child: Text(currentProject?.name ?? strings.inbox),
+                  ),
+                  onTap: chooseProject,
+                ),
+              ),
+              const SizedBox(height: 16),
+              _SectionLabel(strings.appearance),
+              Card(
+                color: Colors.white,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      for (final color in colors)
+                        InkWell(
+                          onTap: () => setState(() => colorValue = color),
+                          customBorder: const CircleBorder(),
+                          child: Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: Color(color),
+                              shape: BoxShape.circle,
+                              border: colorValue == color
+                                  ? Border.all(color: Colors.white, width: 3)
+                                  : null,
+                              boxShadow: colorValue == color
+                                  ? [
+                                      BoxShadow(
+                                        color: Color(color),
+                                        spreadRadius: 2,
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: colorValue == color
+                                ? const Icon(Icons.check, color: Colors.white)
+                                : null,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: 10, bottom: 8),
+    child: Text(
+      label.toUpperCase(),
+      style: const TextStyle(fontSize: 12, color: mutedText, letterSpacing: 1),
+    ),
+  );
+}
+
+class _ScheduleRow extends StatelessWidget {
+  const _ScheduleRow({
+    required this.icon,
+    required this.label,
+    required this.date,
+    required this.time,
+    required this.onDate,
+    required this.onTime,
+  });
+  final IconData icon;
+  final String label;
+  final String date;
+  final String? time;
+  final VoidCallback onDate;
+  final VoidCallback? onTime;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(16, 5, 12, 5),
+    child: Row(
+      children: [
+        Icon(icon, size: 20, color: Colors.black54),
+        const SizedBox(width: 14),
+        Expanded(child: Text(label)),
+        TextButton(onPressed: onDate, child: Text(date)),
+        if (time != null) ...[
+          const SizedBox(width: 4),
+          TextButton(onPressed: onTime, child: Text(time!)),
+        ],
+      ],
+    ),
+  );
+}

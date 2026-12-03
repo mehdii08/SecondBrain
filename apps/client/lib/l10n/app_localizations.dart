@@ -525,6 +525,66 @@ abstract class AppLocalizations {
   /// **'What needs to be done?'**
   String get taskTitleHint;
 
+  /// No description provided for @newEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'New Event'**
+  String get newEvent;
+
+  /// No description provided for @eventTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s happening?'**
+  String get eventTitleHint;
+
+  /// No description provided for @eventDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a description...'**
+  String get eventDescriptionHint;
+
+  /// No description provided for @allDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All Day'**
+  String get allDay;
+
+  /// No description provided for @starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get starts;
+
+  /// No description provided for @ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get ends;
+
+  /// No description provided for @eventEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The event must end after it starts.'**
+  String get eventEndBeforeStart;
+
+  /// No description provided for @chooseProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose project'**
+  String get chooseProject;
+
+  /// No description provided for @eventSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Event saved'**
+  String get eventSaved;
+
+  /// No description provided for @selectEventDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get selectEventDate;
+
   /// No description provided for @taskDescriptionHint.
   ///
   /// In en, this message translates to:

@@ -11,12 +11,14 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   final areas = <Area>[];
   final projects = <Project>[];
   final tasks = <ProjectTask>[];
+  final events = <CalendarEvent>[];
 
   @override
   Future<OrganizationSnapshot> load() async => OrganizationSnapshot(
     areas: List.of(areas),
     projects: List.of(projects),
     tasks: List.of(tasks),
+    events: List.of(events),
   );
 
   @override
@@ -45,6 +47,12 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   Future<void> saveTask(ProjectTask task) async {
     tasks.removeWhere((value) => value.id == task.id);
     tasks.add(task);
+  }
+
+  @override
+  Future<void> saveEvent(CalendarEvent event) async {
+    events.removeWhere((value) => value.id == event.id);
+    events.add(event);
   }
 }
 
