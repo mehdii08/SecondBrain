@@ -12,12 +12,14 @@ class ProjectTasksView extends StatelessWidget {
     required this.newestFirst,
     required this.onAdd,
     required this.onToggle,
+    required this.onOpen,
   });
 
   final List<ProjectTask> tasks;
   final bool newestFirst;
   final VoidCallback onAdd;
   final ValueChanged<ProjectTask> onToggle;
+  final ValueChanged<ProjectTask> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +126,7 @@ class ProjectTasksView extends StatelessWidget {
                 child: CheckboxListTile(
                   value: task.isDone,
                   onChanged: (_) => onToggle(task),
+                  onTap: () => onOpen(task),
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(
                     task.title,
@@ -134,8 +137,18 @@ class ProjectTasksView extends StatelessWidget {
                     ),
                   ),
                   subtitle: task.description.isEmpty
-                      ? null
-                      : Text(task.description),
+                      ? _TaskMetadata(task: task)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              task.description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            _TaskMetadata(task: task),
+                          ],
+                        ),
                 ),
               ),
             ),
@@ -150,10 +163,12 @@ class TaskCaptureSheet extends StatefulWidget {
     super.key,
     required this.projectId,
     required this.organization,
+    this.task,
   });
 
   final String projectId;
   final OrganizationController organization;
+  final ProjectTask? task;
 
   @override
   State<TaskCaptureSheet> createState() => _TaskCaptureSheetState();
@@ -164,6 +179,22 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   final descriptionController = TextEditingController();
   bool saving = false;
   bool showTitleError = false;
+  late TaskStatus status;
+  late TaskPriority priority;
+  String? dueDate;
+  String? dueTime;
+
+  @override
+  void initState() {
+    super.initState();
+    final task = widget.task;
+    titleController.text = task?.title ?? '';
+    descriptionController.text = task?.description ?? '';
+    status = task?.status ?? TaskStatus.toDo;
+    priority = task?.priority ?? TaskPriority.none;
+    dueDate = task?.dueDate;
+    dueTime = task?.dueTime;
+  }
 
   @override
   void dispose() {
@@ -179,11 +210,29 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
     }
     setState(() => saving = true);
     try {
-      await widget.organization.createTask(
-        projectId: widget.projectId,
-        title: titleController.text,
-        description: descriptionController.text,
-      );
+      final current = widget.task;
+      if (current == null) {
+        await widget.organization.createTask(
+          projectId: widget.projectId,
+          title: titleController.text,
+          description: descriptionController.text,
+          status: status,
+          priority: priority,
+          dueDate: dueDate,
+          dueTime: dueTime,
+        );
+      } else {
+        await widget.organization.updateTask(
+          current.copyWith(
+            title: titleController.text.trim(),
+            description: descriptionController.text.trim(),
+            status: status,
+            priority: priority,
+            dueDate: dueDate,
+            dueTime: dueTime,
+          ),
+        );
+      }
       if (mounted) Navigator.pop(context);
     } catch (_) {
       if (mounted) {
@@ -210,6 +259,11 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            SheetHeading(
+              title: widget.task == null ? strings.newTask : strings.edit,
+              onClose: () => Navigator.pop(context),
+              onSave: saving ? null : save,
+            ),
             Container(
               width: 40,
               height: 5,
@@ -245,6 +299,108 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
             ),
             const SizedBox(height: 8),
             Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  ActionChip(
+                    avatar: const Icon(Icons.circle_outlined, size: 18),
+                    label: Text(statusLabel(strings, status)),
+                    onPressed: () async {
+                      final value = await showModalBottomSheet<TaskStatus>(
+                        context: context,
+                        builder: (ctx) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final item in TaskStatus.values)
+                              ListTile(
+                                title: Text(statusLabel(strings, item)),
+                                onTap: () => Navigator.pop(ctx, item),
+                              ),
+                          ],
+                        ),
+                      );
+                      if (value != null && mounted)
+                        setState(() => status = value);
+                    },
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.flag_outlined, size: 18),
+                    label: Text(priorityLabel(strings, priority)),
+                    onPressed: () async {
+                      final value = await showModalBottomSheet<TaskPriority>(
+                        context: context,
+                        builder: (ctx) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final item in TaskPriority.values)
+                              ListTile(
+                                title: Text(priorityLabel(strings, item)),
+                                onTap: () => Navigator.pop(ctx, item),
+                              ),
+                          ],
+                        ),
+                      );
+                      if (value != null && mounted)
+                        setState(() => priority = value);
+                    },
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.calendar_today_outlined, size: 18),
+                    label: Text(dueDate == null ? strings.taskDate : dueDate!),
+                    onPressed: () async {
+                      final now = DateTime.now();
+                      final initial = dueDate == null
+                          ? now
+                          : DateTime.parse(dueDate!);
+                      final value = await showDatePicker(
+                        context: context,
+                        initialDate: initial,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(2100),
+                      );
+                      if (value != null && mounted)
+                        setState(() {
+                          dueDate =
+                              '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+                        });
+                    },
+                  ),
+                  if (dueDate != null)
+                    ActionChip(
+                      avatar: const Icon(Icons.schedule, size: 18),
+                      label: Text(dueTime ?? strings.taskTime),
+                      onPressed: () async {
+                        final time = await showTimePicker(
+                          context: context,
+                          initialTime: dueTime == null
+                              ? TimeOfDay.now()
+                              : TimeOfDay(
+                                  hour: int.parse(dueTime!.substring(0, 2)),
+                                  minute: int.parse(dueTime!.substring(3, 5)),
+                                ),
+                        );
+                        if (time != null && mounted)
+                          setState(
+                            () => dueTime =
+                                '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                          );
+                      },
+                    ),
+                  if (dueDate != null)
+                    ActionChip(
+                      label: Text(strings.clearDate),
+                      onPressed: () => setState(() {
+                        dueDate = null;
+                        dueTime = null;
+                      }),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
               alignment: AlignmentDirectional.centerEnd,
               child: IconButton.filled(
                 onPressed: saving ? null : save,
@@ -255,6 +411,48 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+String statusLabel(AppLocalizations strings, TaskStatus status) =>
+    switch (status) {
+      TaskStatus.toDo => strings.taskStatusToDo,
+      TaskStatus.inProgress => strings.inProgress,
+      TaskStatus.done => strings.taskStatusDone,
+      TaskStatus.skipped => strings.taskStatusSkipped,
+    };
+
+String priorityLabel(AppLocalizations strings, TaskPriority priority) =>
+    switch (priority) {
+      TaskPriority.none => strings.priorityNone,
+      TaskPriority.low => strings.priorityLow,
+      TaskPriority.medium => strings.priorityMedium,
+      TaskPriority.high => strings.priorityHigh,
+    };
+
+class _TaskMetadata extends StatelessWidget {
+  const _TaskMetadata({required this.task});
+  final ProjectTask task;
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final values = <String>[
+      if (task.dueDate != null)
+        '${task.dueDate}${task.dueTime == null ? '' : ' ${task.dueTime}'}',
+      if (task.priority != TaskPriority.none)
+        priorityLabel(strings, task.priority),
+      if (task.status == TaskStatus.inProgress ||
+          task.status == TaskStatus.skipped)
+        statusLabel(strings, task.status),
+    ];
+    if (values.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        values.join('  ·  '),
+        style: const TextStyle(color: mutedText, fontSize: 12),
       ),
     );
   }

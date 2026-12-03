@@ -235,6 +235,42 @@ class AppLocalizationsFa extends AppLocalizations {
   String get taskDescriptionHint => 'افزودن توضیح...';
 
   @override
+  String get taskStatusToDo => 'برای انجام';
+
+  @override
+  String get taskStatusDone => 'انجام‌شده';
+
+  @override
+  String get taskStatusSkipped => 'ردشده';
+
+  @override
+  String get priority => 'اولویت';
+
+  @override
+  String get priorityNone => 'بدون اولویت';
+
+  @override
+  String get priorityLow => 'کم';
+
+  @override
+  String get priorityMedium => 'متوسط';
+
+  @override
+  String get priorityHigh => 'زیاد';
+
+  @override
+  String get taskDate => 'تاریخ';
+
+  @override
+  String get taskTime => 'زمان';
+
+  @override
+  String get clearDate => 'پاک کردن تاریخ';
+
+  @override
+  String get undo => 'بازگردانی';
+
+  @override
   String get noNotes => 'هنوز یادداشتی نیست';
 
   @override

@@ -236,6 +236,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDescriptionHint => 'Add a description...';
 
   @override
+  String get taskStatusToDo => 'To Do';
+
+  @override
+  String get taskStatusDone => 'Done';
+
+  @override
+  String get taskStatusSkipped => 'Skipped';
+
+  @override
+  String get priority => 'Priority';
+
+  @override
+  String get priorityNone => 'No Priority';
+
+  @override
+  String get priorityLow => 'Low';
+
+  @override
+  String get priorityMedium => 'Medium';
+
+  @override
+  String get priorityHigh => 'High';
+
+  @override
+  String get taskDate => 'Date';
+
+  @override
+  String get taskTime => 'Time';
+
+  @override
+  String get clearDate => 'Clear date';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
   String get noNotes => 'No notes yet';
 
   @override

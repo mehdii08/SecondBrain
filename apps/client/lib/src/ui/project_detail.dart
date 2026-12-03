@@ -108,9 +108,33 @@ class _ProjectDetailState extends State<ProjectDetail> {
                     .toList(),
                 newestFirst: newestTasksFirst,
                 onAdd: showTaskCapture,
+                onOpen: showTaskEditor,
                 onToggle: (task) async {
                   try {
-                    await widget.organization.setTaskDone(task, !task.isDone);
+                    final nextDone = !task.isDone;
+                    await widget.organization.setTaskDone(task, nextDone);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              nextDone
+                                  ? strings.taskStatusDone
+                                  : strings.taskStatusToDo,
+                            ),
+                            action: SnackBarAction(
+                              label: strings.undo,
+                              onPressed: () {
+                                widget.organization.setTaskDone(
+                                  task,
+                                  task.isDone,
+                                );
+                              },
+                            ),
+                          ),
+                        );
+                    }
                   } catch (_) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -204,5 +228,17 @@ class _ProjectDetailState extends State<ProjectDetail> {
         ),
       );
     },
+  );
+
+  Future<void> showTaskEditor(ProjectTask task) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 430),
+    backgroundColor: pageColor,
+    builder: (_) => TaskCaptureSheet(
+      projectId: widget.projectId,
+      organization: widget.organization,
+      task: task,
+    ),
   );
 }

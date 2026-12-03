@@ -486,6 +486,12 @@ class _AreaGroup extends StatelessWidget {
                   ),
                 ),
                 _CountBadge(count: projects.length),
+                if (projects.isNotEmpty)
+                  IconButton(
+                    onPressed: onAdd,
+                    icon: const Icon(Icons.add),
+                    tooltip: strings.addProject,
+                  ),
                 IconButton(
                   onPressed: onToggle,
                   icon: Icon(
