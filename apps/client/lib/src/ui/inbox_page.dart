@@ -1,0 +1,452 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../controllers/organization_controller.dart';
+import '../domain/organization.dart';
+import 'design.dart';
+import 'project_tasks.dart';
+
+class InboxPage extends StatefulWidget {
+  const InboxPage({super.key, required this.organization});
+  final OrganizationController organization;
+
+  @override
+  State<InboxPage> createState() => _InboxPageState();
+}
+
+class _InboxPageState extends State<InboxPage> {
+  bool showTasks = false;
+
+  Future<void> openTaskEditor({ProjectTask? task}) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        constraints: const BoxConstraints(maxWidth: 430),
+        backgroundColor: pageColor,
+        builder: (_) => TaskCaptureSheet(
+          projectId: null,
+          task: task,
+          organization: widget.organization,
+        ),
+      );
+
+  Future<void> moveTask(ProjectTask task) async {
+    final strings = AppLocalizations.of(context);
+    final project = await showModalBottomSheet<Project>(
+      context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (sheetContext) => _ProjectPicker(
+        organization: widget.organization,
+        onClose: () => Navigator.pop(sheetContext),
+      ),
+    );
+    if (project == null || !mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.confirm),
+        content: Text(strings.moveItemConfirm(1, project.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(strings.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(strings.moveToProject),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await widget.organization.updateTask(
+        task.copyWith(projectId: project.id),
+      );
+      final subtasks = widget.organization.tasks.where(
+        (item) => item.parentTaskId == task.id,
+      );
+      for (final subtask in subtasks) {
+        await widget.organization.updateTask(
+          subtask.copyWith(projectId: project.id),
+        );
+      }
+    }
+  }
+
+  Future<void> showTaskActions(ProjectTask task) async {
+    final strings = AppLocalizations.of(context);
+    final move = await showModalBottomSheet<bool>(
+      context: context,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.drive_file_move_outline),
+              title: Text(strings.moveToProject),
+              onTap: () => Navigator.pop(sheetContext, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (move == true && mounted) await moveTask(task);
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: widget.organization,
+    builder: (context, _) {
+      final strings = AppLocalizations.of(context);
+      final tasks = widget.organization.tasks
+          .where((task) => task.projectId == null && task.parentTaskId == null)
+          .toList();
+      if (showTasks) {
+        return SafeArea(
+          child: Column(
+            children: [
+              SizedBox(
+                height: 58,
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => setState(() => showTasks = false),
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                    const Icon(Icons.check_box_outlined),
+                    const SizedBox(width: 10),
+                    Text(
+                      strings.inboxTasks,
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () => openTaskEditor(),
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 20),
+                  children: [
+                    Text(
+                      strings.inboxTasks,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE5F6EA),
+                        borderRadius: BorderRadius.circular(26),
+                      ),
+                      padding: const EdgeInsets.all(7),
+                      child: Column(
+                        children: [
+                          for (final task in tasks)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: GestureDetector(
+                                onLongPress: () => showTaskActions(task),
+                                child: Material(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: ListTile(
+                                    onTap: () => openTaskEditor(task: task),
+                                    leading: Checkbox(
+                                      value: task.isDone,
+                                      onChanged: (_) async => widget
+                                          .organization
+                                          .setTaskDone(task, !task.isDone),
+                                    ),
+                                    title: Text(
+                                      task.title,
+                                      style: TextStyle(
+                                        decoration: task.isDone
+                                            ? TextDecoration.lineThrough
+                                            : null,
+                                      ),
+                                    ),
+                                    subtitle: task.dueDate == null
+                                        ? null
+                                        : Text(
+                                            '${task.dueDate}${task.dueTime == null ? '' : ' · ${task.dueTime}'}',
+                                          ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          DashedAction(
+                            label: strings.newTask,
+                            onPressed: () => openTaskEditor(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+      return SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 12, 0),
+              child: Row(
+                children: [
+                  const Spacer(),
+                  IconButton(
+                    onPressed: () => openTaskEditor(),
+                    icon: const Icon(Icons.add, size: 30),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 22),
+                children: [
+                  Text(
+                    strings.inbox,
+                    style: const TextStyle(
+                      fontSize: 27,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                  Text(
+                    strings.captureFirst,
+                    style: const TextStyle(color: mutedText, fontSize: 14),
+                  ),
+                  const SizedBox(height: 20),
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.94,
+                    children: [
+                      _InboxCard(
+                        title: strings.tasks,
+                        subtitle: strings.inboxTaskDescription,
+                        icon: Icons.check_box_outlined,
+                        color: const Color(0xFFB8D0FA),
+                        ink: const Color(0xFF3775CC),
+                        onTap: () => setState(() => showTasks = true),
+                      ),
+                      _InboxCard(
+                        title: strings.notes,
+                        subtitle: strings.inboxNoteDescription,
+                        icon: Icons.sticky_note_2_outlined,
+                        color: const Color(0xFFF4DDAE),
+                        ink: const Color(0xFFA37832),
+                        onTap: () {},
+                      ),
+                      _InboxCard(
+                        title: strings.files,
+                        subtitle: strings.inboxFileDescription,
+                        icon: Icons.attach_file,
+                        color: const Color(0xFFB3DDCC),
+                        ink: const Color(0xFF398A69),
+                        onTap: () {},
+                      ),
+                      _InboxCard(
+                        title: strings.links,
+                        subtitle: strings.inboxLinkDescription,
+                        icon: Icons.link,
+                        color: const Color(0xFFD0C2ED),
+                        ink: const Color(0xFF7556A9),
+                        onTap: () {},
+                      ),
+                    ],
+                  ),
+                  if (tasks.isEmpty) ...[
+                    const SizedBox(height: 55),
+                    const Icon(
+                      Icons.inbox_outlined,
+                      size: 50,
+                      color: Color(0xFF9999A0),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      strings.inboxEmptyMessage,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: mutedText,
+                        fontSize: 15,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _InboxCard extends StatelessWidget {
+  const _InboxCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.ink,
+    required this.onTap,
+  });
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final Color ink;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: color,
+    borderRadius: BorderRadius.circular(28),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(28),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.27),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: ink, size: 27),
+            ),
+            const Spacer(),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: TextStyle(fontSize: 14, color: ink.withValues(alpha: 0.8)),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _ProjectPicker extends StatelessWidget {
+  const _ProjectPicker({required this.organization, required this.onClose});
+  final OrganizationController organization;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final projects = organization.projects.where((p) => !p.isArchived).toList();
+    return SafeArea(
+      top: false,
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.78,
+        child: Column(
+          children: [
+            SheetHeading(title: strings.moveToProject, onClose: onClose),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(12),
+                children: [
+                  ListTile(
+                    tileColor: const Color(0xFFEAF4FF),
+                    leading: const Icon(Icons.inbox_outlined, color: brandBlue),
+                    title: Text(strings.inbox),
+                    trailing: const Icon(Icons.check, color: brandBlue),
+                  ),
+                  for (final area in organization.areas) ...[
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        8,
+                        12,
+                        8,
+                        6,
+                      ),
+                      child: Text(
+                        area.name,
+                        style: const TextStyle(
+                          color: mutedText,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    for (final project in projects.where(
+                      (p) => p.areaId == area.id,
+                    ))
+                      ListTile(
+                        tileColor: Colors.white,
+                        leading: IconTile(
+                          iconKey: project.iconKey,
+                          colorValue: project.colorValue,
+                          shade: project.shade,
+                        ),
+                        title: Text(project.name),
+                        onTap: () => Navigator.pop(context, project),
+                      ),
+                  ],
+                  if (projects.any((p) => p.areaId == null)) ...[
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        8,
+                        16,
+                        8,
+                        6,
+                      ),
+                      child: Text(
+                        strings.unsortedProjects,
+                        style: const TextStyle(
+                          color: mutedText,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    for (final project in projects.where(
+                      (p) => p.areaId == null,
+                    ))
+                      ListTile(
+                        tileColor: Colors.white,
+                        leading: IconTile(
+                          iconKey: project.iconKey,
+                          colorValue: project.colorValue,
+                          shade: project.shade,
+                        ),
+                        title: Text(project.name),
+                        onTap: () => Navigator.pop(context, project),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

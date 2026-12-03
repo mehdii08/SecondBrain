@@ -621,6 +621,60 @@ abstract class AppLocalizations {
   /// **'Add sub-task'**
   String get addSubtask;
 
+  /// No description provided for @captureFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture first, organize later.'**
+  String get captureFirst;
+
+  /// No description provided for @inboxTaskDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'To-dos and reminders'**
+  String get inboxTaskDescription;
+
+  /// No description provided for @inboxNoteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideas and thoughts'**
+  String get inboxNoteDescription;
+
+  /// No description provided for @inboxFileDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'PDFs, photos, docs'**
+  String get inboxFileDescription;
+
+  /// No description provided for @inboxLinkDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Articles and websites'**
+  String get inboxLinkDescription;
+
+  /// No description provided for @inboxEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet. Everything you capture waits in the Inbox until you move it into a project.'**
+  String get inboxEmptyMessage;
+
+  /// No description provided for @moveToProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Project'**
+  String get moveToProject;
+
+  /// No description provided for @moveItemConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {count} item to {project}?'**
+  String moveItemConfirm(int count, String project);
+
+  /// No description provided for @inboxTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get inboxTasks;
+
   /// No description provided for @noNotes.
   ///
   /// In en, this message translates to:

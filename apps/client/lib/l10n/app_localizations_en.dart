@@ -281,6 +281,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addSubtask => 'Add sub-task';
 
   @override
+  String get captureFirst => 'Capture first, organize later.';
+
+  @override
+  String get inboxTaskDescription => 'To-dos and reminders';
+
+  @override
+  String get inboxNoteDescription => 'Ideas and thoughts';
+
+  @override
+  String get inboxFileDescription => 'PDFs, photos, docs';
+
+  @override
+  String get inboxLinkDescription => 'Articles and websites';
+
+  @override
+  String get inboxEmptyMessage =>
+      'Nothing here yet. Everything you capture waits in the Inbox until you move it into a project.';
+
+  @override
+  String get moveToProject => 'Move to Project';
+
+  @override
+  String moveItemConfirm(int count, String project) {
+    return 'Move $count item to $project?';
+  }
+
+  @override
+  String get inboxTasks => 'Tasks';
+
+  @override
   String get noNotes => 'No notes yet';
 
   @override

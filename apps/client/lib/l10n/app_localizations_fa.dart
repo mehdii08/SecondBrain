@@ -280,6 +280,36 @@ class AppLocalizationsFa extends AppLocalizations {
   String get addSubtask => 'افزودن زیرکار';
 
   @override
+  String get captureFirst => 'اول ثبت کنید، بعداً مرتب کنید.';
+
+  @override
+  String get inboxTaskDescription => 'کارها و یادآورها';
+
+  @override
+  String get inboxNoteDescription => 'ایده‌ها و افکار';
+
+  @override
+  String get inboxFileDescription => 'پی‌دی‌اف، عکس و سند';
+
+  @override
+  String get inboxLinkDescription => 'مقاله‌ها و وب‌سایت‌ها';
+
+  @override
+  String get inboxEmptyMessage =>
+      'هنوز چیزی اینجا نیست. مواردی که ثبت می‌کنید تا زمان انتقال به پروژه در صندوق ورودی می‌مانند.';
+
+  @override
+  String get moveToProject => 'انتقال به پروژه';
+
+  @override
+  String moveItemConfirm(int count, String project) {
+    return 'انتقال $count مورد به $project؟';
+  }
+
+  @override
+  String get inboxTasks => 'کارها';
+
+  @override
   String get noNotes => 'هنوز یادداشتی نیست';
 
   @override

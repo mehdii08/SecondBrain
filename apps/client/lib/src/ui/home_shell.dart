@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../controllers/settings_controller.dart';
 import 'design.dart';
+import 'inbox_page.dart';
 import 'projects_page.dart';
 
 class HomeShell extends StatefulWidget {
@@ -46,7 +47,7 @@ class _HomeShellState extends State<HomeShell> {
             settings: widget.settings,
           ),
           _EmptyHomePage(title: strings.upcoming, message: strings.noUpcoming),
-          _EmptyHomePage(title: strings.inbox, message: strings.noInboxItems),
+          InboxPage(organization: widget.organization),
           _EmptyHomePage(
             title: strings.calendar,
             message: strings.noCalendarItems,
