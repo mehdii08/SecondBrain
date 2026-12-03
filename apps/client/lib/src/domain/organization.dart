@@ -171,6 +171,8 @@ class OrganizationSnapshot {
     required this.areas,
     required this.projects,
     this.tasks = const [],
+    this.notes = const [],
+    this.noteDrafts = const [],
     this.events = const [],
     this.occurrences = const [],
   });
@@ -178,6 +180,8 @@ class OrganizationSnapshot {
   final List<Area> areas;
   final List<Project> projects;
   final List<ProjectTask> tasks;
+  final List<Note> notes;
+  final List<NoteDraft> noteDrafts;
   final List<CalendarEvent> events;
   final List<RecurrenceOccurrence> occurrences;
 }
@@ -185,6 +189,101 @@ class OrganizationSnapshot {
 enum TaskStatus { toDo, inProgress, done, skipped }
 
 enum TaskPriority { none, low, medium, high }
+
+/// A note belongs to one project or to Inbox when [projectId] is null.
+/// Content is plain text in this initial Notes slice; the editor format can
+/// evolve to structured rich content without changing note ownership/identity.
+class Note {
+  const Note({
+    required this.id,
+    required this.projectId,
+    required this.content,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String? projectId;
+  final String content;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  String get title => content
+      .split('\n')
+      .map((line) => line.trim())
+      .firstWhere((line) => line.isNotEmpty, orElse: () => '');
+
+  String get preview => content.trim();
+
+  Note copyWith({
+    Object? projectId = _unchanged,
+    String? content,
+    DateTime? updatedAt,
+  }) => Note(
+    id: id,
+    projectId: identical(projectId, _unchanged)
+        ? this.projectId
+        : projectId as String?,
+    content: content ?? this.content,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'projectId': projectId,
+    'content': content,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+
+  factory Note.fromMap(String id, Map<String, Object?> map) => Note(
+    id: id,
+    projectId: map['projectId'] as String?,
+    content: map['content'] as String? ?? '',
+    createdAt: DateTime.parse(map['createdAt'] as String),
+    updatedAt: DateTime.parse(map['updatedAt'] as String),
+  );
+}
+
+/// A separately persisted editor draft, keyed by the future/saved note ID.
+class NoteDraft {
+  const NoteDraft({
+    required this.id,
+    required this.projectId,
+    required this.content,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String? projectId;
+  final String content;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  NoteDraft copyWith({String? content, DateTime? updatedAt}) => NoteDraft(
+    id: id,
+    projectId: projectId,
+    content: content ?? this.content,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'projectId': projectId,
+    'content': content,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+
+  factory NoteDraft.fromMap(String id, Map<String, Object?> map) => NoteDraft(
+    id: id,
+    projectId: map['projectId'] as String?,
+    content: map['content'] as String? ?? '',
+    createdAt: DateTime.parse(map['createdAt'] as String),
+    updatedAt: DateTime.parse(map['updatedAt'] as String),
+  );
+}
 
 /// A task belongs to one project or to Inbox when [projectId] is null.
 class ProjectTask {

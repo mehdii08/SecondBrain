@@ -1,0 +1,486 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../controllers/organization_controller.dart';
+import '../domain/organization.dart';
+import 'design.dart';
+
+Future<void> showNoteEditor(
+  BuildContext context,
+  OrganizationController organization, {
+  Note? note,
+  NoteDraft? draft,
+  String? projectId,
+}) async {
+  final activeDraft =
+      draft ??
+      await organization.openNoteDraft(note: note, projectId: projectId);
+  if (!context.mounted) return;
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    enableDrag: false,
+    isDismissible: false,
+    constraints: const BoxConstraints(maxWidth: 430),
+    backgroundColor: pageColor,
+    builder: (_) => NoteEditorSheet(
+      organization: organization,
+      note: note,
+      draft: activeDraft,
+    ),
+  );
+}
+
+class NotesListView extends StatelessWidget {
+  const NotesListView({
+    super.key,
+    required this.notes,
+    required this.drafts,
+    required this.heading,
+    required this.emptyMessage,
+    required this.onCreate,
+    required this.onOpenNote,
+    required this.onOpenDraft,
+    this.onLongPressNote,
+  });
+
+  final List<Note> notes;
+  final List<NoteDraft> drafts;
+  final String heading;
+  final String emptyMessage;
+  final VoidCallback onCreate;
+  final ValueChanged<Note> onOpenNote;
+  final ValueChanged<NoteDraft> onOpenDraft;
+  final ValueChanged<Note>? onLongPressNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final savedIds = notes.map((note) => note.id).toSet();
+    final entries = <_NoteEntry>[
+      for (final note in notes) _NoteEntry(note: note),
+      for (final draft in drafts)
+        if (!savedIds.contains(draft.id)) _NoteEntry(draft: draft),
+    ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+    return ListView(
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 22, 12, 24),
+      children: [
+        Row(
+          children: [
+            Text(
+              heading,
+              style: const TextStyle(fontSize: 21, color: Color(0xFF55545B)),
+            ),
+            const Spacer(),
+            Text('${entries.length}', style: const TextStyle(color: mutedText)),
+            IconButton(
+              onPressed: onCreate,
+              tooltip: strings.newNote,
+              icon: const Icon(Icons.add),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (entries.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 28, 20, 24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              children: [
+                const DashedIcon(icon: Icons.sticky_note_2_outlined),
+                const SizedBox(height: 16),
+                Text(
+                  emptyMessage,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  onPressed: onCreate,
+                  icon: const Icon(Icons.add),
+                  label: Text(strings.newNote),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: brandBlue,
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Column(
+              children: [
+                for (var index = 0; index < entries.length; index++) ...[
+                  _NoteRow(
+                    entry: entries[index],
+                    onTap: () {
+                      final entry = entries[index];
+                      if (entry.note != null) {
+                        onOpenNote(entry.note!);
+                      } else {
+                        onOpenDraft(entry.draft!);
+                      }
+                    },
+                    onLongPress:
+                        entries[index].note == null || onLongPressNote == null
+                        ? null
+                        : () => onLongPressNote!(entries[index].note!),
+                  ),
+                  if (index != entries.length - 1)
+                    const Padding(
+                      padding: EdgeInsetsDirectional.only(start: 14, end: 14),
+                      child: Divider(height: 1),
+                    ),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _NoteEntry {
+  const _NoteEntry({this.note, this.draft});
+
+  final Note? note;
+  final NoteDraft? draft;
+
+  DateTime get updatedAt => note?.updatedAt ?? draft!.updatedAt;
+  String get content => note?.content ?? draft!.content;
+  bool get isDraft => note == null;
+}
+
+class _NoteRow extends StatelessWidget {
+  const _NoteRow({required this.entry, required this.onTap, this.onLongPress});
+
+  final _NoteEntry entry;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final contentLines = entry.content
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+    final title = entry.isDraft
+        ? (contentLines.isEmpty ? strings.newNote : contentLines.first)
+        : entry.note!.title;
+    final preview = contentLines.length > 1
+        ? contentLines.skip(1).take(2).join(' ')
+        : contentLines.firstOrNull ?? '';
+    return InkWell(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 11, 14, 11),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15),
+                  ),
+                ),
+                if (entry.isDraft)
+                  Text(
+                    strings.noteDraft,
+                    style: const TextStyle(color: mutedText, fontSize: 12),
+                  ),
+              ],
+            ),
+            if (preview.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                preview,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: mutedText, fontSize: 14),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class NoteEditorSheet extends StatefulWidget {
+  const NoteEditorSheet({
+    super.key,
+    required this.organization,
+    required this.draft,
+    this.note,
+  });
+
+  final OrganizationController organization;
+  final NoteDraft draft;
+  final Note? note;
+
+  @override
+  State<NoteEditorSheet> createState() => _NoteEditorSheetState();
+}
+
+class _NoteEditorSheetState extends State<NoteEditorSheet> {
+  late final TextEditingController textController;
+  late NoteDraft currentDraft;
+  Timer? saveTimer;
+  Future<void> pendingWrites = Future<void>.value();
+  bool saving = false;
+  bool closing = false;
+  bool allowPop = false;
+
+  Future<void> _popSheet() async {
+    if (!mounted) return;
+    setState(() => allowPop = true);
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    currentDraft = widget.draft;
+    textController = TextEditingController(text: currentDraft.content);
+    textController.addListener(_scheduleDraftWrite);
+  }
+
+  @override
+  void dispose() {
+    saveTimer?.cancel();
+    textController.removeListener(_scheduleDraftWrite);
+    if (textController.text != currentDraft.content) {
+      unawaited(_enqueueDraftWrite(textController.text));
+    }
+    textController.dispose();
+    super.dispose();
+  }
+
+  void _scheduleDraftWrite() {
+    saveTimer?.cancel();
+    saveTimer = Timer(const Duration(milliseconds: 350), () {
+      unawaited(_enqueueDraftWrite(textController.text));
+    });
+  }
+
+  Future<void> _enqueueDraftWrite(String content) {
+    pendingWrites = pendingWrites.then((_) async {
+      if (content == currentDraft.content) return;
+      final next = currentDraft.copyWith(
+        content: content,
+        updatedAt: DateTime.now().toUtc(),
+      );
+      await widget.organization.saveNoteDraft(next, content);
+      currentDraft = next;
+    });
+    return pendingWrites;
+  }
+
+  Future<void> _save() async {
+    if (saving) return;
+    final strings = AppLocalizations.of(context);
+    if (textController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.noteTitleRequired)));
+      return;
+    }
+    setState(() => saving = true);
+    saveTimer?.cancel();
+    try {
+      await _enqueueDraftWrite(textController.text);
+      await widget.organization.saveNote(
+        currentDraft.copyWith(
+          content: textController.text,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+      );
+      await _popSheet();
+    } catch (_) {
+      if (mounted) {
+        setState(() => saving = false);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+      }
+    }
+  }
+
+  Future<void> _close() async {
+    if (closing || saving) return;
+    closing = true;
+    final changed = textController.text != (widget.note?.content ?? '');
+    if (!changed) {
+      saveTimer?.cancel();
+      await pendingWrites;
+      await widget.organization.discardNoteDraft(currentDraft);
+      await _popSheet();
+      return;
+    }
+    final strings = AppLocalizations.of(context);
+    final action = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.discardNoteTitle),
+        content: Text(strings.discardNoteMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'keep'),
+            child: Text(strings.keepEditing),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'discard'),
+            child: Text(strings.discardChanges),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, 'save'),
+            child: Text(strings.save),
+          ),
+        ],
+      ),
+    );
+    closing = false;
+    if (!mounted || action == null || action == 'keep') return;
+    if (action == 'save') {
+      await _save();
+    } else {
+      saveTimer?.cancel();
+      await pendingWrites;
+      await widget.organization.discardNoteDraft(currentDraft);
+      await _popSheet();
+    }
+  }
+
+  void _showPendingFeature(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final height = MediaQuery.sizeOf(context).height;
+    return PopScope<Object?>(
+      canPop: allowPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_close());
+      },
+      child: SizedBox(
+        height: height,
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 5, 12, 8),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: _close,
+                      icon: const Icon(Icons.close),
+                    ),
+                    Expanded(
+                      child: Text(
+                        widget.note == null
+                            ? strings.newNote
+                            : strings.editNote,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                    ),
+                    IconButton.filled(
+                      onPressed: saving ? null : _save,
+                      icon: const Icon(Icons.check),
+                      style: IconButton.styleFrom(
+                        backgroundColor: brandBlue,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 8),
+                  child: TextField(
+                    controller: textController,
+                    expands: true,
+                    minLines: null,
+                    maxLines: null,
+                    textAlignVertical: TextAlignVertical.top,
+                    keyboardType: TextInputType.multiline,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: const TextStyle(fontSize: 17, height: 1.5),
+                    decoration: InputDecoration(
+                      hintText: strings.notePlaceholder,
+                      hintStyle: const TextStyle(color: Color(0xFFB8B8BE)),
+                      border: InputBorder.none,
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 14, 14),
+                child: Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(32),
+                  elevation: 3,
+                  shadowColor: Colors.black.withValues(alpha: 0.08),
+                  child: SizedBox(
+                    height: 58,
+                    child: Row(
+                      children: [
+                        IconButton(
+                          tooltip: strings.photoLibrary,
+                          onPressed: () =>
+                              _showPendingFeature(strings.noteMediaNextStep),
+                          icon: const Icon(Icons.image_outlined),
+                        ),
+                        IconButton(
+                          tooltip: strings.takePhoto,
+                          onPressed: () =>
+                              _showPendingFeature(strings.noteMediaNextStep),
+                          icon: const Icon(Icons.photo_camera_outlined),
+                        ),
+                        IconButton(
+                          tooltip: strings.formatText,
+                          onPressed: () => _showPendingFeature(
+                            strings.noteFormattingNextStep,
+                          ),
+                          icon: const Icon(Icons.text_fields, size: 27),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

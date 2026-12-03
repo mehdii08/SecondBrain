@@ -41,6 +41,23 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Complete a subtask independently of its parent
 - [ ] Persist task details after restarting or reloading the app
 
+## Notes
+
+- [ ] Create a note in a Project
+- [ ] Create an Inbox note from the Inbox Notes card
+- [ ] Derive the note list title from the first non-empty line
+- [ ] Edit and save a Project note
+- [ ] Edit and save an Inbox note
+- [ ] Keep editing, save, or discard a changed note from the close action
+- [ ] Recover an unfinished note draft after app restart or web reload
+- [ ] Show note count, title, and preview in the Project Notes list
+- [ ] Show unsaved new drafts in the correct Project or Inbox Notes list
+- [ ] Move an Inbox note to a Project with confirmation
+- [ ] Preserve the note ID and content after moving it
+- [ ] Delete a note from a Project or Inbox with confirmation
+- [ ] Undo a note deletion from a Project or Inbox
+- [ ] English and Persian note editor layout
+
 ## Inbox and moving items
 
 - [ ] Inbox landing cards and empty state
@@ -116,7 +133,7 @@ This checklist is for hands-on review of the features implemented in the local c
 
 ## Later roadmap scope (not part of this local review yet)
 
-- Notes, rich text, and embedded media
+- Rich-text note formatting and working image/camera attachments
 - Files, byte storage, previews, import, and export
 - Saved links and metadata previews
 - App-wide Library and cross-project search

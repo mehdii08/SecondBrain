@@ -63,6 +63,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notes => 'Notes';
 
   @override
+  String get newNote => 'New Note';
+
+  @override
+  String get editNote => 'Edit Note';
+
+  @override
+  String get notePlaceholder => 'Write something...';
+
+  @override
+  String get noteTitleRequired => 'Write at least one line before saving.';
+
+  @override
+  String get noNotesInProject => 'No notes in this project';
+
+  @override
+  String get noInboxNotes => 'No notes in your Inbox yet.';
+
+  @override
+  String get discardNoteTitle => 'Discard changes?';
+
+  @override
+  String get discardNoteMessage => 'Your note has unsaved changes.';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get discardChanges => 'Discard';
+
+  @override
+  String get noteDraft => 'Draft';
+
+  @override
+  String get photoLibrary => 'Photo library';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get formatText => 'Format text';
+
+  @override
+  String get noteMediaNextStep =>
+      'Photo and camera attachments are coming in the Files step.';
+
+  @override
+  String get noteFormattingNextStep =>
+      'Rich text formatting is coming in the next Notes step.';
+
+  @override
   String get files => 'Files';
 
   @override

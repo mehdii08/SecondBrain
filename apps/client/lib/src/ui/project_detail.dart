@@ -6,6 +6,7 @@ import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'calendar_page.dart';
 import 'design.dart';
+import 'notes_page.dart';
 import 'organization_forms.dart';
 import 'project_tasks.dart';
 import 'recurrence_editor.dart';
@@ -38,6 +39,68 @@ class _ProjectDetailState extends State<ProjectDetail> {
       organization: widget.organization,
     ),
   );
+
+  Future<void> showNoteCapture({Note? note, NoteDraft? draft}) =>
+      showNoteEditor(
+        context,
+        widget.organization,
+        note: note,
+        draft: draft,
+        projectId: widget.projectId,
+      );
+
+  Future<void> showProjectNoteActions(Note note) async {
+    final strings = AppLocalizations.of(context);
+    final delete = await showModalBottomSheet<bool>(
+      context: context,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: ListTile(
+          leading: const Icon(Icons.delete_outline, color: Colors.red),
+          title: Text(
+            strings.delete,
+            style: const TextStyle(color: Colors.red),
+          ),
+          onTap: () => Navigator.pop(sheetContext, true),
+        ),
+      ),
+    );
+    if (delete != true || !mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.delete),
+        content: Text(strings.deleteItemConfirmation(note.title)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(strings.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(strings.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await widget.organization.deleteNote(note);
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(strings.itemDeleted),
+            action: SnackBarAction(
+              label: strings.undo,
+              onPressed: () => widget.organization.restoreNote(note),
+            ),
+          ),
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -108,12 +171,13 @@ class _ProjectDetailState extends State<ProjectDetail> {
                   onPressed: () => Navigator.pop(context),
                 ),
                 actions: [
-                  IconButton(
-                    icon: const Icon(Icons.swap_vert),
-                    tooltip: strings.sortTasks,
-                    onPressed: () =>
-                        setState(() => newestTasksFirst = !newestTasksFirst),
-                  ),
+                  if (selectedTab == 0)
+                    IconButton(
+                      icon: const Icon(Icons.swap_vert),
+                      tooltip: strings.sortTasks,
+                      onPressed: () =>
+                          setState(() => newestTasksFirst = !newestTasksFirst),
+                    ),
                   IconButton(
                     icon: const Icon(Icons.more_horiz),
                     tooltip: strings.edit,
@@ -123,11 +187,16 @@ class _ProjectDetailState extends State<ProjectDetail> {
                       project: project,
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.add, size: 29),
-                    tooltip: strings.newTask,
-                    onPressed: showTaskCapture,
-                  ),
+                  if (selectedTab == 0 || selectedTab == 1)
+                    IconButton(
+                      icon: const Icon(Icons.add, size: 29),
+                      tooltip: selectedTab == 0
+                          ? strings.newTask
+                          : strings.newNote,
+                      onPressed: selectedTab == 0
+                          ? showTaskCapture
+                          : showNoteCapture,
+                    ),
                 ],
               ),
         body: selectedTab == 4
@@ -199,6 +268,21 @@ class _ProjectDetailState extends State<ProjectDetail> {
                     }
                   }
                 },
+              )
+            : selectedTab == 1
+            ? NotesListView(
+                heading: strings.notes,
+                emptyMessage: strings.noNotesInProject,
+                notes: widget.organization.notes
+                    .where((note) => note.projectId == project.id)
+                    .toList(),
+                drafts: widget.organization.noteDrafts
+                    .where((draft) => draft.projectId == project.id)
+                    .toList(),
+                onCreate: showNoteCapture,
+                onOpenNote: (note) => showNoteCapture(note: note),
+                onOpenDraft: (draft) => showNoteCapture(draft: draft),
+                onLongPressNote: showProjectNoteActions,
               )
             : SafeArea(
                 child: Padding(

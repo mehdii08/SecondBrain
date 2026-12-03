@@ -195,6 +195,102 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get notes;
 
+  /// No description provided for @newNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New Note'**
+  String get newNote;
+
+  /// No description provided for @editNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Note'**
+  String get editNote;
+
+  /// No description provided for @notePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something...'**
+  String get notePlaceholder;
+
+  /// No description provided for @noteTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write at least one line before saving.'**
+  String get noteTitleRequired;
+
+  /// No description provided for @noNotesInProject.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes in this project'**
+  String get noNotesInProject;
+
+  /// No description provided for @noInboxNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes in your Inbox yet.'**
+  String get noInboxNotes;
+
+  /// No description provided for @discardNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardNoteTitle;
+
+  /// No description provided for @discardNoteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your note has unsaved changes.'**
+  String get discardNoteMessage;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// No description provided for @discardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardChanges;
+
+  /// No description provided for @noteDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get noteDraft;
+
+  /// No description provided for @photoLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo library'**
+  String get photoLibrary;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @formatText.
+  ///
+  /// In en, this message translates to:
+  /// **'Format text'**
+  String get formatText;
+
+  /// No description provided for @noteMediaNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo and camera attachments are coming in the Files step.'**
+  String get noteMediaNextStep;
+
+  /// No description provided for @noteFormattingNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Rich text formatting is coming in the next Notes step.'**
+  String get noteFormattingNextStep;
+
   /// No description provided for @files.
   ///
   /// In en, this message translates to:

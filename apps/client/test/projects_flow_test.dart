@@ -10,6 +10,8 @@ import 'package:second_brain/src/domain/organization.dart';
 class _MemoryOrganizationRepository implements OrganizationRepository {
   final areas = <Area>[];
   final projects = <Project>[];
+  final notes = <Note>[];
+  final noteDrafts = <NoteDraft>[];
   final tasks = <ProjectTask>[];
   final events = <CalendarEvent>[];
   final occurrences = <RecurrenceOccurrence>[];
@@ -18,6 +20,8 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   Future<OrganizationSnapshot> load() async => OrganizationSnapshot(
     areas: List.of(areas),
     projects: List.of(projects),
+    notes: List.of(notes),
+    noteDrafts: List.of(noteDrafts),
     tasks: List.of(tasks),
     events: List.of(events),
     occurrences: List.of(occurrences),
@@ -43,6 +47,30 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   Future<void> saveProject(Project project) async {
     projects.removeWhere((value) => value.id == project.id);
     projects.add(project);
+  }
+
+  @override
+  Future<void> saveNote(Note note) async {
+    notes.removeWhere((value) => value.id == note.id);
+    notes.add(note);
+    noteDrafts.removeWhere((value) => value.id == note.id);
+  }
+
+  @override
+  Future<void> saveNoteDraft(NoteDraft draft) async {
+    noteDrafts.removeWhere((value) => value.id == draft.id);
+    noteDrafts.add(draft);
+  }
+
+  @override
+  Future<void> deleteNoteDraft(String noteId) async {
+    noteDrafts.removeWhere((value) => value.id == noteId);
+  }
+
+  @override
+  Future<void> deleteNote(String noteId) async {
+    notes.removeWhere((value) => value.id == noteId);
+    await deleteNoteDraft(noteId);
   }
 
   @override

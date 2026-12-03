@@ -39,7 +39,8 @@ An optional Project relationship on Task, Note, File, Link, or Event represents 
 | Folder | Stable ID, project ID, optional parent folder ID, name, display order. Reference descriptions say folders can nest and hold the five content types. |
 | Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, icon/color/shade appearance, tags, repeat setting, and zero or more reminder offsets in minutes before the due time. SecondBrain uses no separate task start date. |
 | Task occurrence | A projected instance keyed by series task ID and original scheduled local date. It carries effective status/date/title values, combining the task series with any occurrence exception. |
-| Note | Stable ID, optional project ID, optional folder ID, rich content, tags. The editor supports text and embedded media. |
+| Note | Stable ID, optional project ID, optional folder ID, content, created/updated timestamps. The current text-only editor derives the list title from the first non-empty line; rich text, media, folders, and tags remain in the full product scope. |
+| Note draft | Temporary editor state keyed by the future/saved note ID, with optional project ID, text content, and timestamps. Saving promotes it to a Note; discarding removes only the draft. |
 | File | Stable ID, optional project ID, optional folder ID, file metadata, preview metadata, tags, and a reference to stored bytes. |
 | Link | Stable ID, optional project ID, optional folder ID, URL, optional title/description, preview image/favicon metadata, tags. |
 | Event | Stable ID, optional project ID (Calendar-created events save to Inbox when absent), optional folder ID, title, description, start/end date and time, all-day state, repeat, zero or more reminder offsets in minutes before the event start, color/shade, tags. |
@@ -88,6 +89,7 @@ This list makes the domain vocabulary explicit without committing to a database 
 ### Content and relationships
 
 - Notes store rich content rather than only a plain text string. Exact editor document structure is a technical choice to make after the formatting behavior is documented.
+- The first Notes implementation stores plain text in its own record and stores interrupted editor drafts separately. The persistent record shape leaves the full rich-text and media contract open for the next Notes slice.
 - Files need metadata (name, type, byte size, preview details) and a separate reference to stored bytes. The preview and storage-usage UI depend on this metadata.
 - Links have URL, optional title and description, and optional fetched preview metadata such as image and favicon. Metadata can be unavailable while offline; exact fallback UI is open.
 - Tags have project or global scope. A content item may have multiple tags; exact per-type limits are not shown.

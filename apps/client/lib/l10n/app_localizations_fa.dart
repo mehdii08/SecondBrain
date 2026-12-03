@@ -63,6 +63,56 @@ class AppLocalizationsFa extends AppLocalizations {
   String get notes => 'یادداشت‌ها';
 
   @override
+  String get newNote => 'یادداشت جدید';
+
+  @override
+  String get editNote => 'ویرایش یادداشت';
+
+  @override
+  String get notePlaceholder => 'چیزی بنویسید...';
+
+  @override
+  String get noteTitleRequired => 'برای ذخیره دست‌کم یک خط بنویسید.';
+
+  @override
+  String get noNotesInProject => 'یادداشتی در این پروژه نیست';
+
+  @override
+  String get noInboxNotes => 'هنوز یادداشتی در صندوق ورودی نیست.';
+
+  @override
+  String get discardNoteTitle => 'تغییرات کنار گذاشته شود؟';
+
+  @override
+  String get discardNoteMessage => 'یادداشت شما تغییرات ذخیره‌نشده دارد.';
+
+  @override
+  String get keepEditing => 'ادامهٔ ویرایش';
+
+  @override
+  String get discardChanges => 'کنار گذاشتن';
+
+  @override
+  String get noteDraft => 'پیش‌نویس';
+
+  @override
+  String get photoLibrary => 'گالری عکس‌ها';
+
+  @override
+  String get takePhoto => 'گرفتن عکس';
+
+  @override
+  String get formatText => 'قالب‌بندی متن';
+
+  @override
+  String get noteMediaNextStep =>
+      'افزودن عکس و دوربین در مرحلهٔ فایل‌ها اضافه می‌شود.';
+
+  @override
+  String get noteFormattingNextStep =>
+      'قالب‌بندی متن در مرحلهٔ بعدی یادداشت‌ها اضافه می‌شود.';
+
+  @override
   String get files => 'فایل‌ها';
 
   @override

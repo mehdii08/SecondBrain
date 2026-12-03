@@ -5,8 +5,8 @@ This is the progress tracker and implementation order for building the [complete
 ## Current status
 
 - **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages pipeline; local Milestone 1 area/project creation, editing, and organization actions.
-- **Current focus:** Milestone 3 local reminders for tasks and events are implemented. The title-only checklist in `testing-checklist.md` now includes reminders; behavior review is pending. Android review is paused at the user's request.
-- **Next:** Continue Milestone 3 after grouped review: verify reminders on the supported platforms, then close remaining recurrence/calendar review. Do not mark the milestone verified from static analysis or a web build alone.
+- **Current focus:** Milestone 4 Notes foundation. Local text-note storage, recoverable drafts, and Project/Inbox create, edit, and list flows are implemented. Inbox notes can move to a project; Project and Inbox notes can be deleted with undo. Hands-on review is pending. Milestone 3 behavior review also remains open, and Android checks are paused at the user's request.
+- **Next:** Continue the Notes scope with rich-text formatting and image/camera attachments backed by the file-storage work. The checklist lets the user review several local steps together; do not mark behavior verified from static analysis or a web build alone.
 - **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
 
 ## How to maintain this roadmap
@@ -69,10 +69,10 @@ This is the progress tracker and implementation order for building the [complete
 
 **Result:** Every content type can live in Inbox or a project, move safely, and be found through its project or the app-wide Library.
 
-- [ ] Implement note editing and rich content, including the documented formatting and embedded media behavior.
+- [ ] Implement note editing and rich content, including the documented formatting and embedded media behavior. Text-only notes, local drafts, and Project/Inbox create/edit/list flows are implemented; Inbox note move and Inbox/Project delete-with-undo actions are also in place. Rich formatting, working media capture, and moving an existing Project note remain open.
 - [ ] Implement file metadata and separate byte storage, Android/browser capture, preview, export, and storage usage.
 - [ ] Implement saved links with title/description, preview metadata when available, and offline fallback.
-- [ ] Complete Inbox Notes, Files, Links, and Events lists and Move to Project for every content type.
+- [ ] Complete Inbox Notes, Files, Links, and Events lists and Move to Project for every content type. Notes are implemented; Files and Links lists and move flows remain.
 - [ ] Implement nested project folders, project/global tags, reorder actions, and multi-select where specified.
 - [ ] Implement many-to-many related-item links across projects without duplicating or moving records.
 - [ ] Build the app-wide Library for Notes, Files, and Links, plus search and filters across supported fields.
@@ -145,3 +145,4 @@ This is the progress tracker and implementation order for building the [complete
 | 2026-12-03 | Added This occurrence / Entire series edit choices when opening a recurring task or event instance from Project Tasks, Inbox, Upcoming, or Calendar. Single-occurrence edits override title/date; task/event series deletion and individual-occurrence tombstones have confirmation and undo. Bumped schema to version 4 for deletion tombstones. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. Hands-on editing, deletion, undo, repeat, and persistence review remains open. No tests or Android checks run; no push or deployment performed. |
 | 2026-12-03 | Created a title-only hands-on test checklist covering the implemented local client from first launch through recurrence and identifying later roadmap scope. | Documentation reviewed against the product specification and roadmap. Items remain pending user review; Android checks remain paused. |
 | 2026-12-03 | Implemented local reminder offsets for tasks/events, a bilingual multi-reminder picker with custom durations and permission flow, Android notification scheduling and tap-to-open, and a foreground-only browser notification/in-app fallback. Added schema v5 migration and Android notification/boot receiver declarations. Created a separate title-only test checklist spanning the work completed so far. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. Android runtime behavior and browser permission/foreground reminder behavior remain pending hands-on checks; no tests, Android build, push, or deployment performed. The Flutter web build required adding `flutter_web_plugins` as an SDK dependency. |
+| 2026-12-03 | Added local text-note records and recoverable editor drafts (schema v6), a bilingual full-screen note editor, title/preview lists in Project Notes and Inbox Notes, and Inbox note move plus Inbox/Project delete-with-undo actions. Saving promotes the draft; closing changed content offers Keep editing, Save, or Discard. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. Hands-on editor, recovery, move, deletion, and screenshot review remain pending; rich formatting and working image/camera attachments remain open. No tests or Android checks run; not pushed or deployed. |

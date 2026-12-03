@@ -19,6 +19,8 @@ class OrganizationController extends ChangeNotifier {
   List<Area> areas = const [];
   List<Project> projects = const [];
   List<ProjectTask> tasks = const [];
+  List<Note> notes = const [];
+  List<NoteDraft> noteDrafts = const [];
   List<CalendarEvent> events = const [];
   List<RecurrenceOccurrence> occurrences = const [];
   bool loading = true;
@@ -39,6 +41,8 @@ class OrganizationController extends ChangeNotifier {
     areas = snapshot.areas;
     projects = snapshot.projects;
     tasks = snapshot.tasks;
+    notes = snapshot.notes;
+    noteDrafts = snapshot.noteDrafts;
     events = snapshot.events;
     occurrences = snapshot.occurrences;
     error = null;
@@ -137,6 +141,72 @@ class OrganizationController extends ChangeNotifier {
     await updateProject(
       project.copyWith(archivedAt: archived ? DateTime.now().toUtc() : null),
     );
+  }
+
+  Future<NoteDraft> openNoteDraft({Note? note, String? projectId}) async {
+    final noteId = note?.id;
+    final existing = noteId == null
+        ? null
+        : noteDrafts.where((draft) => draft.id == noteId).firstOrNull;
+    if (existing != null) return existing;
+    final now = DateTime.now().toUtc();
+    final draft = NoteDraft(
+      id: noteId ?? _uuid.v4(),
+      projectId: note?.projectId ?? projectId,
+      content: note?.content ?? '',
+      createdAt: note?.createdAt ?? now,
+      updatedAt: now,
+    );
+    await repository.saveNoteDraft(draft);
+    noteDrafts = [...noteDrafts.where((item) => item.id != draft.id), draft]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    notifyListeners();
+    return draft;
+  }
+
+  Future<void> saveNoteDraft(NoteDraft draft, String content) async {
+    final next = draft.copyWith(
+      content: content,
+      updatedAt: DateTime.now().toUtc(),
+    );
+    await repository.saveNoteDraft(next);
+    noteDrafts = [...noteDrafts.where((item) => item.id != next.id), next]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  }
+
+  Future<void> saveNote(NoteDraft draft) async {
+    final previous = notes.where((note) => note.id == draft.id).firstOrNull;
+    final now = DateTime.now().toUtc();
+    await repository.saveNote(
+      Note(
+        id: draft.id,
+        projectId: draft.projectId,
+        content: draft.content,
+        createdAt: previous?.createdAt ?? draft.createdAt,
+        updatedAt: now,
+      ),
+    );
+    await refresh();
+  }
+
+  Future<void> updateNote(Note note) async {
+    await repository.saveNote(note.copyWith(updatedAt: DateTime.now().toUtc()));
+    await refresh();
+  }
+
+  Future<void> discardNoteDraft(NoteDraft draft) async {
+    await repository.deleteNoteDraft(draft.id);
+    await refresh();
+  }
+
+  Future<void> deleteNote(Note note) async {
+    await repository.deleteNote(note.id);
+    await refresh();
+  }
+
+  Future<void> restoreNote(Note note) async {
+    await repository.saveNote(note);
+    await refresh();
   }
 
   Future<void> reorderAreas(List<Area> reordered) async {

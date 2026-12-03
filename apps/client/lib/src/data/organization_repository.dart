@@ -8,6 +8,10 @@ abstract class OrganizationRepository {
   Future<void> saveArea(Area area);
   Future<void> deleteArea(String areaId);
   Future<void> saveProject(Project project);
+  Future<void> saveNote(Note note);
+  Future<void> saveNoteDraft(NoteDraft draft);
+  Future<void> deleteNoteDraft(String noteId);
+  Future<void> deleteNote(String noteId);
   Future<void> saveTask(ProjectTask task);
   Future<void> deleteTask(String taskId);
   Future<void> saveEvent(CalendarEvent event);
@@ -22,6 +26,8 @@ class SembastOrganizationRepository implements OrganizationRepository {
   final Database database;
   final _areas = stringMapStoreFactory.store('areas');
   final _projects = stringMapStoreFactory.store('projects');
+  final _notes = stringMapStoreFactory.store('notes');
+  final _noteDrafts = stringMapStoreFactory.store('note_drafts');
   final _tasks = stringMapStoreFactory.store('tasks');
   final _events = stringMapStoreFactory.store('events');
   final _occurrences = stringMapStoreFactory.store('recurrence_occurrences');
@@ -30,6 +36,8 @@ class SembastOrganizationRepository implements OrganizationRepository {
   Future<OrganizationSnapshot> load() async {
     final areaRecords = await _areas.find(database);
     final projectRecords = await _projects.find(database);
+    final noteRecords = await _notes.find(database);
+    final noteDraftRecords = await _noteDrafts.find(database);
     final taskRecords = await _tasks.find(database);
     final eventRecords = await _events.find(database);
     final occurrenceRecords = await _occurrences.find(database);
@@ -43,6 +51,16 @@ class SembastOrganizationRepository implements OrganizationRepository {
             .map((record) => Project.fromMap(record.key, record.value))
             .toList()
           ..sort((a, b) => a.order.compareTo(b.order));
+    final notes =
+        noteRecords
+            .map((record) => Note.fromMap(record.key, record.value))
+            .toList()
+          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final noteDrafts =
+        noteDraftRecords
+            .map((record) => NoteDraft.fromMap(record.key, record.value))
+            .toList()
+          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final tasks =
         taskRecords
             .map((record) => ProjectTask.fromMap(record.key, record.value))
@@ -60,6 +78,8 @@ class SembastOrganizationRepository implements OrganizationRepository {
       areas: areas,
       projects: projects,
       tasks: tasks,
+      notes: notes,
+      noteDrafts: noteDrafts,
       events: events,
       occurrences: occurrences,
     );
@@ -95,6 +115,43 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw StateError('The selected area no longer exists.');
     }
     await _projects.record(project.id).put(database, project.toMap());
+  }
+
+  @override
+  Future<void> saveNote(Note note) async {
+    if (note.title.isEmpty) {
+      throw ArgumentError('A note needs at least one non-empty line.');
+    }
+    if (note.projectId != null &&
+        await _projects.record(note.projectId!).get(database) == null) {
+      throw StateError('The selected project no longer exists.');
+    }
+    await database.transaction((txn) async {
+      await _notes.record(note.id).put(txn, note.toMap());
+      await _noteDrafts.record(note.id).delete(txn);
+    });
+  }
+
+  @override
+  Future<void> saveNoteDraft(NoteDraft draft) async {
+    if (draft.projectId != null &&
+        await _projects.record(draft.projectId!).get(database) == null) {
+      throw StateError('The selected project no longer exists.');
+    }
+    await _noteDrafts.record(draft.id).put(database, draft.toMap());
+  }
+
+  @override
+  Future<void> deleteNoteDraft(String noteId) async {
+    await _noteDrafts.record(noteId).delete(database);
+  }
+
+  @override
+  Future<void> deleteNote(String noteId) async {
+    await database.transaction((txn) async {
+      await _notes.record(noteId).delete(txn);
+      await _noteDrafts.record(noteId).delete(txn);
+    });
   }
 
   @override

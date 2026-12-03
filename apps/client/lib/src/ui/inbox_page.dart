@@ -6,10 +6,13 @@ import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'event_editor.dart';
+import 'notes_page.dart';
 import 'project_tasks.dart';
 import 'recurrence_editor.dart';
 
-enum _InboxCategory { tasks, events }
+enum _InboxCategory { tasks, notes, events }
+
+enum _InboxNoteAction { move, delete }
 
 class InboxPage extends StatefulWidget {
   const InboxPage({super.key, required this.organization});
@@ -61,6 +64,9 @@ class _InboxPageState extends State<InboxPage> {
         builder: (_) =>
             EventEditorSheet(organization: widget.organization, event: event),
       );
+
+  Future<void> openNoteEditor({Note? note, NoteDraft? draft}) =>
+      showNoteEditor(context, widget.organization, note: note, draft: draft);
 
   Future<void> moveTask(ProjectTask task) async {
     final strings = AppLocalizations.of(context);
@@ -190,6 +196,110 @@ class _InboxPageState extends State<InboxPage> {
     if (move == true && mounted) await moveEvent(event);
   }
 
+  Future<void> moveNote(Note note) async {
+    final strings = AppLocalizations.of(context);
+    final project = await showModalBottomSheet<Project>(
+      context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (sheetContext) => _ProjectPicker(
+        organization: widget.organization,
+        onClose: () => Navigator.pop(sheetContext),
+      ),
+    );
+    if (project == null || !mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.confirm),
+        content: Text(strings.moveItemConfirm(1, project.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(strings.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(strings.moveToProject),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await widget.organization.updateNote(
+        note.copyWith(projectId: project.id),
+      );
+    }
+  }
+
+  Future<void> showNoteActions(Note note) async {
+    final strings = AppLocalizations.of(context);
+    final action = await showModalBottomSheet<_InboxNoteAction>(
+      context: context,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.drive_file_move_outline),
+              title: Text(strings.moveToProject),
+              onTap: () => Navigator.pop(sheetContext, _InboxNoteAction.move),
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: Colors.red),
+              title: Text(
+                strings.delete,
+                style: const TextStyle(color: Colors.red),
+              ),
+              onTap: () => Navigator.pop(sheetContext, _InboxNoteAction.delete),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (action == _InboxNoteAction.move && mounted) {
+      await moveNote(note);
+    } else if (action == _InboxNoteAction.delete && mounted) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(strings.delete),
+          content: Text(strings.deleteItemConfirmation(note.title)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(strings.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(strings.delete),
+            ),
+          ],
+        ),
+      );
+      if (confirmed == true) {
+        await widget.organization.deleteNote(note);
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(strings.itemDeleted),
+                action: SnackBarAction(
+                  label: strings.undo,
+                  onPressed: () => widget.organization.restoreNote(note),
+                ),
+              ),
+            );
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.organization,
@@ -225,6 +335,12 @@ class _InboxPageState extends State<InboxPage> {
               if (dateCompare != 0) return dateCompare;
               return (a.startTime ?? '').compareTo(b.startTime ?? '');
             });
+      final inboxNotes = widget.organization.notes
+          .where((note) => note.projectId == null)
+          .toList();
+      final inboxNoteDrafts = widget.organization.noteDrafts
+          .where((draft) => draft.projectId == null)
+          .toList();
       if (openCategory == _InboxCategory.tasks) {
         return SafeArea(
           child: Column(
@@ -436,6 +552,40 @@ class _InboxPageState extends State<InboxPage> {
           ),
         );
       }
+      if (openCategory == _InboxCategory.notes) {
+        return SafeArea(
+          child: Column(
+            children: [
+              SizedBox(
+                height: 58,
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => setState(() => openCategory = null),
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                    const Icon(Icons.sticky_note_2_outlined),
+                    const SizedBox(width: 10),
+                    Text(strings.inbox, style: const TextStyle(fontSize: 18)),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: NotesListView(
+                  heading: strings.notes,
+                  emptyMessage: strings.noInboxNotes,
+                  notes: inboxNotes,
+                  drafts: inboxNoteDrafts,
+                  onCreate: () => openNoteEditor(),
+                  onOpenNote: (note) => openNoteEditor(note: note),
+                  onOpenDraft: (draft) => openNoteEditor(draft: draft),
+                  onLongPressNote: showNoteActions,
+                ),
+              ),
+            ],
+          ),
+        );
+      }
       return SafeArea(
         child: Column(
           children: [
@@ -491,7 +641,8 @@ class _InboxPageState extends State<InboxPage> {
                         icon: Icons.sticky_note_2_outlined,
                         color: const Color(0xFFF4DDAE),
                         ink: const Color(0xFFA37832),
-                        onTap: () {},
+                        onTap: () =>
+                            setState(() => openCategory = _InboxCategory.notes),
                       ),
                       _InboxCard(
                         title: strings.files,
@@ -521,7 +672,10 @@ class _InboxPageState extends State<InboxPage> {
                       ),
                     ],
                   ),
-                  if (tasks.isEmpty && inboxEvents.isEmpty) ...[
+                  if (tasks.isEmpty &&
+                      inboxEvents.isEmpty &&
+                      inboxNotes.isEmpty &&
+                      inboxNoteDrafts.isEmpty) ...[
                     const SizedBox(height: 55),
                     const Icon(
                       Icons.inbox_outlined,
