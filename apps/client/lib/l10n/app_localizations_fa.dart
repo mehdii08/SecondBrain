@@ -310,6 +310,42 @@ class AppLocalizationsFa extends AppLocalizations {
   String get inboxTasks => 'کارها';
 
   @override
+  String get today => 'امروز';
+
+  @override
+  String get tomorrow => 'فردا';
+
+  @override
+  String get overdue => 'سررسید گذشته';
+
+  @override
+  String get noDate => 'بدون تاریخ';
+
+  @override
+  String get allProjects => 'همه پروژه‌ها';
+
+  @override
+  String get allAreas => 'همه حوزه‌ها';
+
+  @override
+  String get allTypes => 'همه انواع';
+
+  @override
+  String get anyPriority => 'هر اولویتی';
+
+  @override
+  String get search => 'جستجو';
+
+  @override
+  String get searchTasks => 'جستجوی کارها';
+
+  @override
+  String get noMatchingTasks => 'کاری با این فیلترها پیدا نشد.';
+
+  @override
+  String get clearFilters => 'پاک کردن فیلترها';
+
+  @override
   String get noNotes => 'هنوز یادداشتی نیست';
 
   @override

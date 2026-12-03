@@ -311,6 +311,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxTasks => 'Tasks';
 
   @override
+  String get today => 'Today';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get overdue => 'Overdue';
+
+  @override
+  String get noDate => 'No date';
+
+  @override
+  String get allProjects => 'All projects';
+
+  @override
+  String get allAreas => 'All areas';
+
+  @override
+  String get allTypes => 'All types';
+
+  @override
+  String get anyPriority => 'Any priority';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchTasks => 'Search tasks';
+
+  @override
+  String get noMatchingTasks => 'No tasks match these filters.';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
   String get noNotes => 'No notes yet';
 
   @override

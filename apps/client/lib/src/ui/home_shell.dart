@@ -6,6 +6,7 @@ import '../controllers/settings_controller.dart';
 import 'design.dart';
 import 'inbox_page.dart';
 import 'projects_page.dart';
+import 'upcoming_page.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({
@@ -46,7 +47,7 @@ class _HomeShellState extends State<HomeShell> {
             organization: widget.organization,
             settings: widget.settings,
           ),
-          _EmptyHomePage(title: strings.upcoming, message: strings.noUpcoming),
+          UpcomingPage(organization: widget.organization),
           InboxPage(organization: widget.organization),
           _EmptyHomePage(
             title: strings.calendar,

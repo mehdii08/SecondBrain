@@ -5,8 +5,8 @@ This is the progress tracker and implementation order for building the [complete
 ## Current status
 
 - **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages pipeline; local Milestone 1 area/project creation, editing, and organization actions.
-- **Current focus:** Milestone 2 task workflow. Project tasks, subtasks, and the Inbox Tasks slice are implemented locally and await hands-on review; the live client is unchanged.
-- **Next:** Build Upcoming date groups and filters, then complete cross-screen task verification.
+- **Current focus:** Milestone 2 task workflow. Project tasks, subtasks, Inbox Tasks, and Upcoming task groups/filters are implemented locally and await hands-on review; the live client is unchanged.
+- **Next:** Complete hands-on verification of task, Inbox, and Upcoming flows, then add Inbox Notes/Files/Links and Calendar/Events.
 - **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
 
 ## How to maintain this roadmap
@@ -123,3 +123,4 @@ This is the progress tracker and implementation order for building the [complete
 | 2026-12-03 | Fixed two compile errors found while starting the updated client: imported the task domain type and used the supported list tile interaction API. | `fvm flutter analyze` completed with no issues. No build/test or publishing performed. |
 | 2026-12-03 | Added one-level subtasks to task records and the task editor. Subtasks inherit their parent's project/Inbox placement, can be edited and completed independently, and cannot themselves have subtasks. | English and Persian strings generated, Dart formatted, and `fvm flutter analyze` passed. Awaiting hands-on behavior review; no tests/builds run. Not pushed or deployed. |
 | 2026-12-03 | Built the Inbox landing with screenshot-based task/note/file/link cards, the Tasks category, Inbox task capture/edit/completion, long-press Move to Project, grouped project picker, and move confirmation. Moving a parent keeps its subtasks together and preserves record IDs. | English and Persian strings generated, Dart formatted, and `fvm flutter analyze` passed. Compared structure and interactions against `35672.jpg`, `35718.jpg`, and `35723.jpg`–`35725.jpg` during implementation. Awaiting hands-on screen review; no tests/builds run. Not pushed or deployed. |
+| 2026-12-03 | Replaced the Upcoming placeholder with task groups for Overdue, Today, future dates, and No date. Added project, area, priority, and text search filters, visible row counts, Inbox/project labels, task editing, quick capture, and completion undo. | English and Persian strings generated, Dart formatted, and `fvm flutter analyze` passed. Grouping and filter rules follow product specification §6 and the dated Inbox task reference `35671.jpg`. Awaiting hands-on review; no tests/builds run. Not pushed or deployed. |
