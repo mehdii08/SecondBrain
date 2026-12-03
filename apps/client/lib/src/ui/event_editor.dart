@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
+import '../domain/recurrence.dart';
 import 'design.dart';
+import 'recurrence_editor.dart';
 
 class EventEditorSheet extends StatefulWidget {
   const EventEditorSheet({
@@ -32,6 +34,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
   late TimeOfDay startTime;
   late TimeOfDay endTime;
   late int colorValue;
+  RecurrenceRule? recurrenceRule;
   String? projectId;
   bool saving = false;
   bool titleError = false;
@@ -70,6 +73,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     startTime = _parseTime(event?.startTime) ?? defaultStart;
     endTime = _parseTime(event?.endTime) ?? defaultEnd;
     colorValue = event?.colorValue ?? colors[5];
+    recurrenceRule = event?.recurrenceRule;
   }
 
   DateTime? _parseDate(String? value) =>
@@ -218,6 +222,17 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     }
   }
 
+  Future<void> chooseRepeat() async {
+    final selected = await showRepeatRulePicker(
+      context,
+      current: recurrenceRule,
+      allowCompletionDate: false,
+    );
+    if (selected != null && mounted) {
+      setState(() => recurrenceRule = selected.rule);
+    }
+  }
+
   Future<void> save() async {
     if (titleController.text.trim().isEmpty) {
       setState(() => titleError = true);
@@ -276,6 +291,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                   startDate.day,
                 ).timeZoneOffset.inMinutes,
           colorValue: colorValue,
+          recurrenceRule: recurrenceRule,
         );
       } else {
         await widget.organization.updateEvent(
@@ -296,6 +312,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                     startDate.day,
                   ).timeZoneOffset.inMinutes,
             colorValue: colorValue,
+            recurrenceRule: recurrenceRule,
           ),
         );
       }
@@ -391,6 +408,18 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                       time: allDay ? null : endTime.format(context),
                       onDate: () => chooseDate(start: false),
                       onTime: allDay ? null : () => chooseTime(start: false),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.repeat),
+                      title: Text(strings.repeat),
+                      trailing: Text(
+                        recurrenceRule == null
+                            ? strings.select
+                            : repeatRuleLabel(strings, recurrenceRule),
+                        style: const TextStyle(color: brandBlue),
+                      ),
+                      onTap: chooseRepeat,
                     ),
                   ],
                 ),

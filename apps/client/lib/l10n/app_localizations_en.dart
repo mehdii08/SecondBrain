@@ -320,6 +320,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearDate => 'Clear date';
 
   @override
+  String get repeat => 'Repeat';
+
+  @override
+  String get never => 'Never';
+
+  @override
+  String get everyDay => 'Every day';
+
+  @override
+  String get everyWeekday => 'Every weekday';
+
+  @override
+  String get everyWeek => 'Every week';
+
+  @override
+  String get everyMonth => 'Every month';
+
+  @override
+  String get everyYear => 'Every year';
+
+  @override
+  String get customRepeat => 'Custom';
+
+  @override
+  String get repeatType => 'Repeat Type';
+
+  @override
+  String get frequency => 'Frequency';
+
+  @override
+  String get every => 'Every';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get day => 'Day';
+
+  @override
+  String get week => 'Week';
+
+  @override
+  String get month => 'Month';
+
+  @override
+  String get year => 'Year';
+
+  @override
+  String get byDueDates => 'By Due Dates';
+
+  @override
+  String get byCompletionDate => 'By Completion Date';
+
+  @override
+  String get invalidRepeat => 'Enter an interval from 1 to 9999.';
+
+  @override
+  String repeatEveryDays(int count) {
+    return 'Every $count days';
+  }
+
+  @override
+  String repeatEveryWeeks(int count) {
+    return 'Every $count weeks';
+  }
+
+  @override
+  String repeatEveryMonths(int count) {
+    return 'Every $count months';
+  }
+
+  @override
+  String repeatEveryYears(int count) {
+    return 'Every $count years';
+  }
+
+  @override
   String get undo => 'Undo';
 
   @override

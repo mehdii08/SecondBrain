@@ -699,6 +699,144 @@ abstract class AppLocalizations {
   /// **'Clear date'**
   String get clearDate;
 
+  /// No description provided for @repeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeat;
+
+  /// No description provided for @never.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get never;
+
+  /// No description provided for @everyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get everyDay;
+
+  /// No description provided for @everyWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Every weekday'**
+  String get everyWeekday;
+
+  /// No description provided for @everyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get everyWeek;
+
+  /// No description provided for @everyMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get everyMonth;
+
+  /// No description provided for @everyYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get everyYear;
+
+  /// No description provided for @customRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customRepeat;
+
+  /// No description provided for @repeatType.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat Type'**
+  String get repeatType;
+
+  /// No description provided for @frequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get frequency;
+
+  /// No description provided for @every.
+  ///
+  /// In en, this message translates to:
+  /// **'Every'**
+  String get every;
+
+  /// No description provided for @unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unit;
+
+  /// No description provided for @day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get day;
+
+  /// No description provided for @week.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get week;
+
+  /// No description provided for @month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get month;
+
+  /// No description provided for @year.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get year;
+
+  /// No description provided for @byDueDates.
+  ///
+  /// In en, this message translates to:
+  /// **'By Due Dates'**
+  String get byDueDates;
+
+  /// No description provided for @byCompletionDate.
+  ///
+  /// In en, this message translates to:
+  /// **'By Completion Date'**
+  String get byCompletionDate;
+
+  /// No description provided for @invalidRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an interval from 1 to 9999.'**
+  String get invalidRepeat;
+
+  /// No description provided for @repeatEveryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} days'**
+  String repeatEveryDays(int count);
+
+  /// No description provided for @repeatEveryWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} weeks'**
+  String repeatEveryWeeks(int count);
+
+  /// No description provided for @repeatEveryMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} months'**
+  String repeatEveryMonths(int count);
+
+  /// No description provided for @repeatEveryYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} years'**
+  String repeatEveryYears(int count);
+
   /// No description provided for @undo.
   ///
   /// In en, this message translates to:

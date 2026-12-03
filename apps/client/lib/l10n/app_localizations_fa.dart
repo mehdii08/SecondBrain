@@ -320,6 +320,83 @@ class AppLocalizationsFa extends AppLocalizations {
   String get clearDate => 'پاک کردن تاریخ';
 
   @override
+  String get repeat => 'تکرار';
+
+  @override
+  String get never => 'هرگز';
+
+  @override
+  String get everyDay => 'هر روز';
+
+  @override
+  String get everyWeekday => 'هر روز کاری';
+
+  @override
+  String get everyWeek => 'هر هفته';
+
+  @override
+  String get everyMonth => 'هر ماه';
+
+  @override
+  String get everyYear => 'هر سال';
+
+  @override
+  String get customRepeat => 'سفارشی';
+
+  @override
+  String get repeatType => 'نوع تکرار';
+
+  @override
+  String get frequency => 'بازه تکرار';
+
+  @override
+  String get every => 'هر';
+
+  @override
+  String get unit => 'واحد';
+
+  @override
+  String get day => 'روز';
+
+  @override
+  String get week => 'هفته';
+
+  @override
+  String get month => 'ماه';
+
+  @override
+  String get year => 'سال';
+
+  @override
+  String get byDueDates => 'بر اساس تاریخ سررسید';
+
+  @override
+  String get byCompletionDate => 'بر اساس تاریخ انجام';
+
+  @override
+  String get invalidRepeat => 'بازه‌ای بین ۱ تا ۹۹۹۹ وارد کنید.';
+
+  @override
+  String repeatEveryDays(int count) {
+    return 'هر $count روز';
+  }
+
+  @override
+  String repeatEveryWeeks(int count) {
+    return 'هر $count هفته';
+  }
+
+  @override
+  String repeatEveryMonths(int count) {
+    return 'هر $count ماه';
+  }
+
+  @override
+  String repeatEveryYears(int count) {
+    return 'هر $count سال';
+  }
+
+  @override
   String get undo => 'بازگردانی';
 
   @override

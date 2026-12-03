@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
+import '../domain/recurrence.dart';
 import 'design.dart';
+import 'recurrence_editor.dart';
 
 class ProjectTasksView extends StatelessWidget {
   const ProjectTasksView({
@@ -186,6 +188,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   late TaskPriority priority;
   String? dueDate;
   String? dueTime;
+  RecurrenceRule? recurrenceRule;
 
   @override
   void initState() {
@@ -197,6 +200,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
     priority = task?.priority ?? TaskPriority.none;
     dueDate = task?.dueDate;
     dueTime = task?.dueTime;
+    recurrenceRule = task?.recurrenceRule;
   }
 
   @override
@@ -224,6 +228,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
           dueDate: dueDate,
           dueTime: dueTime,
           parentTaskId: widget.parentTaskId,
+          recurrenceRule: recurrenceRule,
         );
       } else {
         await widget.organization.updateTask(
@@ -234,6 +239,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
             priority: priority,
             dueDate: dueDate,
             dueTime: dueTime,
+            recurrenceRule: recurrenceRule,
           ),
         );
       }
@@ -251,6 +257,8 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final canRepeat =
+        widget.parentTaskId == null && widget.task?.parentTaskId == null;
     return SafeArea(
       top: false,
       child: Padding(
@@ -381,6 +389,21 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                       }
                     },
                   ),
+                  if (dueDate != null && canRepeat)
+                    ActionChip(
+                      avatar: const Icon(Icons.repeat, size: 18),
+                      label: Text(repeatRuleLabel(strings, recurrenceRule)),
+                      onPressed: () async {
+                        final selected = await showRepeatRulePicker(
+                          context,
+                          current: recurrenceRule,
+                          allowCompletionDate: true,
+                        );
+                        if (selected != null && mounted) {
+                          setState(() => recurrenceRule = selected.rule);
+                        }
+                      },
+                    ),
                   if (dueDate != null)
                     ActionChip(
                       avatar: const Icon(Icons.schedule, size: 18),
@@ -409,6 +432,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                       onPressed: () => setState(() {
                         dueDate = null;
                         dueTime = null;
+                        recurrenceRule = null;
                       }),
                     ),
                 ],
