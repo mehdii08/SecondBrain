@@ -831,6 +831,30 @@ abstract class AppLocalizations {
   /// **'All types'**
   String get allTypes;
 
+  /// No description provided for @allStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get allStatuses;
+
+  /// No description provided for @activeTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Active tasks'**
+  String get activeTasks;
+
+  /// No description provided for @calendarFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar filters'**
+  String get calendarFilters;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
   /// No description provided for @anyPriority.
   ///
   /// In en, this message translates to:

@@ -389,6 +389,18 @@ class AppLocalizationsFa extends AppLocalizations {
   String get allTypes => 'همه انواع';
 
   @override
+  String get allStatuses => 'همه وضعیت‌ها';
+
+  @override
+  String get activeTasks => 'کارهای فعال';
+
+  @override
+  String get calendarFilters => 'فیلترهای تقویم';
+
+  @override
+  String get apply => 'اعمال';
+
+  @override
   String get anyPriority => 'هر اولویتی';
 
   @override

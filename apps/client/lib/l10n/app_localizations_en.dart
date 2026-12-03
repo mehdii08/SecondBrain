@@ -389,6 +389,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allTypes => 'All types';
 
   @override
+  String get allStatuses => 'All statuses';
+
+  @override
+  String get activeTasks => 'Active tasks';
+
+  @override
+  String get calendarFilters => 'Calendar filters';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
   String get anyPriority => 'Any priority';
 
   @override

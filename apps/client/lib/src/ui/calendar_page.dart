@@ -11,6 +11,10 @@ import 'project_tasks.dart';
 
 enum _CalendarView { day, threeDay, week, month }
 
+enum _CalendarTypeFilter { all, tasks, events }
+
+enum _CalendarTaskStatusFilter { active, all, toDo, inProgress, done, skipped }
+
 class CalendarPage extends StatefulWidget {
   const CalendarPage({
     super.key,
@@ -34,7 +38,16 @@ class _CalendarPageState extends State<CalendarPage> {
   final _timeController = ScrollController();
   late DateTime _selectedDate = _day(DateTime.now());
   _CalendarView _view = _CalendarView.threeDay;
+  String _projectFilter = _allFilterValue;
+  String _areaFilter = _allFilterValue;
+  _CalendarTypeFilter _typeFilter = _CalendarTypeFilter.all;
+  _CalendarTaskStatusFilter _taskStatusFilter =
+      _CalendarTaskStatusFilter.active;
   Timer? _clock;
+
+  static const _allFilterValue = '__all__';
+  static const _inboxFilterValue = '__inbox__';
+  static const _noAreaFilterValue = '__no_area__';
 
   DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
 
@@ -105,15 +118,285 @@ class _CalendarPageState extends State<CalendarPage> {
     });
   }
 
-  Iterable<ProjectTask> get _visibleTasks => widget.organization.tasks.where(
-    (task) => widget.projectId == null || task.projectId == widget.projectId,
+  bool get _showsTasks => _typeFilter != _CalendarTypeFilter.events;
+
+  bool get _showsEvents => _typeFilter != _CalendarTypeFilter.tasks;
+
+  bool get _hasActiveFilters =>
+      _projectFilter != _allFilterValue ||
+      _areaFilter != _allFilterValue ||
+      _typeFilter != _CalendarTypeFilter.all ||
+      _taskStatusFilter != _CalendarTaskStatusFilter.active;
+
+  bool _matchesPlacement(String? itemProjectId) {
+    if (widget.projectId != null) return itemProjectId == widget.projectId;
+    if (_projectFilter == _inboxFilterValue && itemProjectId != null) {
+      return false;
+    }
+    if (_projectFilter != _allFilterValue &&
+        _projectFilter != _inboxFilterValue &&
+        itemProjectId != _projectFilter) {
+      return false;
+    }
+    if (_areaFilter == _allFilterValue) return true;
+    if (itemProjectId == null) return false;
+    final project = widget.organization.projects
+        .where((candidate) => candidate.id == itemProjectId)
+        .firstOrNull;
+    if (project == null) return false;
+    return _areaFilter == _noAreaFilterValue
+        ? project.areaId == null
+        : project.areaId == _areaFilter;
+  }
+
+  bool _matchesTaskStatus(TaskStatus status) => switch (_taskStatusFilter) {
+    _CalendarTaskStatusFilter.active =>
+      status != TaskStatus.done && status != TaskStatus.skipped,
+    _CalendarTaskStatusFilter.all => true,
+    _CalendarTaskStatusFilter.toDo => status == TaskStatus.toDo,
+    _CalendarTaskStatusFilter.inProgress => status == TaskStatus.inProgress,
+    _CalendarTaskStatusFilter.done => status == TaskStatus.done,
+    _CalendarTaskStatusFilter.skipped => status == TaskStatus.skipped,
+  };
+
+  Iterable<ProjectTask> get _visibleTasks => _showsTasks
+      ? widget.organization.tasks.where(
+          (task) =>
+              task.parentTaskId == null &&
+              _matchesPlacement(task.projectId) &&
+              _matchesTaskStatus(task.status),
+        )
+      : const <ProjectTask>[];
+
+  Iterable<CalendarEvent> get _visibleEvents => _showsEvents
+      ? widget.organization.events.where(
+          (event) => _matchesPlacement(event.projectId),
+        )
+      : const <CalendarEvent>[];
+
+  String _statusFilterLabel(
+    AppLocalizations strings,
+    _CalendarTaskStatusFilter filter,
+  ) => switch (filter) {
+    _CalendarTaskStatusFilter.active => strings.activeTasks,
+    _CalendarTaskStatusFilter.all => strings.allStatuses,
+    _CalendarTaskStatusFilter.toDo => strings.taskStatusToDo,
+    _CalendarTaskStatusFilter.inProgress => strings.inProgress,
+    _CalendarTaskStatusFilter.done => strings.taskStatusDone,
+    _CalendarTaskStatusFilter.skipped => strings.taskStatusSkipped,
+  };
+
+  Future<String?> _chooseFilterValue(
+    BuildContext sheetContext, {
+    required String title,
+    required String selected,
+    required List<(String, String)> options,
+  }) => showModalBottomSheet<String>(
+    context: sheetContext,
+    constraints: const BoxConstraints(maxWidth: 430),
+    backgroundColor: pageColor,
+    builder: (context) => SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SheetHeading(title: title, onClose: () => Navigator.pop(context)),
+          for (final (value, label) in options)
+            ListTile(
+              title: Text(label),
+              trailing: selected == value
+                  ? const Icon(Icons.check, color: brandBlue)
+                  : null,
+              onTap: () => Navigator.pop(context, value),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
   );
 
-  Iterable<CalendarEvent> get _visibleEvents =>
-      widget.organization.events.where(
-        (event) =>
-            widget.projectId == null || event.projectId == widget.projectId,
-      );
+  String _projectFilterLabel(AppLocalizations strings, String value) {
+    if (value == _allFilterValue) return strings.allProjects;
+    if (value == _inboxFilterValue) return strings.inbox;
+    return widget.organization.projects
+            .where((project) => project.id == value)
+            .firstOrNull
+            ?.name ??
+        strings.allProjects;
+  }
+
+  String _areaFilterLabel(AppLocalizations strings, String value) {
+    if (value == _allFilterValue) return strings.allAreas;
+    if (value == _noAreaFilterValue) return strings.noArea;
+    return widget.organization.areas
+            .where((area) => area.id == value)
+            .firstOrNull
+            ?.name ??
+        strings.allAreas;
+  }
+
+  Future<void> _openFilters(AppLocalizations strings) async {
+    var projectFilter = _projectFilter;
+    var areaFilter = _areaFilter;
+    var typeFilter = _typeFilter;
+    var taskStatusFilter = _taskStatusFilter;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          Future<void> pickProject() async {
+            final value = await _chooseFilterValue(
+              sheetContext,
+              title: strings.project,
+              selected: projectFilter,
+              options: [
+                (_allFilterValue, strings.allProjects),
+                (_inboxFilterValue, strings.inbox),
+                for (final project in widget.organization.projects.where(
+                  (project) => !project.isArchived,
+                ))
+                  (project.id, project.name),
+              ],
+            );
+            if (value != null) setSheetState(() => projectFilter = value);
+          }
+
+          Future<void> pickArea() async {
+            final value = await _chooseFilterValue(
+              sheetContext,
+              title: strings.area,
+              selected: areaFilter,
+              options: [
+                (_allFilterValue, strings.allAreas),
+                for (final area in widget.organization.areas)
+                  (area.id, area.name),
+                (_noAreaFilterValue, strings.noArea),
+              ],
+            );
+            if (value != null) setSheetState(() => areaFilter = value);
+          }
+
+          Future<void> pickType() async {
+            final value = await _chooseFilterValue(
+              sheetContext,
+              title: strings.allTypes,
+              selected: typeFilter.name,
+              options: [
+                (_CalendarTypeFilter.all.name, strings.allTypes),
+                (_CalendarTypeFilter.tasks.name, strings.tasks),
+                (_CalendarTypeFilter.events.name, strings.events),
+              ],
+            );
+            if (value != null) {
+              setSheetState(
+                () => typeFilter = _CalendarTypeFilter.values.byName(value),
+              );
+            }
+          }
+
+          Future<void> pickStatus() async {
+            final value = await _chooseFilterValue(
+              sheetContext,
+              title: strings.status,
+              selected: taskStatusFilter.name,
+              options: [
+                for (final filter in _CalendarTaskStatusFilter.values)
+                  (filter.name, _statusFilterLabel(strings, filter)),
+              ],
+            );
+            if (value != null) {
+              setSheetState(
+                () => taskStatusFilter = _CalendarTaskStatusFilter.values
+                    .byName(value),
+              );
+            }
+          }
+
+          Widget filterRow({
+            required String title,
+            required String value,
+            required VoidCallback onTap,
+          }) => ListTile(
+            title: Text(title),
+            subtitle: Text(value),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: onTap,
+          );
+
+          return SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SheetHeading(
+                  title: strings.calendarFilters,
+                  onClose: () => Navigator.pop(sheetContext),
+                ),
+                if (widget.projectId == null) ...[
+                  filterRow(
+                    title: strings.project,
+                    value: _projectFilterLabel(strings, projectFilter),
+                    onTap: pickProject,
+                  ),
+                  filterRow(
+                    title: strings.area,
+                    value: _areaFilterLabel(strings, areaFilter),
+                    onTap: pickArea,
+                  ),
+                ],
+                filterRow(
+                  title: strings.allTypes,
+                  value: switch (typeFilter) {
+                    _CalendarTypeFilter.all => strings.allTypes,
+                    _CalendarTypeFilter.tasks => strings.tasks,
+                    _CalendarTypeFilter.events => strings.events,
+                  },
+                  onTap: pickType,
+                ),
+                filterRow(
+                  title: strings.status,
+                  value: _statusFilterLabel(strings, taskStatusFilter),
+                  onTap: pickStatus,
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+                  child: Row(
+                    children: [
+                      TextButton(
+                        onPressed: () => setSheetState(() {
+                          projectFilter = _allFilterValue;
+                          areaFilter = _allFilterValue;
+                          typeFilter = _CalendarTypeFilter.all;
+                          taskStatusFilter = _CalendarTaskStatusFilter.active;
+                        }),
+                        child: Text(strings.clearFilters),
+                      ),
+                      const Spacer(),
+                      FilledButton(
+                        onPressed: () {
+                          Navigator.pop(sheetContext);
+                          setState(() {
+                            _projectFilter = projectFilter;
+                            _areaFilter = areaFilter;
+                            _typeFilter = typeFilter;
+                            _taskStatusFilter = taskStatusFilter;
+                          });
+                        },
+                        child: Text(strings.apply),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   Future<void> _create(BuildContext context, String type) async {
     if (type == 'task') {
@@ -194,6 +477,16 @@ class _CalendarPageState extends State<CalendarPage> {
               tooltip: strings.goToNow,
               icon: const Icon(Icons.event_available_outlined),
               onPressed: _goToNow,
+            ),
+            IconButton(
+              tooltip: strings.calendarFilters,
+              icon: Icon(
+                _hasActiveFilters
+                    ? Icons.filter_alt
+                    : Icons.filter_alt_outlined,
+                color: _hasActiveFilters ? brandBlue : null,
+              ),
+              onPressed: () => _openFilters(strings),
             ),
             PopupMenuButton<_CalendarView>(
               tooltip: strings.calendarView,
@@ -408,12 +701,7 @@ class _CalendarPageState extends State<CalendarPage> {
     final day = _day(date);
     final items = <Widget>[];
     for (final task in _visibleTasks.where(
-      (task) =>
-          task.parentTaskId == null &&
-          task.status != TaskStatus.done &&
-          task.status != TaskStatus.skipped &&
-          task.dueDate == _dateKey(day) &&
-          task.dueTime == null,
+      (task) => task.dueDate == _dateKey(day) && task.dueTime == null,
     )) {
       items.add(
         _CalendarPill(
@@ -634,12 +922,7 @@ class _CalendarPageState extends State<CalendarPage> {
     final key = _dateKey(date);
     final result = <Widget>[];
     for (final task in _visibleTasks.where(
-      (task) =>
-          task.parentTaskId == null &&
-          task.status != TaskStatus.done &&
-          task.status != TaskStatus.skipped &&
-          task.dueDate == key &&
-          task.dueTime != null,
+      (task) => task.dueDate == key && task.dueTime != null,
     )) {
       final pieces = task.dueTime!.split(':');
       final minutes = int.parse(pieces[0]) * 60 + int.parse(pieces[1]);
@@ -813,11 +1096,7 @@ class _CalendarPageState extends State<CalendarPage> {
       labels.add((event.title, Color(event.colorValue)));
     }
     for (final task in _visibleTasks.where(
-      (item) =>
-          item.parentTaskId == null &&
-          item.dueDate == key &&
-          item.status != TaskStatus.done &&
-          item.status != TaskStatus.skipped,
+      (item) => item.dueDate == key && item.parentTaskId == null,
     )) {
       labels.add((
         task.title,
