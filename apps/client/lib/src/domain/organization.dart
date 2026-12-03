@@ -185,6 +185,7 @@ class ProjectTask {
   const ProjectTask({
     required this.id,
     required this.projectId,
+    this.parentTaskId,
     required this.title,
     required this.description,
     this.status = TaskStatus.toDo,
@@ -200,6 +201,7 @@ class ProjectTask {
 
   final String id;
   final String? projectId;
+  final String? parentTaskId;
   final String title;
   final String description;
   final TaskStatus status;
@@ -220,6 +222,7 @@ class ProjectTask {
 
   ProjectTask copyWith({
     Object? projectId = _unchanged,
+    Object? parentTaskId = _unchanged,
     String? title,
     String? description,
     TaskStatus? status,
@@ -235,6 +238,9 @@ class ProjectTask {
     projectId: identical(projectId, _unchanged)
         ? this.projectId
         : projectId as String?,
+    parentTaskId: identical(parentTaskId, _unchanged)
+        ? this.parentTaskId
+        : parentTaskId as String?,
     title: title ?? this.title,
     description: description ?? this.description,
     status: status ?? this.status,
@@ -254,6 +260,7 @@ class ProjectTask {
 
   Map<String, Object?> toMap() => {
     'projectId': projectId,
+    'parentTaskId': parentTaskId,
     'title': title,
     'description': description,
     'status': status.name,
@@ -271,6 +278,7 @@ class ProjectTask {
       ProjectTask(
         id: id,
         projectId: map['projectId'] as String?,
+        parentTaskId: map['parentTaskId'] as String?,
         title: map['title'] as String,
         description: map['description'] as String? ?? '',
         status: TaskStatus.values.firstWhere(

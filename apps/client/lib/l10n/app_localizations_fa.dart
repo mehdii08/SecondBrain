@@ -271,6 +271,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get undo => 'بازگردانی';
 
   @override
+  String get subtasks => 'زیرکارها';
+
+  @override
+  String get noSubtasks => 'هنوز زیرکاری وجود ندارد';
+
+  @override
+  String get addSubtask => 'افزودن زیرکار';
+
+  @override
   String get noNotes => 'هنوز یادداشتی نیست';
 
   @override

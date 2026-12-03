@@ -5,8 +5,8 @@ This is the progress tracker and implementation order for building the [complete
 ## Current status
 
 - **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages pipeline; local Milestone 1 area/project creation, editing, and organization actions.
-- **Current focus:** Milestone 2 task workflow. The project task list/editor and area-level add action are implemented locally and await hands-on review; the live client is unchanged.
-- **Next:** Continue task workflow with subtasks, then Inbox and Upcoming.
+- **Current focus:** Milestone 2 task workflow. The project task editor and one-level subtask slice are implemented locally and await hands-on review; the live client is unchanged.
+- **Next:** Continue with Inbox capture and move-to-project flow, then Upcoming.
 - **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
 
 ## How to maintain this roadmap
@@ -121,3 +121,4 @@ This is the progress tracker and implementation order for building the [complete
 | 2026-12-03 | Added a + action beside the project count for non-empty area groups. It opens the existing project type/create flow with that area preselected. | Implementation and roadmap update recorded locally; awaiting user review. Not pushed or deployed. |
 | 2026-12-03 | Expanded project Tasks with task editing, localized status and priority controls, due date/time pickers, visible task metadata, and completion undo. Quick capture now saves those task fields. | English and Persian localization code was regenerated and edited Dart files were formatted. Awaiting user hands-on review; no tests or builds run. Changes remain local and are not deployed. |
 | 2026-12-03 | Fixed two compile errors found while starting the updated client: imported the task domain type and used the supported list tile interaction API. | `fvm flutter analyze` completed with no issues. No build/test or publishing performed. |
+| 2026-12-03 | Added one-level subtasks to task records and the task editor. Subtasks inherit their parent's project/Inbox placement, can be edited and completed independently, and cannot themselves have subtasks. | English and Persian strings generated, Dart formatted, and `fvm flutter analyze` passed. Awaiting hands-on behavior review; no tests/builds run. Not pushed or deployed. |

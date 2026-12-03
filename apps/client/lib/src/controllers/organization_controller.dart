@@ -153,6 +153,7 @@ class OrganizationController extends ChangeNotifier {
 
   Future<void> createTask({
     String? projectId,
+    String? parentTaskId,
     required String title,
     String description = '',
     TaskStatus status = TaskStatus.toDo,
@@ -168,11 +169,19 @@ class OrganizationController extends ChangeNotifier {
     final project = projectId == null
         ? null
         : projects.where((item) => item.id == projectId).firstOrNull;
+    if (parentTaskId != null) {
+      final parent = tasks.where((item) => item.id == parentTaskId).firstOrNull;
+      if (parent == null || parent.parentTaskId != null) {
+        throw ArgumentError('Subtasks can only be one level deep.');
+      }
+      projectId = parent.projectId;
+    }
     final now = DateTime.now().toUtc();
     await repository.saveTask(
       ProjectTask(
         id: _uuid.v4(),
         projectId: projectId,
+        parentTaskId: parentTaskId,
         title: trimmedTitle,
         description: description.trim(),
         status: status,

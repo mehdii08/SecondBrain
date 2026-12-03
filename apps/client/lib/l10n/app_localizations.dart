@@ -603,6 +603,24 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get undo;
 
+  /// No description provided for @subtasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-tasks'**
+  String get subtasks;
+
+  /// No description provided for @noSubtasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No sub-tasks yet'**
+  String get noSubtasks;
+
+  /// No description provided for @addSubtask.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sub-task'**
+  String get addSubtask;
+
   /// No description provided for @noNotes.
   ///
   /// In en, this message translates to:

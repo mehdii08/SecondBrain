@@ -165,11 +165,13 @@ class TaskCaptureSheet extends StatefulWidget {
     required this.projectId,
     required this.organization,
     this.task,
+    this.parentTaskId,
   });
 
-  final String projectId;
+  final String? projectId;
   final OrganizationController organization;
   final ProjectTask? task;
+  final String? parentTaskId;
 
   @override
   State<TaskCaptureSheet> createState() => _TaskCaptureSheetState();
@@ -221,6 +223,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
           priority: priority,
           dueDate: dueDate,
           dueTime: dueTime,
+          parentTaskId: widget.parentTaskId,
         );
       } else {
         await widget.organization.updateTask(
@@ -298,6 +301,13 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                 border: InputBorder.none,
               ),
             ),
+            if (widget.task != null && widget.task!.parentTaskId == null) ...[
+              const SizedBox(height: 18),
+              _SubtasksSection(
+                parent: widget.task!,
+                organization: widget.organization,
+              ),
+            ],
             const SizedBox(height: 8),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -416,6 +426,97 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SubtasksSection extends StatelessWidget {
+  const _SubtasksSection({required this.parent, required this.organization});
+  final ProjectTask parent;
+  final OrganizationController organization;
+
+  Future<void> openEditor(BuildContext context, {ProjectTask? task}) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        constraints: const BoxConstraints(maxWidth: 430),
+        backgroundColor: pageColor,
+        builder: (_) => TaskCaptureSheet(
+          projectId: parent.projectId,
+          parentTaskId: task == null ? parent.id : null,
+          task: task,
+          organization: organization,
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final children = organization.tasks
+        .where((task) => task.parentTaskId == parent.id)
+        .toList();
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF8EF),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.check_box_outlined, color: Color(0xFF39A96B)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  strings.subtasks,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 17,
+                  ),
+                ),
+              ),
+              Text(
+                '${children.where((task) => task.isDone).length}/${children.length}',
+                style: const TextStyle(color: mutedText),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (children.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                strings.noSubtasks,
+                style: const TextStyle(color: mutedText),
+              ),
+            ),
+          for (final child in children)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Checkbox(
+                value: child.isDone,
+                onChanged: (_) =>
+                    organization.setTaskDone(child, !child.isDone),
+              ),
+              title: Text(
+                child.title,
+                style: TextStyle(
+                  decoration: child.isDone ? TextDecoration.lineThrough : null,
+                ),
+              ),
+              onTap: () => openEditor(context, task: child),
+            ),
+          OutlinedButton.icon(
+            onPressed: () => openEditor(context),
+            icon: const Icon(Icons.add),
+            label: Text(strings.addSubtask),
+          ),
+        ],
       ),
     );
   }

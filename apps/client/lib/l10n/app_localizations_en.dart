@@ -272,6 +272,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undo => 'Undo';
 
   @override
+  String get subtasks => 'Sub-tasks';
+
+  @override
+  String get noSubtasks => 'No sub-tasks yet';
+
+  @override
+  String get addSubtask => 'Add sub-task';
+
+  @override
   String get noNotes => 'No notes yet';
 
   @override

@@ -82,6 +82,15 @@ class SembastOrganizationRepository implements OrganizationRepository {
         await _projects.record(task.projectId!).get(database) == null) {
       throw StateError('The selected project no longer exists.');
     }
+    if (task.parentTaskId != null) {
+      final parent = await _tasks.record(task.parentTaskId!).get(database);
+      if (parent == null || parent['parentTaskId'] != null) {
+        throw ArgumentError('Subtasks can only be one level deep.');
+      }
+      if (parent['projectId'] != task.projectId) {
+        throw ArgumentError('A subtask must stay with its parent.');
+      }
+    }
     final date = task.dueDate;
     if (date != null) {
       if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date)) {

@@ -105,7 +105,11 @@ class _ProjectDetailState extends State<ProjectDetail> {
         body: selectedTab == 0
             ? ProjectTasksView(
                 tasks: widget.organization.tasks
-                    .where((task) => task.projectId == project.id)
+                    .where(
+                      (task) =>
+                          task.projectId == project.id &&
+                          task.parentTaskId == null,
+                    )
                     .toList(),
                 newestFirst: newestTasksFirst,
                 onAdd: showTaskCapture,
