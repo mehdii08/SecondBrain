@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
+import 'calendar_page.dart';
 import 'design.dart';
 import 'organization_forms.dart';
 import 'project_tasks.dart';
@@ -72,37 +73,45 @@ class _ProjectDetailState extends State<ProjectDetail> {
         strings.noCalendarItems,
       ];
       return Scaffold(
-        appBar: AppBar(
-          backgroundColor: pageColor,
-          title: Text(project.name),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Navigator.pop(context),
-          ),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.swap_vert),
-              tooltip: strings.sortTasks,
-              onPressed: () =>
-                  setState(() => newestTasksFirst = !newestTasksFirst),
-            ),
-            IconButton(
-              icon: const Icon(Icons.more_horiz),
-              tooltip: strings.edit,
-              onPressed: () => showProjectEditor(
-                context,
-                widget.organization,
-                project: project,
+        appBar: selectedTab == 4
+            ? null
+            : AppBar(
+                backgroundColor: pageColor,
+                title: Text(project.name),
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.pop(context),
+                ),
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.swap_vert),
+                    tooltip: strings.sortTasks,
+                    onPressed: () =>
+                        setState(() => newestTasksFirst = !newestTasksFirst),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.more_horiz),
+                    tooltip: strings.edit,
+                    onPressed: () => showProjectEditor(
+                      context,
+                      widget.organization,
+                      project: project,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.add, size: 29),
+                    tooltip: strings.newTask,
+                    onPressed: showTaskCapture,
+                  ),
+                ],
               ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.add, size: 29),
-              tooltip: strings.newTask,
-              onPressed: showTaskCapture,
-            ),
-          ],
-        ),
-        body: selectedTab == 0
+        body: selectedTab == 4
+            ? CalendarPage(
+                organization: widget.organization,
+                projectId: project.id,
+                title: project.name,
+              )
+            : selectedTab == 0
             ? ProjectTasksView(
                 tasks: widget.organization.tasks
                     .where(

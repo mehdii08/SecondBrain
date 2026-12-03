@@ -236,6 +236,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newEvent => 'New Event';
 
   @override
+  String get events => 'Events';
+
+  @override
   String get dayView => 'Day';
 
   @override
@@ -344,6 +347,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxLinkDescription => 'Articles and websites';
 
   @override
+  String get inboxEventDescription => 'Plans and appointments';
+
+  @override
+  String get noInboxEvents => 'No events in your Inbox yet.';
+
+  @override
   String get inboxEmptyMessage =>
       'Nothing here yet. Everything you capture waits in the Inbox until you move it into a project.';
 
@@ -390,6 +399,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMatchingTasks => 'No tasks match these filters.';
+
+  @override
+  String get noMatchingUpcoming => 'No items match these filters.';
 
   @override
   String get clearFilters => 'Clear filters';

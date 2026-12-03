@@ -12,9 +12,16 @@ import 'project_tasks.dart';
 enum _CalendarView { day, threeDay, week, month }
 
 class CalendarPage extends StatefulWidget {
-  const CalendarPage({super.key, required this.organization});
+  const CalendarPage({
+    super.key,
+    required this.organization,
+    this.projectId,
+    this.title,
+  });
 
   final OrganizationController organization;
+  final String? projectId;
+  final String? title;
 
   @override
   State<CalendarPage> createState() => _CalendarPageState();
@@ -98,6 +105,16 @@ class _CalendarPageState extends State<CalendarPage> {
     });
   }
 
+  Iterable<ProjectTask> get _visibleTasks => widget.organization.tasks.where(
+    (task) => widget.projectId == null || task.projectId == widget.projectId,
+  );
+
+  Iterable<CalendarEvent> get _visibleEvents =>
+      widget.organization.events.where(
+        (event) =>
+            widget.projectId == null || event.projectId == widget.projectId,
+      );
+
   Future<void> _create(BuildContext context, String type) async {
     if (type == 'task') {
       await showModalBottomSheet<void>(
@@ -106,7 +123,7 @@ class _CalendarPageState extends State<CalendarPage> {
         constraints: const BoxConstraints(maxWidth: 430),
         backgroundColor: pageColor,
         builder: (_) => TaskCaptureSheet(
-          projectId: null,
+          projectId: widget.projectId,
           organization: widget.organization,
         ),
       );
@@ -119,6 +136,7 @@ class _CalendarPageState extends State<CalendarPage> {
         builder: (_) => EventEditorSheet(
           organization: widget.organization,
           initialDate: _selectedDate,
+          initialProjectId: widget.projectId,
         ),
       );
     }
@@ -164,7 +182,13 @@ class _CalendarPageState extends State<CalendarPage> {
       return Scaffold(
         appBar: AppBar(
           backgroundColor: pageColor,
-          title: Text(strings.calendar),
+          leading: widget.projectId == null
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.pop(context),
+                ),
+          title: Text(widget.title ?? strings.calendar),
           actions: [
             IconButton(
               tooltip: strings.goToNow,
@@ -383,7 +407,7 @@ class _CalendarPageState extends State<CalendarPage> {
   List<Widget> _allDayItems(DateTime date) {
     final day = _day(date);
     final items = <Widget>[];
-    for (final task in widget.organization.tasks.where(
+    for (final task in _visibleTasks.where(
       (task) =>
           task.parentTaskId == null &&
           task.status != TaskStatus.done &&
@@ -399,7 +423,7 @@ class _CalendarPageState extends State<CalendarPage> {
         ),
       );
     }
-    for (final event in widget.organization.events.where(
+    for (final event in _visibleEvents.where(
       (event) =>
           event.allDay &&
           _dateKey(day).compareTo(event.startDate) >= 0 &&
@@ -609,7 +633,7 @@ class _CalendarPageState extends State<CalendarPage> {
   ) {
     final key = _dateKey(date);
     final result = <Widget>[];
-    for (final task in widget.organization.tasks.where(
+    for (final task in _visibleTasks.where(
       (task) =>
           task.parentTaskId == null &&
           task.status != TaskStatus.done &&
@@ -635,7 +659,7 @@ class _CalendarPageState extends State<CalendarPage> {
         ),
       );
     }
-    for (final event in widget.organization.events.where(
+    for (final event in _visibleEvents.where(
       (event) =>
           !event.allDay &&
           key.compareTo(event.startDate) >= 0 &&
@@ -781,14 +805,14 @@ class _CalendarPageState extends State<CalendarPage> {
     final isToday = _day(date) == _day(DateTime.now());
     final key = _dateKey(date);
     final labels = <(String, Color)>[];
-    for (final event in widget.organization.events.where(
+    for (final event in _visibleEvents.where(
       (item) =>
           key.compareTo(item.startDate) >= 0 &&
           key.compareTo(item.endDate) <= 0,
     )) {
       labels.add((event.title, Color(event.colorValue)));
     }
-    for (final task in widget.organization.tasks.where(
+    for (final task in _visibleTasks.where(
       (item) =>
           item.parentTaskId == null &&
           item.dueDate == key &&

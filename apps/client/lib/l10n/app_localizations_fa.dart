@@ -235,6 +235,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get newEvent => 'رویداد جدید';
 
   @override
+  String get events => 'رویدادها';
+
+  @override
   String get dayView => 'روز';
 
   @override
@@ -344,6 +347,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get inboxLinkDescription => 'مقاله‌ها و وب‌سایت‌ها';
 
   @override
+  String get inboxEventDescription => 'برنامه‌ها و قرارها';
+
+  @override
+  String get noInboxEvents => 'هنوز رویدادی در صندوق ورودی نیست.';
+
+  @override
   String get inboxEmptyMessage =>
       'هنوز چیزی اینجا نیست. مواردی که ثبت می‌کنید تا زمان انتقال به پروژه در صندوق ورودی می‌مانند.';
 
@@ -390,6 +399,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noMatchingTasks => 'کاری با این فیلترها پیدا نشد.';
+
+  @override
+  String get noMatchingUpcoming => 'موردی با این فیلترها پیدا نشد.';
 
   @override
   String get clearFilters => 'پاک کردن فیلترها';

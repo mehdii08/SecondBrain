@@ -531,6 +531,12 @@ abstract class AppLocalizations {
   /// **'New Event'**
   String get newEvent;
 
+  /// No description provided for @events.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get events;
+
   /// No description provided for @dayView.
   ///
   /// In en, this message translates to:
@@ -747,6 +753,18 @@ abstract class AppLocalizations {
   /// **'Articles and websites'**
   String get inboxLinkDescription;
 
+  /// No description provided for @inboxEventDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans and appointments'**
+  String get inboxEventDescription;
+
+  /// No description provided for @noInboxEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No events in your Inbox yet.'**
+  String get noInboxEvents;
+
   /// No description provided for @inboxEmptyMessage.
   ///
   /// In en, this message translates to:
@@ -836,6 +854,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No tasks match these filters.'**
   String get noMatchingTasks;
+
+  /// No description provided for @noMatchingUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'No items match these filters.'**
+  String get noMatchingUpcoming;
 
   /// No description provided for @clearFilters.
   ///

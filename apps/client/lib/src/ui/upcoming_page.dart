@@ -4,7 +4,10 @@ import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import 'design.dart';
+import 'event_editor.dart';
 import 'project_tasks.dart';
+
+enum _UpcomingTypeFilter { all, tasks, events }
 
 class UpcomingPage extends StatefulWidget {
   const UpcomingPage({super.key, required this.organization});
@@ -18,6 +21,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
   String? projectFilter;
   String? areaFilter;
   TaskPriority? priorityFilter;
+  _UpcomingTypeFilter typeFilter = _UpcomingTypeFilter.all;
   bool searching = false;
   String query = '';
 
@@ -103,6 +107,21 @@ class _UpcomingPageState extends State<UpcomingPage> {
     }
   }
 
+  Future<void> filterType(AppLocalizations strings) async {
+    final selected = await chooseValue(
+      title: strings.allTypes,
+      selected: typeFilter.name,
+      options: [
+        (_UpcomingTypeFilter.all.name, strings.allTypes),
+        (_UpcomingTypeFilter.tasks.name, strings.tasks),
+        (_UpcomingTypeFilter.events.name, strings.events),
+      ],
+    );
+    if (selected != null && mounted) {
+      setState(() => typeFilter = _UpcomingTypeFilter.values.byName(selected));
+    }
+  }
+
   Future<void> openTask(ProjectTask task) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -124,97 +143,107 @@ class _UpcomingPageState extends State<UpcomingPage> {
         TaskCaptureSheet(projectId: null, organization: widget.organization),
   );
 
+  Future<void> openEvent(CalendarEvent event) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 430),
+    backgroundColor: pageColor,
+    builder: (_) =>
+        EventEditorSheet(organization: widget.organization, event: event),
+  );
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.organization,
     builder: (context, _) {
       final strings = AppLocalizations.of(context);
       final today = DateUtils.dateOnly(DateTime.now());
-      final allTasks = widget.organization.tasks.where((task) {
-        if (task.parentTaskId != null) return false;
-        if (task.status == TaskStatus.done ||
-            task.status == TaskStatus.skipped) {
+      final todayKey = _dateKey(today);
+      final groupedItems = <String, List<_UpcomingItem>>{};
+      final noDateItems = <_UpcomingItem>[];
+      bool matchesPlacement(String? itemProjectId) {
+        if (projectFilter != null && itemProjectId != projectFilter) {
           return false;
         }
-        if (projectFilter != null && task.projectId != projectFilter) {
-          return false;
-        }
-        if (areaFilter != null) {
-          final project = widget.organization.projects
-              .where((p) => p.id == task.projectId)
-              .firstOrNull;
-          if (areaFilter == 'none'
-              ? project?.areaId != null
-              : project?.areaId != areaFilter) {
-            return false;
+        if (areaFilter == null) return true;
+        final project = widget.organization.projects
+            .where((candidate) => candidate.id == itemProjectId)
+            .firstOrNull;
+        return areaFilter == 'none'
+            ? project?.areaId == null
+            : project?.areaId == areaFilter;
+      }
+
+      bool matchesQuery(String title, String description) {
+        final normalized = query.trim().toLowerCase();
+        return normalized.isEmpty ||
+            title.toLowerCase().contains(normalized) ||
+            description.toLowerCase().contains(normalized);
+      }
+
+      void addToDate(String date, _UpcomingItem item) =>
+          groupedItems.putIfAbsent(date, () => []).add(item);
+
+      if (typeFilter != _UpcomingTypeFilter.events) {
+        for (final task in widget.organization.tasks) {
+          if (task.parentTaskId != null ||
+              task.status == TaskStatus.done ||
+              task.status == TaskStatus.skipped ||
+              (priorityFilter != null && task.priority != priorityFilter) ||
+              !matchesPlacement(task.projectId) ||
+              !matchesQuery(task.title, task.description)) {
+            continue;
+          }
+          final item = _UpcomingItem.task(task);
+          if (task.dueDate == null) {
+            noDateItems.add(item);
+          } else {
+            addToDate(task.dueDate!, item);
           }
         }
-        if (priorityFilter != null && task.priority != priorityFilter) {
-          return false;
-        }
-        if (query.trim().isNotEmpty &&
-            !task.title.toLowerCase().contains(query.trim().toLowerCase()) &&
-            !task.description.toLowerCase().contains(
-              query.trim().toLowerCase(),
-            )) {
-          return false;
-        }
-        return true;
-      }).toList();
+      }
 
-      final overdue = allTasks
-          .where(
-            (task) =>
-                task.dueDate != null &&
-                DateTime.parse(task.dueDate!).isBefore(today),
-          )
-          .toList();
-      final todayTasks = allTasks
-          .where(
-            (task) =>
-                task.dueDate != null &&
-                DateUtils.isSameDay(DateTime.parse(task.dueDate!), today),
-          )
-          .toList();
-      final futureDates =
-          allTasks
-              .where(
-                (task) =>
-                    task.dueDate != null &&
-                    DateTime.parse(task.dueDate!).isAfter(today),
-              )
-              .map((task) => task.dueDate!)
-              .toSet()
-              .toList()
-            ..sort();
-      final noDate = allTasks.where((task) => task.dueDate == null).toList();
-      void sortTasks(List<ProjectTask> tasks) => tasks.sort((a, b) {
-        final timeCompare = (a.dueTime ?? '99:99').compareTo(
-          b.dueTime ?? '99:99',
-        );
+      if (typeFilter != _UpcomingTypeFilter.tasks) {
+        for (final event in widget.organization.events) {
+          if (event.endDate.compareTo(todayKey) < 0 ||
+              !matchesPlacement(event.projectId) ||
+              !matchesQuery(event.title, event.description)) {
+            continue;
+          }
+          final visibleDate = event.startDate.compareTo(todayKey) < 0
+              ? todayKey
+              : event.startDate;
+          addToDate(visibleDate, _UpcomingItem.event(event));
+        }
+      }
+
+      int compareItems(_UpcomingItem a, _UpcomingItem b) {
+        final timeCompare = a.sortTime.compareTo(b.sortTime);
         return timeCompare == 0
             ? a.title.toLowerCase().compareTo(b.title.toLowerCase())
             : timeCompare;
-      });
-      sortTasks(overdue);
-      sortTasks(todayTasks);
-      for (final date in futureDates) {
-        sortTasks(allTasks.where((t) => t.dueDate == date).toList());
       }
-      sortTasks(noDate);
 
-      final groups = <(String, List<ProjectTask>)>[
-        if (overdue.isNotEmpty) (strings.overdue, overdue),
-        if (todayTasks.isNotEmpty) (strings.today, todayTasks),
-        for (final date in futureDates)
+      final dates = groupedItems.keys.toList()..sort();
+      final groups = <(String, List<_UpcomingItem>)>[
+        for (final date in dates)
           (
-            upcomingDateLabel(context, strings, date),
-            allTasks.where((t) => t.dueDate == date).toList()..sort(
-              (a, b) => (a.dueTime ?? '99:99').compareTo(b.dueTime ?? '99:99'),
-            ),
+            date.compareTo(todayKey) < 0
+                ? strings.overdue
+                : date == todayKey
+                ? strings.today
+                : upcomingDateLabel(context, strings, date),
+            groupedItems[date]!..sort(compareItems),
           ),
-        if (noDate.isNotEmpty) (strings.noDate, noDate),
+        if (noDateItems.isNotEmpty)
+          (strings.noDate, noDateItems..sort(compareItems)),
       ];
+      final hasFilters =
+          projectFilter != null ||
+          areaFilter != null ||
+          priorityFilter != null ||
+          typeFilter != _UpcomingTypeFilter.all ||
+          query.trim().isNotEmpty;
       return SafeArea(
         child: Column(
           children: [
@@ -237,6 +266,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
                       projectFilter = null;
                       areaFilter = null;
                       priorityFilter = null;
+                      typeFilter = _UpcomingTypeFilter.all;
                       query = '';
                     }),
                     icon: const Icon(Icons.tune),
@@ -260,7 +290,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
                     TextField(
                       autofocus: true,
                       decoration: InputDecoration(
-                        hintText: strings.searchTasks,
+                        hintText: strings.search,
                         prefixIcon: const Icon(Icons.search),
                         filled: true,
                         fillColor: Colors.white,
@@ -297,7 +327,14 @@ class _UpcomingPageState extends State<UpcomingPage> {
                                     strings.allAreas,
                           onTap: () => filterArea(strings),
                         ),
-                        _FilterChip(label: strings.allTypes, onTap: () {}),
+                        _FilterChip(
+                          label: switch (typeFilter) {
+                            _UpcomingTypeFilter.all => strings.allTypes,
+                            _UpcomingTypeFilter.tasks => strings.tasks,
+                            _UpcomingTypeFilter.events => strings.events,
+                          },
+                          onTap: () => filterType(strings),
+                        ),
                         _FilterChip(
                           label: priorityFilter == null
                               ? strings.anyPriority
@@ -313,15 +350,15 @@ class _UpcomingPageState extends State<UpcomingPage> {
                       padding: const EdgeInsets.only(top: 80),
                       child: Center(
                         child: Text(
-                          allTasks.isEmpty
-                              ? strings.noUpcoming
-                              : strings.noMatchingTasks,
+                          hasFilters
+                              ? strings.noMatchingUpcoming
+                              : strings.noUpcoming,
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: mutedText),
                         ),
                       ),
                     ),
-                  for (final (heading, tasks) in groups) ...[
+                  for (final (heading, items) in groups) ...[
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(
                         10,
@@ -349,35 +386,44 @@ class _UpcomingPageState extends State<UpcomingPage> {
                               color: const Color(0xFFE9E9ED),
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: Text('${tasks.length}'),
+                            child: Text('${items.length}'),
                           ),
                         ],
                       ),
                     ),
-                    for (final task in tasks)
-                      _UpcomingTaskTile(
-                        task: task,
-                        project: widget.organization.projects
-                            .where((p) => p.id == task.projectId)
-                            .firstOrNull,
-                        onOpen: () => openTask(task),
-                        onToggle: () async {
-                          await widget.organization.setTaskDone(task, true);
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(
-                              SnackBar(
-                                content: Text(strings.taskStatusDone),
-                                action: SnackBarAction(
-                                  label: strings.undo,
-                                  onPressed: () => widget.organization
-                                      .setTaskDone(task, false),
+                    for (final item in items)
+                      if (item.task case final task?)
+                        _UpcomingTaskTile(
+                          task: task,
+                          project: widget.organization.projects
+                              .where((p) => p.id == task.projectId)
+                              .firstOrNull,
+                          onOpen: () => openTask(task),
+                          onToggle: () async {
+                            await widget.organization.setTaskDone(task, true);
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(strings.taskStatusDone),
+                                  action: SnackBarAction(
+                                    label: strings.undo,
+                                    onPressed: () => widget.organization
+                                        .setTaskDone(task, false),
+                                  ),
                                 ),
-                              ),
-                            );
-                        },
-                      ),
+                              );
+                          },
+                        )
+                      else if (item.event case final event?)
+                        _UpcomingEventTile(
+                          event: event,
+                          project: widget.organization.projects
+                              .where((p) => p.id == event.projectId)
+                              .firstOrNull,
+                          onOpen: () => openEvent(event),
+                        ),
                     const SizedBox(height: 18),
                   ],
                 ],
@@ -450,6 +496,76 @@ class _UpcomingTaskTile extends StatelessWidget {
     );
   }
 }
+
+class _UpcomingEventTile extends StatelessWidget {
+  const _UpcomingEventTile({
+    required this.event,
+    required this.project,
+    required this.onOpen,
+  });
+
+  final CalendarEvent event;
+  final Project? project;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final schedule = event.allDay
+        ? strings.allDay
+        : '${event.startTime ?? ''} – ${event.endTime ?? ''}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        child: ListTile(
+          onTap: onOpen,
+          leading: Container(
+            width: 4,
+            height: 58,
+            decoration: BoxDecoration(
+              color: Color(event.colorValue),
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          title: Text(event.title),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(schedule),
+              Text(
+                project?.name ?? strings.inbox,
+                style: const TextStyle(color: brandBlue),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UpcomingItem {
+  const _UpcomingItem.task(ProjectTask value) : task = value, event = null;
+  const _UpcomingItem.event(CalendarEvent value) : task = null, event = value;
+
+  final ProjectTask? task;
+  final CalendarEvent? event;
+
+  String get title => task?.title ?? event!.title;
+
+  String get sortTime {
+    if (task case final value?) return value.dueTime ?? '00:00';
+    final value = event!;
+    return value.allDay ? '00:00' : value.startTime ?? '99:99';
+  }
+}
+
+String _dateKey(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-'
+    '${date.month.toString().padLeft(2, '0')}-'
+    '${date.day.toString().padLeft(2, '0')}';
 
 String upcomingDateLabel(
   BuildContext context,

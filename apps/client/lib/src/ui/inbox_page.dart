@@ -4,7 +4,10 @@ import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import 'design.dart';
+import 'event_editor.dart';
 import 'project_tasks.dart';
+
+enum _InboxCategory { tasks, events }
 
 class InboxPage extends StatefulWidget {
   const InboxPage({super.key, required this.organization});
@@ -15,7 +18,7 @@ class InboxPage extends StatefulWidget {
 }
 
 class _InboxPageState extends State<InboxPage> {
-  bool showTasks = false;
+  _InboxCategory? openCategory;
 
   Future<void> openTaskEditor({ProjectTask? task}) =>
       showModalBottomSheet<void>(
@@ -28,6 +31,16 @@ class _InboxPageState extends State<InboxPage> {
           task: task,
           organization: widget.organization,
         ),
+      );
+
+  Future<void> openEventEditor({CalendarEvent? event}) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        constraints: const BoxConstraints(maxWidth: 430),
+        backgroundColor: pageColor,
+        builder: (_) =>
+            EventEditorSheet(organization: widget.organization, event: event),
       );
 
   Future<void> moveTask(ProjectTask task) async {
@@ -98,6 +111,66 @@ class _InboxPageState extends State<InboxPage> {
     if (move == true && mounted) await moveTask(task);
   }
 
+  Future<void> moveEvent(CalendarEvent event) async {
+    final strings = AppLocalizations.of(context);
+    final project = await showModalBottomSheet<Project>(
+      context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (sheetContext) => _ProjectPicker(
+        organization: widget.organization,
+        onClose: () => Navigator.pop(sheetContext),
+      ),
+    );
+    if (project == null || !mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.confirm),
+        content: Text(strings.moveItemConfirm(1, project.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(strings.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(strings.moveToProject),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await widget.organization.updateEvent(
+        event.copyWith(projectId: project.id),
+      );
+    }
+  }
+
+  Future<void> showEventActions(CalendarEvent event) async {
+    final strings = AppLocalizations.of(context);
+    final move = await showModalBottomSheet<bool>(
+      context: context,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.drive_file_move_outline),
+              title: Text(strings.moveToProject),
+              onTap: () => Navigator.pop(sheetContext, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (move == true && mounted) await moveEvent(event);
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.organization,
@@ -106,7 +179,16 @@ class _InboxPageState extends State<InboxPage> {
       final tasks = widget.organization.tasks
           .where((task) => task.projectId == null && task.parentTaskId == null)
           .toList();
-      if (showTasks) {
+      final inboxEvents =
+          widget.organization.events
+              .where((event) => event.projectId == null)
+              .toList()
+            ..sort((a, b) {
+              final dateCompare = a.startDate.compareTo(b.startDate);
+              if (dateCompare != 0) return dateCompare;
+              return (a.startTime ?? '').compareTo(b.startTime ?? '');
+            });
+      if (openCategory == _InboxCategory.tasks) {
         return SafeArea(
           child: Column(
             children: [
@@ -115,7 +197,7 @@ class _InboxPageState extends State<InboxPage> {
                 child: Row(
                   children: [
                     IconButton(
-                      onPressed: () => setState(() => showTasks = false),
+                      onPressed: () => setState(() => openCategory = null),
                       icon: const Icon(Icons.arrow_back),
                     ),
                     const Icon(Icons.check_box_outlined),
@@ -199,6 +281,98 @@ class _InboxPageState extends State<InboxPage> {
           ),
         );
       }
+      if (openCategory == _InboxCategory.events) {
+        return SafeArea(
+          child: Column(
+            children: [
+              SizedBox(
+                height: 58,
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => setState(() => openCategory = null),
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                    const Icon(Icons.calendar_month_outlined),
+                    const SizedBox(width: 10),
+                    Text(strings.events, style: const TextStyle(fontSize: 18)),
+                    const Spacer(),
+                    Text('${inboxEvents.length}'),
+                    IconButton(
+                      onPressed: () => openEventEditor(),
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 20),
+                  children: [
+                    Text(
+                      strings.events,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFEEF2),
+                        borderRadius: BorderRadius.circular(26),
+                      ),
+                      padding: const EdgeInsets.all(7),
+                      child: Column(
+                        children: [
+                          for (final event in inboxEvents)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: GestureDetector(
+                                onLongPress: () => showEventActions(event),
+                                child: Material(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: ListTile(
+                                    onTap: () => openEventEditor(event: event),
+                                    leading: Icon(
+                                      Icons.calendar_month_outlined,
+                                      color: Color(event.colorValue),
+                                    ),
+                                    title: Text(event.title),
+                                    subtitle: Text(
+                                      _eventScheduleLabel(
+                                        context,
+                                        strings,
+                                        event,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (inboxEvents.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Text(
+                                strings.noInboxEvents,
+                                style: const TextStyle(color: mutedText),
+                              ),
+                            ),
+                          DashedAction(
+                            label: strings.newEvent,
+                            onPressed: () => openEventEditor(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      }
       return SafeArea(
         child: Column(
           children: [
@@ -245,7 +419,8 @@ class _InboxPageState extends State<InboxPage> {
                         icon: Icons.check_box_outlined,
                         color: const Color(0xFFB8D0FA),
                         ink: const Color(0xFF3775CC),
-                        onTap: () => setState(() => showTasks = true),
+                        onTap: () =>
+                            setState(() => openCategory = _InboxCategory.tasks),
                       ),
                       _InboxCard(
                         title: strings.notes,
@@ -271,9 +446,19 @@ class _InboxPageState extends State<InboxPage> {
                         ink: const Color(0xFF7556A9),
                         onTap: () {},
                       ),
+                      _InboxCard(
+                        title: strings.events,
+                        subtitle: strings.inboxEventDescription,
+                        icon: Icons.calendar_month_outlined,
+                        color: const Color(0xFFF3C8D1),
+                        ink: const Color(0xFFAD526A),
+                        onTap: () => setState(
+                          () => openCategory = _InboxCategory.events,
+                        ),
+                      ),
                     ],
                   ),
-                  if (tasks.isEmpty) ...[
+                  if (tasks.isEmpty && inboxEvents.isEmpty) ...[
                     const SizedBox(height: 55),
                     const Icon(
                       Icons.inbox_outlined,
@@ -449,4 +634,19 @@ class _ProjectPicker extends StatelessWidget {
       ),
     );
   }
+}
+
+String _eventScheduleLabel(
+  BuildContext context,
+  AppLocalizations strings,
+  CalendarEvent event,
+) {
+  final localizations = MaterialLocalizations.of(context);
+  final start = localizations.formatShortDate(DateTime.parse(event.startDate));
+  final end = localizations.formatShortDate(DateTime.parse(event.endDate));
+  final dateLabel = start == end ? start : '$start – $end';
+  final timeLabel = event.allDay
+      ? strings.allDay
+      : '${event.startTime ?? ''}–${event.endTime ?? ''}';
+  return '$dateLabel · $timeLabel';
 }

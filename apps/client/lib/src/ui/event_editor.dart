@@ -11,11 +11,13 @@ class EventEditorSheet extends StatefulWidget {
     required this.organization,
     this.event,
     this.initialDate,
+    this.initialProjectId,
   });
 
   final OrganizationController organization;
   final CalendarEvent? event;
   final DateTime? initialDate;
+  final String? initialProjectId;
 
   @override
   State<EventEditorSheet> createState() => _EventEditorSheetState();
@@ -57,7 +59,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
         (roundedHour >= 24 ? now.add(const Duration(days: 1)) : now);
     titleController.text = event?.title ?? '';
     descriptionController.text = event?.description ?? '';
-    projectId = event?.projectId;
+    projectId = event?.projectId ?? widget.initialProjectId;
     allDay = event?.allDay ?? false;
     startDate = _parseDate(event?.startDate) ?? defaultDate;
     endDate =
