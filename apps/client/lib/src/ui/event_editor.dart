@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence.dart';
+import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'recurrence_editor.dart';
 
@@ -12,12 +13,14 @@ class EventEditorSheet extends StatefulWidget {
     super.key,
     required this.organization,
     this.event,
+    this.occurrence,
     this.initialDate,
     this.initialProjectId,
   });
 
   final OrganizationController organization;
   final CalendarEvent? event;
+  final EventOccurrenceProjection? occurrence;
   final DateTime? initialDate;
   final String? initialProjectId;
 
@@ -60,13 +63,15 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     final defaultDate =
         widget.initialDate ??
         (roundedHour >= 24 ? now.add(const Duration(days: 1)) : now);
-    titleController.text = event?.title ?? '';
+    titleController.text = widget.occurrence?.title ?? event?.title ?? '';
     descriptionController.text = event?.description ?? '';
     projectId = event?.projectId ?? widget.initialProjectId;
     allDay = event?.allDay ?? false;
-    startDate = _parseDate(event?.startDate) ?? defaultDate;
+    startDate =
+        _parseDate(widget.occurrence?.startDate ?? event?.startDate) ??
+        defaultDate;
     endDate =
-        _parseDate(event?.endDate) ??
+        _parseDate(widget.occurrence?.endDate ?? event?.endDate) ??
         (roundedHour % 24 == 23
             ? defaultDate.add(const Duration(days: 1))
             : defaultDate);
@@ -176,8 +181,13 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     if (value != null && mounted) {
       setState(() {
         if (start) {
+          final duration = endDate.difference(startDate);
           startDate = value;
-          if (endDate.isBefore(startDate)) endDate = startDate;
+          if (widget.occurrence != null) {
+            endDate = value.add(duration);
+          } else if (endDate.isBefore(startDate)) {
+            endDate = startDate;
+          }
         } else {
           endDate = value;
         }
@@ -293,6 +303,12 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
           colorValue: colorValue,
           recurrenceRule: recurrenceRule,
         );
+      } else if (widget.occurrence != null) {
+        await widget.organization.saveEventOccurrenceEdits(
+          widget.occurrence!,
+          title: titleController.text,
+          date: _dateString(startDate),
+        );
       } else {
         await widget.organization.updateEvent(
           event.copyWith(
@@ -327,6 +343,84 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     }
   }
 
+  Future<void> deleteCurrentEvent() async {
+    final event = widget.event;
+    if (event == null || saving) return;
+    final strings = AppLocalizations.of(context);
+    var scope = RecurrenceEditScope.series;
+    if (event.recurrenceRule != null) {
+      final selected = await showRecurrenceScopePicker(
+        context,
+        deleting: true,
+        canChooseOccurrence: widget.occurrence != null,
+      );
+      if (selected == null || !mounted) return;
+      scope = selected;
+    }
+    final message = scope == RecurrenceEditScope.occurrence
+        ? strings.deleteOccurrenceConfirmation(event.title)
+        : event.recurrenceRule != null
+        ? strings.deleteSeriesConfirmation(event.title)
+        : strings.deleteItemConfirmation(event.title);
+    if (!await showDeleteConfirmation(context, message: message) || !mounted) {
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.of(context);
+    final organization = widget.organization;
+    final previousOccurrence = widget.occurrence?.exception;
+    setState(() => saving = true);
+    try {
+      if (scope == RecurrenceEditScope.occurrence &&
+          widget.occurrence != null) {
+        final deleted = await organization.deleteEventOccurrence(
+          widget.occurrence!,
+        );
+        if (mounted) Navigator.pop(context);
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(strings.itemDeleted),
+            action: SnackBarAction(
+              label: strings.undo,
+              onPressed: () => organization.restoreOccurrence(
+                deleted: deleted,
+                previous: previousOccurrence,
+              ),
+            ),
+          ),
+        );
+      } else {
+        final exceptions = organization.occurrences
+            .where(
+              (item) =>
+                  item.kind == RecurrenceItemKind.event &&
+                  item.seriesId == event.id,
+            )
+            .toList();
+        await organization.deleteEventSeries(event);
+        if (mounted) Navigator.pop(context);
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(strings.itemDeleted),
+            action: SnackBarAction(
+              label: strings.undo,
+              onPressed: () => organization.restoreEventSeries(
+                event: event,
+                exceptions: exceptions,
+              ),
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => saving = false);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+      }
+    }
+  }
+
   String _formatDate(BuildContext context, DateTime value) =>
       MaterialLocalizations.of(context).formatShortDate(value);
 
@@ -355,6 +449,9 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                 title: widget.event == null ? strings.newEvent : strings.edit,
                 onClose: () => Navigator.pop(context),
                 onSave: saving ? null : save,
+                onDelete: widget.event == null || saving
+                    ? null
+                    : deleteCurrentEvent,
               ),
               TextField(
                 controller: titleController,
@@ -370,35 +467,48 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                   if (titleError) setState(() => titleError = false);
                 },
               ),
-              TextField(
-                controller: descriptionController,
-                minLines: 1,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  hintText: strings.eventDescriptionHint,
-                  border: InputBorder.none,
+              if (widget.occurrence == null)
+                TextField(
+                  controller: descriptionController,
+                  minLines: 1,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    hintText: strings.eventDescriptionHint,
+                    border: InputBorder.none,
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(bottom: 10),
+                  child: Text(
+                    strings.occurrenceDateTitleOnly,
+                    style: const TextStyle(color: mutedText),
+                  ),
                 ),
-              ),
               const SizedBox(height: 12),
               _SectionLabel(strings.schedule),
               Card(
                 color: Colors.white,
                 child: Column(
                   children: [
-                    SwitchListTile(
-                      secondary: const Icon(Icons.event_available_outlined),
-                      title: Text(strings.allDay),
-                      value: allDay,
-                      onChanged: (value) => setState(() => allDay = value),
-                    ),
-                    const Divider(height: 1),
+                    if (widget.occurrence == null) ...[
+                      SwitchListTile(
+                        secondary: const Icon(Icons.event_available_outlined),
+                        title: Text(strings.allDay),
+                        value: allDay,
+                        onChanged: (value) => setState(() => allDay = value),
+                      ),
+                      const Divider(height: 1),
+                    ],
                     _ScheduleRow(
                       icon: Icons.south_west,
                       label: strings.starts,
                       date: _formatDate(context, startDate),
                       time: allDay ? null : startTime.format(context),
                       onDate: () => chooseDate(start: true),
-                      onTime: allDay ? null : () => chooseTime(start: true),
+                      onTime: allDay || widget.occurrence != null
+                          ? null
+                          : () => chooseTime(start: true),
                     ),
                     const Divider(height: 1),
                     _ScheduleRow(
@@ -406,79 +516,87 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                       label: strings.ends,
                       date: _formatDate(context, endDate),
                       time: allDay ? null : endTime.format(context),
-                      onDate: () => chooseDate(start: false),
-                      onTime: allDay ? null : () => chooseTime(start: false),
+                      onDate: widget.occurrence == null
+                          ? () => chooseDate(start: false)
+                          : null,
+                      onTime: allDay || widget.occurrence != null
+                          ? null
+                          : () => chooseTime(start: false),
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.repeat),
-                      title: Text(strings.repeat),
-                      trailing: Text(
-                        recurrenceRule == null
-                            ? strings.select
-                            : repeatRuleLabel(strings, recurrenceRule),
-                        style: const TextStyle(color: brandBlue),
+                    if (widget.occurrence == null) ...[
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.repeat),
+                        title: Text(strings.repeat),
+                        trailing: Text(
+                          recurrenceRule == null
+                              ? strings.select
+                              : repeatRuleLabel(strings, recurrenceRule),
+                          style: const TextStyle(color: brandBlue),
+                        ),
+                        onTap: chooseRepeat,
                       ),
-                      onTap: chooseRepeat,
-                    ),
+                    ],
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              _SectionLabel(strings.project),
-              Card(
-                color: Colors.white,
-                child: ListTile(
-                  leading: const Icon(Icons.inbox_outlined),
-                  title: Text(strings.project),
-                  trailing: TextButton(
-                    onPressed: chooseProject,
-                    child: Text(currentProject?.name ?? strings.inbox),
+              if (widget.occurrence == null) ...[
+                const SizedBox(height: 16),
+                _SectionLabel(strings.project),
+                Card(
+                  color: Colors.white,
+                  child: ListTile(
+                    leading: const Icon(Icons.inbox_outlined),
+                    title: Text(strings.project),
+                    trailing: TextButton(
+                      onPressed: chooseProject,
+                      child: Text(currentProject?.name ?? strings.inbox),
+                    ),
+                    onTap: chooseProject,
                   ),
-                  onTap: chooseProject,
                 ),
-              ),
-              const SizedBox(height: 16),
-              _SectionLabel(strings.appearance),
-              Card(
-                color: Colors.white,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      for (final color in colors)
-                        InkWell(
-                          onTap: () => setState(() => colorValue = color),
-                          customBorder: const CircleBorder(),
-                          child: Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: Color(color),
-                              shape: BoxShape.circle,
-                              border: colorValue == color
-                                  ? Border.all(color: Colors.white, width: 3)
-                                  : null,
-                              boxShadow: colorValue == color
-                                  ? [
-                                      BoxShadow(
-                                        color: Color(color),
-                                        spreadRadius: 2,
-                                      ),
-                                    ]
+                const SizedBox(height: 16),
+                _SectionLabel(strings.appearance),
+                Card(
+                  color: Colors.white,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        for (final color in colors)
+                          InkWell(
+                            onTap: () => setState(() => colorValue = color),
+                            customBorder: const CircleBorder(),
+                            child: Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: Color(color),
+                                shape: BoxShape.circle,
+                                border: colorValue == color
+                                    ? Border.all(color: Colors.white, width: 3)
+                                    : null,
+                                boxShadow: colorValue == color
+                                    ? [
+                                        BoxShadow(
+                                          color: Color(color),
+                                          spreadRadius: 2,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: colorValue == color
+                                  ? const Icon(Icons.check, color: Colors.white)
                                   : null,
                             ),
-                            child: colorValue == color
-                                ? const Icon(Icons.check, color: Colors.white)
-                                : null,
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -507,14 +625,14 @@ class _ScheduleRow extends StatelessWidget {
     required this.label,
     required this.date,
     required this.time,
-    required this.onDate,
+    this.onDate,
     required this.onTime,
   });
   final IconData icon;
   final String label;
   final String date;
   final String? time;
-  final VoidCallback onDate;
+  final VoidCallback? onDate;
   final VoidCallback? onTime;
 
   @override

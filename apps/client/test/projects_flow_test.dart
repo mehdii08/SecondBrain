@@ -52,9 +52,32 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
+  Future<void> deleteTask(String taskId) async {
+    for (var index = 0; index < tasks.length; index++) {
+      if (tasks[index].parentTaskId == taskId) {
+        tasks[index] = tasks[index].copyWith(parentTaskId: null);
+      }
+    }
+    tasks.removeWhere((value) => value.id == taskId);
+    occurrences.removeWhere(
+      (value) =>
+          value.kind == RecurrenceItemKind.task && value.seriesId == taskId,
+    );
+  }
+
+  @override
   Future<void> saveEvent(CalendarEvent event) async {
     events.removeWhere((value) => value.id == event.id);
     events.add(event);
+  }
+
+  @override
+  Future<void> deleteEvent(String eventId) async {
+    events.removeWhere((value) => value.id == eventId);
+    occurrences.removeWhere(
+      (value) =>
+          value.kind == RecurrenceItemKind.event && value.seriesId == eventId,
+    );
   }
 
   @override

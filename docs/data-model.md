@@ -44,7 +44,7 @@ An optional Project relationship on Task, Note, File, Link, or Event represents 
 | Link | Stable ID, optional project ID, optional folder ID, URL, optional title/description, preview image/favicon metadata, tags. |
 | Event | Stable ID, optional project ID (Calendar-created events save to Inbox when absent), optional folder ID, title, description, start/end date and time, all-day state, repeat, reminders, color/shade, tags. |
 | Event occurrence | A projected instance keyed by event series ID and original scheduled start date. Duration, times, placement, and appearance come from the event series; an occurrence may override its displayed date or title. |
-| Occurrence exception | Stable ID derived from item kind, series ID, and original occurrence date. It stores task status/completion date or task/event date/title overrides without duplicating the series record. |
+| Occurrence exception | Stable ID derived from item kind, series ID, and original occurrence date. It stores task status/completion date, task/event date/title overrides, or an occurrence deletion tombstone without duplicating the series record. |
 | Tag | Stable ID, label and appearance; either project-scoped or global, as shown by the tag picker. |
 | Item relationship | A typed many-to-many connection between two items, such as a task and note or file and event. It may cross projects and does not change item ownership. Duplicate and self-links are disallowed. |
 | Reminder | An alert tied to a task or event, with a scheduled time or offset. Multiple reminders are described for tasks. |

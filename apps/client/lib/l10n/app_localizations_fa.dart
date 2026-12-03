@@ -323,6 +323,48 @@ class AppLocalizationsFa extends AppLocalizations {
   String get repeat => 'تکرار';
 
   @override
+  String get editRepeatScope => 'ویرایش مورد تکرارشونده';
+
+  @override
+  String get deleteRepeatScope => 'حذف مورد تکرارشونده';
+
+  @override
+  String get thisOccurrence => 'همین نوبت';
+
+  @override
+  String get thisOccurrenceDescription =>
+      'فقط نوبتی که باز کرده‌اید تحت تأثیر قرار می‌گیرد.';
+
+  @override
+  String get entireSeries => 'کل مجموعه';
+
+  @override
+  String get entireSeriesDescription =>
+      'این کار روی مجموعهٔ تکرارشونده اعمال می‌شود.';
+
+  @override
+  String get occurrenceDateTitleOnly =>
+      'در این نوبت فقط عنوان و تاریخ قابل تغییر است. زمان و جزئیات دیگر از مجموعه می‌آیند.';
+
+  @override
+  String deleteItemConfirmation(String title) {
+    return '«$title» حذف شود؟';
+  }
+
+  @override
+  String deleteOccurrenceConfirmation(String title) {
+    return 'همین نوبت از «$title» حذف شود؟';
+  }
+
+  @override
+  String deleteSeriesConfirmation(String title) {
+    return 'کل مجموعهٔ تکرارشوندهٔ «$title» حذف شود؟';
+  }
+
+  @override
+  String get itemDeleted => 'حذف شد';
+
+  @override
   String get never => 'هرگز';
 
   @override

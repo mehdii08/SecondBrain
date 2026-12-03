@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
+import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'event_editor.dart';
 import 'project_tasks.dart';
+import 'recurrence_editor.dart';
 
 enum _InboxCategory { tasks, events }
 
@@ -20,18 +22,35 @@ class InboxPage extends StatefulWidget {
 class _InboxPageState extends State<InboxPage> {
   _InboxCategory? openCategory;
 
-  Future<void> openTaskEditor({ProjectTask? task}) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        constraints: const BoxConstraints(maxWidth: 430),
-        backgroundColor: pageColor,
-        builder: (_) => TaskCaptureSheet(
-          projectId: null,
-          task: task,
-          organization: widget.organization,
-        ),
+  Future<void> openTaskEditor({
+    ProjectTask? task,
+    TaskOccurrenceProjection? occurrence,
+  }) async {
+    TaskOccurrenceProjection? selectedOccurrence;
+    if (task?.recurrenceRule != null && occurrence != null) {
+      final scope = await showRecurrenceScopePicker(
+        context,
+        deleting: false,
+        canChooseOccurrence: true,
       );
+      if (scope == null || !mounted) return;
+      if (scope == RecurrenceEditScope.occurrence) {
+        selectedOccurrence = occurrence;
+      }
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (_) => TaskCaptureSheet(
+        projectId: null,
+        task: task,
+        occurrence: selectedOccurrence,
+        organization: widget.organization,
+      ),
+    );
+  }
 
   Future<void> openEventEditor({CalendarEvent? event}) =>
       showModalBottomSheet<void>(
@@ -179,6 +198,24 @@ class _InboxPageState extends State<InboxPage> {
       final tasks = widget.organization.tasks
           .where((task) => task.projectId == null && task.parentTaskId == null)
           .toList();
+      final today = DateUtils.dateOnly(DateTime.now());
+      final activeInboxOccurrences = <String, TaskOccurrenceProjection>{};
+      for (final occurrence in projectTaskOccurrences(
+        tasks: tasks.where((task) => task.recurrenceRule != null),
+        exceptions: widget.organization.occurrences,
+        from: today.subtract(const Duration(days: 366)),
+        through: DateTime(9999, 12, 31),
+        includeOverdue: true,
+      )) {
+        if (occurrence.status == TaskStatus.done ||
+            occurrence.status == TaskStatus.skipped) {
+          continue;
+        }
+        final previous = activeInboxOccurrences[occurrence.series.id];
+        if (previous == null || occurrence.date.compareTo(previous.date) < 0) {
+          activeInboxOccurrences[occurrence.series.id] = occurrence;
+        }
+      }
       final inboxEvents =
           widget.organization.events
               .where((event) => event.projectId == null)
@@ -235,37 +272,63 @@ class _InboxPageState extends State<InboxPage> {
                       child: Column(
                         children: [
                           for (final task in tasks)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: GestureDetector(
-                                onLongPress: () => showTaskActions(task),
-                                child: Material(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(20),
-                                  child: ListTile(
-                                    onTap: () => openTaskEditor(task: task),
-                                    leading: Checkbox(
-                                      value: task.isDone,
-                                      onChanged: (_) async => widget
-                                          .organization
-                                          .setTaskDone(task, !task.isDone),
-                                    ),
-                                    title: Text(
-                                      task.title,
-                                      style: TextStyle(
-                                        decoration: task.isDone
-                                            ? TextDecoration.lineThrough
-                                            : null,
+                            Builder(
+                              builder: (context) {
+                                final occurrence =
+                                    activeInboxOccurrences[task.id];
+                                final row = ProjectTaskRow(
+                                  task: task,
+                                  occurrence: occurrence,
+                                );
+                                final displayTask = row.displayTask;
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 6),
+                                  child: GestureDetector(
+                                    onLongPress: () => showTaskActions(task),
+                                    child: Material(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: ListTile(
+                                        onTap: () => openTaskEditor(
+                                          task: task,
+                                          occurrence: occurrence,
+                                        ),
+                                        leading: Checkbox(
+                                          value: displayTask.isDone,
+                                          onChanged: (_) async {
+                                            if (occurrence != null) {
+                                              await widget.organization
+                                                  .setTaskOccurrenceStatus(
+                                                    occurrence,
+                                                    TaskStatus.done,
+                                                  );
+                                            } else {
+                                              await widget.organization
+                                                  .setTaskDone(
+                                                    task,
+                                                    !task.isDone,
+                                                  );
+                                            }
+                                          },
+                                        ),
+                                        title: Text(
+                                          displayTask.title,
+                                          style: TextStyle(
+                                            decoration: displayTask.isDone
+                                                ? TextDecoration.lineThrough
+                                                : null,
+                                          ),
+                                        ),
+                                        subtitle: displayTask.dueDate == null
+                                            ? null
+                                            : Text(
+                                                '${displayTask.dueDate}${displayTask.dueTime == null ? '' : ' · ${displayTask.dueTime}'}',
+                                              ),
                                       ),
                                     ),
-                                    subtitle: task.dueDate == null
-                                        ? null
-                                        : Text(
-                                            '${task.dueDate}${task.dueTime == null ? '' : ' · ${task.dueTime}'}',
-                                          ),
                                   ),
-                                ),
-                              ),
+                                );
+                              },
                             ),
                           DashedAction(
                             label: strings.newTask,

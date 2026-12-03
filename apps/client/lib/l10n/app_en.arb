@@ -108,6 +108,32 @@
   "taskTime": "Time",
   "clearDate": "Clear date",
   "repeat": "Repeat",
+  "editRepeatScope": "Edit repeating item",
+  "deleteRepeatScope": "Delete repeating item",
+  "thisOccurrence": "This occurrence",
+  "thisOccurrenceDescription": "Only the occurrence you opened is affected.",
+  "entireSeries": "Entire series",
+  "entireSeriesDescription": "Apply the action to the repeating series.",
+  "occurrenceDateTitleOnly": "You can change this occurrence's title and date. Its time and other details come from the series.",
+  "deleteItemConfirmation": "Delete {title}?",
+  "@deleteItemConfirmation": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "deleteOccurrenceConfirmation": "Delete this occurrence of {title}?",
+  "@deleteOccurrenceConfirmation": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "deleteSeriesConfirmation": "Delete the entire repeating series for {title}?",
+  "@deleteSeriesConfirmation": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "itemDeleted": "Deleted",
   "never": "Never",
   "everyDay": "Every day",
   "everyWeekday": "Every weekday",

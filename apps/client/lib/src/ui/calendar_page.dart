@@ -9,6 +9,7 @@ import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'event_editor.dart';
 import 'project_tasks.dart';
+import 'recurrence_editor.dart';
 
 enum _CalendarView { day, threeDay, week, month }
 
@@ -435,28 +436,66 @@ class _CalendarPageState extends State<CalendarPage> {
     }
   }
 
-  Future<void> _editTask(BuildContext context, ProjectTask task) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        constraints: const BoxConstraints(maxWidth: 430),
-        backgroundColor: pageColor,
-        builder: (_) => TaskCaptureSheet(
-          projectId: task.projectId,
-          organization: widget.organization,
-          task: task,
-        ),
+  Future<void> _editTask(
+    BuildContext context,
+    TaskOccurrenceProjection occurrence,
+  ) async {
+    final task = occurrence.series;
+    TaskOccurrenceProjection? selectedOccurrence;
+    if (occurrence.isRecurring) {
+      final scope = await showRecurrenceScopePicker(
+        context,
+        deleting: false,
+        canChooseOccurrence: true,
       );
+      if (scope == null || !context.mounted) return;
+      if (scope == RecurrenceEditScope.occurrence) {
+        selectedOccurrence = occurrence;
+      }
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (_) => TaskCaptureSheet(
+        projectId: task.projectId,
+        organization: widget.organization,
+        task: task,
+        occurrence: selectedOccurrence,
+      ),
+    );
+  }
 
-  Future<void> _editEvent(BuildContext context, CalendarEvent event) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        constraints: const BoxConstraints(maxWidth: 430),
-        backgroundColor: pageColor,
-        builder: (_) =>
-            EventEditorSheet(organization: widget.organization, event: event),
+  Future<void> _editEvent(
+    BuildContext context,
+    EventOccurrenceProjection occurrence,
+  ) async {
+    final event = occurrence.series;
+    EventOccurrenceProjection? selectedOccurrence;
+    if (occurrence.isRecurring) {
+      final scope = await showRecurrenceScopePicker(
+        context,
+        deleting: false,
+        canChooseOccurrence: true,
       );
+      if (scope == null || !context.mounted) return;
+      if (scope == RecurrenceEditScope.occurrence) {
+        selectedOccurrence = occurrence;
+      }
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (_) => EventEditorSheet(
+        organization: widget.organization,
+        event: event,
+        occurrence: selectedOccurrence,
+      ),
+    );
+  }
 
   String _viewLabel(AppLocalizations strings, _CalendarView view) =>
       switch (view) {
@@ -729,7 +768,7 @@ class _CalendarPageState extends State<CalendarPage> {
         _CalendarPill(
           title: task.title,
           color: const Color(0xFF71717A),
-          onTap: () => _editTask(context, task.series),
+          onTap: () => _editTask(context, task),
         ),
       );
     }
@@ -743,7 +782,7 @@ class _CalendarPageState extends State<CalendarPage> {
         _CalendarPill(
           title: event.title,
           color: Color(event.series.colorValue),
-          onTap: () => _editEvent(context, event.series),
+          onTap: () => _editEvent(context, event),
         ),
       );
     }
@@ -959,7 +998,7 @@ class _CalendarPageState extends State<CalendarPage> {
           child: _CalendarEventBlock(
             title: task.title,
             color: const Color(0xFFE53935),
-            onTap: () => _editTask(context, task.series),
+            onTap: () => _editTask(context, task),
           ),
         ),
       );
@@ -994,7 +1033,7 @@ class _CalendarPageState extends State<CalendarPage> {
           child: _CalendarEventBlock(
             title: event.title,
             color: Color(event.series.colorValue),
-            onTap: () => _editEvent(context, event.series),
+            onTap: () => _editEvent(context, event),
           ),
         ),
       );

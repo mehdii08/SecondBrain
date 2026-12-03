@@ -213,7 +213,47 @@ class OrganizationController extends ChangeNotifier {
   }
 
   Future<void> updateTask(ProjectTask task) async {
+    final previous = tasks.where((value) => value.id == task.id).firstOrNull;
+    if (previous != null &&
+        previous.recurrenceRule != null &&
+        task.title != previous.title) {
+      for (final occurrence in occurrences.where(
+        (value) =>
+            value.kind == RecurrenceItemKind.task &&
+            value.seriesId == task.id &&
+            value.titleOverride == null &&
+            (value.taskStatus == TaskStatus.done ||
+                value.taskStatus == TaskStatus.skipped),
+      )) {
+        await repository.saveOccurrence(
+          occurrence.copyWith(
+            titleOverride: previous.title,
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
+      }
+    }
     await repository.saveTask(task.copyWith(updatedAt: DateTime.now().toUtc()));
+    await refresh();
+  }
+
+  Future<void> deleteTaskSeries(ProjectTask task) async {
+    await repository.deleteTask(task.id);
+    await refresh();
+  }
+
+  Future<void> restoreTaskSeries({
+    required ProjectTask task,
+    List<ProjectTask> subtasks = const [],
+    List<RecurrenceOccurrence> exceptions = const [],
+  }) async {
+    await repository.saveTask(task);
+    for (final subtask in subtasks) {
+      await repository.saveTask(subtask);
+    }
+    for (final exception in exceptions) {
+      await repository.saveOccurrence(exception);
+    }
     await refresh();
   }
 
@@ -266,6 +306,22 @@ class OrganizationController extends ChangeNotifier {
     await refresh();
   }
 
+  Future<void> deleteEventSeries(CalendarEvent event) async {
+    await repository.deleteEvent(event.id);
+    await refresh();
+  }
+
+  Future<void> restoreEventSeries({
+    required CalendarEvent event,
+    List<RecurrenceOccurrence> exceptions = const [],
+  }) async {
+    await repository.saveEvent(event);
+    for (final exception in exceptions) {
+      await repository.saveOccurrence(exception);
+    }
+    await refresh();
+  }
+
   Future<void> saveOccurrence(RecurrenceOccurrence occurrence) async {
     await repository.saveOccurrence(
       occurrence.copyWith(updatedAt: DateTime.now().toUtc()),
@@ -314,6 +370,123 @@ class OrganizationController extends ChangeNotifier {
             updatedAt: now.toUtc(),
           );
     await repository.saveOccurrence(exception);
+    await refresh();
+  }
+
+  Future<void> saveTaskOccurrenceEdits(
+    TaskOccurrenceProjection occurrence, {
+    required String title,
+    required String date,
+  }) async {
+    final previous = occurrence.exception;
+    final now = DateTime.now().toUtc();
+    final exception = previous == null
+        ? RecurrenceOccurrence(
+            kind: RecurrenceItemKind.task,
+            seriesId: occurrence.series.id,
+            occurrenceDate: occurrence.occurrenceDate,
+            dateOverride: date == occurrence.occurrenceDate ? null : date,
+            titleOverride: title.trim() == occurrence.series.title
+                ? null
+                : title.trim(),
+            updatedAt: now,
+          )
+        : previous.copyWith(
+            dateOverride: date == occurrence.occurrenceDate ? null : date,
+            titleOverride: title.trim() == occurrence.series.title
+                ? null
+                : title.trim(),
+            updatedAt: now,
+          );
+    await repository.saveOccurrence(exception);
+    await refresh();
+  }
+
+  Future<void> saveEventOccurrenceEdits(
+    EventOccurrenceProjection occurrence, {
+    required String title,
+    required String date,
+  }) async {
+    final previous = occurrence.exception;
+    final now = DateTime.now().toUtc();
+    final exception = previous == null
+        ? RecurrenceOccurrence(
+            kind: RecurrenceItemKind.event,
+            seriesId: occurrence.series.id,
+            occurrenceDate: occurrence.occurrenceDate,
+            dateOverride: date == occurrence.occurrenceDate ? null : date,
+            titleOverride: title.trim() == occurrence.series.title
+                ? null
+                : title.trim(),
+            updatedAt: now,
+          )
+        : previous.copyWith(
+            dateOverride: date == occurrence.occurrenceDate ? null : date,
+            titleOverride: title.trim() == occurrence.series.title
+                ? null
+                : title.trim(),
+            updatedAt: now,
+          );
+    await repository.saveOccurrence(exception);
+    await refresh();
+  }
+
+  Future<RecurrenceOccurrence> deleteTaskOccurrence(
+    TaskOccurrenceProjection occurrence,
+  ) async {
+    final now = DateTime.now();
+    final previous = occurrence.exception;
+    final deleted = previous == null
+        ? RecurrenceOccurrence(
+            kind: RecurrenceItemKind.task,
+            seriesId: occurrence.series.id,
+            occurrenceDate: occurrence.occurrenceDate,
+            taskStatus: TaskStatus.skipped,
+            completedAt: now.toUtc(),
+            completionDate: _localDateKey(now),
+            isDeleted: true,
+            updatedAt: now.toUtc(),
+          )
+        : previous.copyWith(
+            taskStatus: TaskStatus.skipped,
+            completedAt: now.toUtc(),
+            completionDate: _localDateKey(now),
+            isDeleted: true,
+            updatedAt: now.toUtc(),
+          );
+    await repository.saveOccurrence(deleted);
+    await refresh();
+    return deleted;
+  }
+
+  Future<RecurrenceOccurrence> deleteEventOccurrence(
+    EventOccurrenceProjection occurrence,
+  ) async {
+    final previous = occurrence.exception;
+    final now = DateTime.now().toUtc();
+    final deleted = previous == null
+        ? RecurrenceOccurrence(
+            kind: RecurrenceItemKind.event,
+            seriesId: occurrence.series.id,
+            occurrenceDate: occurrence.occurrenceDate,
+            isDeleted: true,
+            updatedAt: now,
+          )
+        : previous.copyWith(isDeleted: true, updatedAt: now);
+    await repository.saveOccurrence(deleted);
+    await refresh();
+    return deleted;
+  }
+
+  Future<void> restoreOccurrence({
+    required RecurrenceOccurrence deleted,
+    RecurrenceOccurrence? previous,
+  }) async {
+    if (previous == null) {
+      await repository.deleteOccurrence(deleted);
+    } else {
+      await repository.saveOccurrence(previous);
+    }
     await refresh();
   }
 }

@@ -7,6 +7,7 @@ import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'event_editor.dart';
 import 'project_tasks.dart';
+import 'recurrence_editor.dart';
 
 enum _UpcomingTypeFilter { all, tasks, events }
 
@@ -123,17 +124,35 @@ class _UpcomingPageState extends State<UpcomingPage> {
     }
   }
 
-  Future<void> openTask(ProjectTask task) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
-    builder: (_) => TaskCaptureSheet(
-      projectId: task.projectId,
-      task: task,
-      organization: widget.organization,
-    ),
-  );
+  Future<void> openTask(
+    ProjectTask task, {
+    TaskOccurrenceProjection? occurrence,
+  }) async {
+    TaskOccurrenceProjection? selectedOccurrence;
+    if (task.recurrenceRule != null && occurrence != null) {
+      final scope = await showRecurrenceScopePicker(
+        context,
+        deleting: false,
+        canChooseOccurrence: true,
+      );
+      if (scope == null || !mounted) return;
+      if (scope == RecurrenceEditScope.occurrence) {
+        selectedOccurrence = occurrence;
+      }
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (_) => TaskCaptureSheet(
+        projectId: task.projectId,
+        task: task,
+        occurrence: selectedOccurrence,
+        organization: widget.organization,
+      ),
+    );
+  }
 
   Future<void> addTask() => showModalBottomSheet<void>(
     context: context,
@@ -144,14 +163,34 @@ class _UpcomingPageState extends State<UpcomingPage> {
         TaskCaptureSheet(projectId: null, organization: widget.organization),
   );
 
-  Future<void> openEvent(CalendarEvent event) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
-    builder: (_) =>
-        EventEditorSheet(organization: widget.organization, event: event),
-  );
+  Future<void> openEvent(
+    CalendarEvent event, {
+    EventOccurrenceProjection? occurrence,
+  }) async {
+    EventOccurrenceProjection? selectedOccurrence;
+    if (event.recurrenceRule != null && occurrence != null) {
+      final scope = await showRecurrenceScopePicker(
+        context,
+        deleting: false,
+        canChooseOccurrence: true,
+      );
+      if (scope == null || !mounted) return;
+      if (scope == RecurrenceEditScope.occurrence) {
+        selectedOccurrence = occurrence;
+      }
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (_) => EventEditorSheet(
+        organization: widget.organization,
+        event: event,
+        occurrence: selectedOccurrence,
+      ),
+    );
+  }
 
   Future<void> _setOccurrenceStatus(
     TaskOccurrenceProjection occurrence,
@@ -458,7 +497,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
                           project: widget.organization.projects
                               .where((p) => p.id == task.series.projectId)
                               .firstOrNull,
-                          onOpen: () => openTask(task.series),
+                          onOpen: () => openTask(task.series, occurrence: task),
                           onToggle: () async {
                             await _setOccurrenceStatus(task, TaskStatus.done);
                             if (!context.mounted) return;
@@ -482,7 +521,8 @@ class _UpcomingPageState extends State<UpcomingPage> {
                           project: widget.organization.projects
                               .where((p) => p.id == event.series.projectId)
                               .firstOrNull,
-                          onOpen: () => openEvent(event.series),
+                          onOpen: () =>
+                              openEvent(event.series, occurrence: event),
                         ),
                     const SizedBox(height: 18),
                   ],

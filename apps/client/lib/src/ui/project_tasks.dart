@@ -24,7 +24,7 @@ class ProjectTasksView extends StatelessWidget {
   final bool newestFirst;
   final VoidCallback onAdd;
   final ValueChanged<ProjectTaskRow> onToggle;
-  final ValueChanged<ProjectTask> onOpen;
+  final ValueChanged<ProjectTaskRow> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +137,7 @@ class ProjectTasksView extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(22),
                 child: ListTile(
-                  onTap: () => onOpen(row.task),
+                  onTap: () => onOpen(row),
                   leading: Checkbox(
                     value: row.displayTask.isDone,
                     onChanged: (_) => onToggle(row),
@@ -195,12 +195,14 @@ class TaskCaptureSheet extends StatefulWidget {
     required this.projectId,
     required this.organization,
     this.task,
+    this.occurrence,
     this.parentTaskId,
   });
 
   final String? projectId;
   final OrganizationController organization;
   final ProjectTask? task;
+  final TaskOccurrenceProjection? occurrence;
   final String? parentTaskId;
 
   @override
@@ -222,11 +224,11 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   void initState() {
     super.initState();
     final task = widget.task;
-    titleController.text = task?.title ?? '';
+    titleController.text = widget.occurrence?.title ?? task?.title ?? '';
     descriptionController.text = task?.description ?? '';
-    status = task?.status ?? TaskStatus.toDo;
+    status = widget.occurrence?.status ?? task?.status ?? TaskStatus.toDo;
     priority = task?.priority ?? TaskPriority.none;
-    dueDate = task?.dueDate;
+    dueDate = widget.occurrence?.date ?? task?.dueDate;
     dueTime = task?.dueTime;
     recurrenceRule = task?.recurrenceRule;
   }
@@ -258,6 +260,12 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
           parentTaskId: widget.parentTaskId,
           recurrenceRule: recurrenceRule,
         );
+      } else if (widget.occurrence != null) {
+        await widget.organization.saveTaskOccurrenceEdits(
+          widget.occurrence!,
+          title: titleController.text,
+          date: dueDate!,
+        );
       } else {
         await widget.organization.updateTask(
           current.copyWith(
@@ -278,6 +286,88 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
         );
+      }
+    }
+  }
+
+  Future<void> deleteCurrentTask() async {
+    final task = widget.task;
+    if (task == null || saving) return;
+    final strings = AppLocalizations.of(context);
+    var scope = RecurrenceEditScope.series;
+    if (task.recurrenceRule != null) {
+      final selected = await showRecurrenceScopePicker(
+        context,
+        deleting: true,
+        canChooseOccurrence: widget.occurrence != null,
+      );
+      if (selected == null || !mounted) return;
+      scope = selected;
+    }
+    final message = scope == RecurrenceEditScope.occurrence
+        ? strings.deleteOccurrenceConfirmation(task.title)
+        : task.recurrenceRule != null
+        ? strings.deleteSeriesConfirmation(task.title)
+        : strings.deleteItemConfirmation(task.title);
+    if (!await showDeleteConfirmation(context, message: message) || !mounted) {
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.of(context);
+    final organization = widget.organization;
+    final previousOccurrence = widget.occurrence?.exception;
+    setState(() => saving = true);
+    try {
+      if (scope == RecurrenceEditScope.occurrence &&
+          widget.occurrence != null) {
+        final deleted = await organization.deleteTaskOccurrence(
+          widget.occurrence!,
+        );
+        if (mounted) Navigator.pop(context);
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(strings.itemDeleted),
+            action: SnackBarAction(
+              label: strings.undo,
+              onPressed: () => organization.restoreOccurrence(
+                deleted: deleted,
+                previous: previousOccurrence,
+              ),
+            ),
+          ),
+        );
+      } else {
+        final subtasks = organization.tasks
+            .where((item) => item.parentTaskId == task.id)
+            .toList();
+        final exceptions = organization.occurrences
+            .where(
+              (item) =>
+                  item.kind == RecurrenceItemKind.task &&
+                  item.seriesId == task.id,
+            )
+            .toList();
+        await organization.deleteTaskSeries(task);
+        if (mounted) Navigator.pop(context);
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(strings.itemDeleted),
+            action: SnackBarAction(
+              label: strings.undo,
+              onPressed: () => organization.restoreTaskSeries(
+                task: task,
+                subtasks: subtasks,
+                exceptions: exceptions,
+              ),
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => saving = false);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
       }
     }
   }
@@ -303,6 +393,9 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
               title: widget.task == null ? strings.newTask : strings.edit,
               onClose: () => Navigator.pop(context),
               onSave: saving ? null : save,
+              onDelete: widget.task == null || saving
+                  ? null
+                  : deleteCurrentTask,
             ),
             Container(
               width: 40,
@@ -328,21 +421,32 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
               },
               onSubmitted: (_) => save(),
             ),
-            TextField(
-              controller: descriptionController,
-              maxLines: 2,
-              minLines: 1,
-              decoration: InputDecoration(
-                hintText: strings.taskDescriptionHint,
-                border: InputBorder.none,
+            if (widget.occurrence == null)
+              TextField(
+                controller: descriptionController,
+                maxLines: 2,
+                minLines: 1,
+                decoration: InputDecoration(
+                  hintText: strings.taskDescriptionHint,
+                  border: InputBorder.none,
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsetsDirectional.only(bottom: 10),
+                child: Text(
+                  strings.occurrenceDateTitleOnly,
+                  style: const TextStyle(color: mutedText),
+                ),
               ),
-            ),
             if (widget.task != null && widget.task!.parentTaskId == null) ...[
-              const SizedBox(height: 18),
-              _SubtasksSection(
-                parent: widget.task!,
-                organization: widget.organization,
-              ),
+              if (widget.occurrence == null) ...[
+                const SizedBox(height: 18),
+                _SubtasksSection(
+                  parent: widget.task!,
+                  organization: widget.organization,
+                ),
+              ],
             ],
             const SizedBox(height: 8),
             Align(
@@ -351,50 +455,52 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  ActionChip(
-                    avatar: const Icon(Icons.circle_outlined, size: 18),
-                    label: Text(statusLabel(strings, status)),
-                    onPressed: () async {
-                      final value = await showModalBottomSheet<TaskStatus>(
-                        context: context,
-                        builder: (ctx) => Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final item in TaskStatus.values)
-                              ListTile(
-                                title: Text(statusLabel(strings, item)),
-                                onTap: () => Navigator.pop(ctx, item),
-                              ),
-                          ],
-                        ),
-                      );
-                      if (value != null && mounted) {
-                        setState(() => status = value);
-                      }
-                    },
-                  ),
-                  ActionChip(
-                    avatar: const Icon(Icons.flag_outlined, size: 18),
-                    label: Text(priorityLabel(strings, priority)),
-                    onPressed: () async {
-                      final value = await showModalBottomSheet<TaskPriority>(
-                        context: context,
-                        builder: (ctx) => Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final item in TaskPriority.values)
-                              ListTile(
-                                title: Text(priorityLabel(strings, item)),
-                                onTap: () => Navigator.pop(ctx, item),
-                              ),
-                          ],
-                        ),
-                      );
-                      if (value != null && mounted) {
-                        setState(() => priority = value);
-                      }
-                    },
-                  ),
+                  if (widget.occurrence == null) ...[
+                    ActionChip(
+                      avatar: const Icon(Icons.circle_outlined, size: 18),
+                      label: Text(statusLabel(strings, status)),
+                      onPressed: () async {
+                        final value = await showModalBottomSheet<TaskStatus>(
+                          context: context,
+                          builder: (ctx) => Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final item in TaskStatus.values)
+                                ListTile(
+                                  title: Text(statusLabel(strings, item)),
+                                  onTap: () => Navigator.pop(ctx, item),
+                                ),
+                            ],
+                          ),
+                        );
+                        if (value != null && mounted) {
+                          setState(() => status = value);
+                        }
+                      },
+                    ),
+                    ActionChip(
+                      avatar: const Icon(Icons.flag_outlined, size: 18),
+                      label: Text(priorityLabel(strings, priority)),
+                      onPressed: () async {
+                        final value = await showModalBottomSheet<TaskPriority>(
+                          context: context,
+                          builder: (ctx) => Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final item in TaskPriority.values)
+                                ListTile(
+                                  title: Text(priorityLabel(strings, item)),
+                                  onTap: () => Navigator.pop(ctx, item),
+                                ),
+                            ],
+                          ),
+                        );
+                        if (value != null && mounted) {
+                          setState(() => priority = value);
+                        }
+                      },
+                    ),
+                  ],
                   ActionChip(
                     avatar: const Icon(Icons.calendar_today_outlined, size: 18),
                     label: Text(dueDate == null ? strings.taskDate : dueDate!),
@@ -417,7 +523,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                       }
                     },
                   ),
-                  if (dueDate != null && canRepeat)
+                  if (widget.occurrence == null && dueDate != null && canRepeat)
                     ActionChip(
                       avatar: const Icon(Icons.repeat, size: 18),
                       label: Text(repeatRuleLabel(strings, recurrenceRule)),
@@ -432,7 +538,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         }
                       },
                     ),
-                  if (dueDate != null)
+                  if (widget.occurrence == null && dueDate != null)
                     ActionChip(
                       avatar: const Icon(Icons.schedule, size: 18),
                       label: Text(dueTime ?? strings.taskTime),
@@ -454,7 +560,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         }
                       },
                     ),
-                  if (dueDate != null)
+                  if (widget.occurrence == null && dueDate != null)
                     ActionChip(
                       label: Text(strings.clearDate),
                       onPressed: () => setState(() {

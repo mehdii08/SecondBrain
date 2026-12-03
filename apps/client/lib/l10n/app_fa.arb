@@ -108,6 +108,32 @@
   "taskTime": "زمان",
   "clearDate": "پاک کردن تاریخ",
   "repeat": "تکرار",
+  "editRepeatScope": "ویرایش مورد تکرارشونده",
+  "deleteRepeatScope": "حذف مورد تکرارشونده",
+  "thisOccurrence": "همین نوبت",
+  "thisOccurrenceDescription": "فقط نوبتی که باز کرده‌اید تحت تأثیر قرار می‌گیرد.",
+  "entireSeries": "کل مجموعه",
+  "entireSeriesDescription": "این کار روی مجموعهٔ تکرارشونده اعمال می‌شود.",
+  "occurrenceDateTitleOnly": "در این نوبت فقط عنوان و تاریخ قابل تغییر است. زمان و جزئیات دیگر از مجموعه می‌آیند.",
+  "deleteItemConfirmation": "«{title}» حذف شود؟",
+  "@deleteItemConfirmation": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "deleteOccurrenceConfirmation": "همین نوبت از «{title}» حذف شود؟",
+  "@deleteOccurrenceConfirmation": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "deleteSeriesConfirmation": "کل مجموعهٔ تکرارشوندهٔ «{title}» حذف شود؟",
+  "@deleteSeriesConfirmation": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "itemDeleted": "حذف شد",
   "never": "هرگز",
   "everyDay": "هر روز",
   "everyWeekday": "هر روز کاری",

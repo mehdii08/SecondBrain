@@ -80,20 +80,24 @@ List<TaskOccurrenceProjection> projectTaskOccurrences({
       continue;
     }
 
+    final generatedKeys = <String>{};
     if (rule.basis == RecurrenceBasis.completionDate) {
       var scheduledDate = anchor;
       var firstOccurrence = true;
       for (var index = 0; index < 1000; index++) {
         if (scheduledDate.isAfter(upper)) break;
         final scheduledKey = _dateKey(scheduledDate);
+        generatedKeys.add(scheduledKey);
         final exception = exceptionMap['task__${task.id}__$scheduledKey'];
         final status =
+            (exception?.isDeleted == true ? TaskStatus.skipped : null) ??
             exception?.taskStatus ??
             (firstOccurrence ? task.status : TaskStatus.toDo);
         final actualDate = _dateFromKey(
           exception?.dateOverride ?? scheduledKey,
         );
-        if (_isVisible(actualDate, lower, upper, includeOverdue)) {
+        if (exception?.isDeleted != true &&
+            _isVisible(actualDate, lower, upper, includeOverdue)) {
           result.add(
             TaskOccurrenceProjection(
               series: task,
@@ -113,62 +117,75 @@ List<TaskOccurrenceProjection> projectTaskOccurrences({
         scheduledDate = nextRecurrenceDate(completedAt, rule);
         firstOccurrence = false;
       }
-      continue;
-    }
-
-    final generatedKeys = <String>{};
-    final scheduledDates = recurrenceDates(
-      anchor: anchor,
-      rule: rule,
-      from: includeOverdue
-          ? _rollingWindowStart(anchor, lower, rule)
-          : (lower.isAfter(anchor) ? lower : anchor),
-      through: upper,
-      limit: includeOverdue ? 2000 : 1000,
-    );
-    for (final scheduled in scheduledDates) {
-      final scheduledKey = _dateKey(scheduled);
-      generatedKeys.add(scheduledKey);
-      final exception = exceptionMap['task__${task.id}__$scheduledKey'];
-      final actualDate = _dateFromKey(exception?.dateOverride ?? scheduledKey);
-      if (!_isVisible(actualDate, lower, upper, includeOverdue)) continue;
-      result.add(
-        TaskOccurrenceProjection(
-          series: task,
-          occurrenceDate: scheduledKey,
-          date: _dateKey(actualDate),
-          title: exception?.titleOverride ?? task.title,
-          status:
-              exception?.taskStatus ??
-              (scheduledKey == task.dueDate ? task.status : TaskStatus.toDo),
-          exception: exception,
-        ),
+    } else {
+      final scheduledDates = recurrenceDates(
+        anchor: anchor,
+        rule: rule,
+        from: includeOverdue
+            ? _rollingWindowStart(anchor, lower, rule)
+            : (lower.isAfter(anchor) ? lower : anchor),
+        through: upper,
+        limit: includeOverdue ? 2000 : 1000,
       );
-    }
-    if (rule.basis == RecurrenceBasis.dueDate) {
-      for (final exception in exceptionMap.values.where(
-        (value) =>
-            value.seriesId == task.id &&
-            value.dateOverride != null &&
-            !generatedKeys.contains(value.occurrenceDate),
-      )) {
-        final actualDate = _dateFromKey(exception.dateOverride!);
-        if (!_isVisible(actualDate, lower, upper, includeOverdue)) continue;
+      for (final scheduled in scheduledDates) {
+        final scheduledKey = _dateKey(scheduled);
+        generatedKeys.add(scheduledKey);
+        final exception = exceptionMap['task__${task.id}__$scheduledKey'];
+        final actualDate = _dateFromKey(
+          exception?.dateOverride ?? scheduledKey,
+        );
+        if (exception?.isDeleted == true ||
+            !_isVisible(actualDate, lower, upper, includeOverdue)) {
+          continue;
+        }
         result.add(
           TaskOccurrenceProjection(
             series: task,
-            occurrenceDate: exception.occurrenceDate,
+            occurrenceDate: scheduledKey,
             date: _dateKey(actualDate),
-            title: exception.titleOverride ?? task.title,
+            title: exception?.titleOverride ?? task.title,
             status:
-                exception.taskStatus ??
-                (exception.occurrenceDate == task.dueDate
-                    ? task.status
-                    : TaskStatus.toDo),
+                exception?.taskStatus ??
+                (scheduledKey == task.dueDate ? task.status : TaskStatus.toDo),
             exception: exception,
           ),
         );
       }
+    }
+
+    final exceptionWindowStart = includeOverdue
+        ? _rollingWindowStart(anchor, lower, rule)
+        : lower;
+    for (final exception in exceptionMap.values.where(
+      (value) =>
+          value.seriesId == task.id &&
+          !value.isDeleted &&
+          (value.taskStatus != null ||
+              value.dateOverride != null ||
+              value.titleOverride != null) &&
+          !generatedKeys.contains(value.occurrenceDate),
+    )) {
+      final actualDate = _dateFromKey(
+        exception.dateOverride ?? exception.occurrenceDate,
+      );
+      if (actualDate.isBefore(exceptionWindowStart) ||
+          actualDate.isAfter(upper)) {
+        continue;
+      }
+      result.add(
+        TaskOccurrenceProjection(
+          series: task,
+          occurrenceDate: exception.occurrenceDate,
+          date: _dateKey(actualDate),
+          title: exception.titleOverride ?? task.title,
+          status:
+              exception.taskStatus ??
+              (exception.occurrenceDate == task.dueDate
+                  ? task.status
+                  : TaskStatus.toDo),
+          exception: exception,
+        ),
+      );
     }
   }
   return result;
@@ -208,6 +225,7 @@ List<EventOccurrenceProjection> projectEventOccurrences({
       final scheduledKey = _dateKey(scheduled);
       generatedKeys.add(scheduledKey);
       final exception = exceptionMap['event__${event.id}__$scheduledKey'];
+      if (exception?.isDeleted == true) continue;
       final start = _dateFromKey(exception?.dateOverride ?? scheduledKey);
       final end = start.add(Duration(days: durationDays));
       if (end.isBefore(lower) || start.isAfter(upper)) continue;
@@ -226,10 +244,13 @@ List<EventOccurrenceProjection> projectEventOccurrences({
       for (final exception in exceptionMap.values.where(
         (value) =>
             value.seriesId == event.id &&
-            value.dateOverride != null &&
+            !value.isDeleted &&
+            (value.dateOverride != null || value.titleOverride != null) &&
             !generatedKeys.contains(value.occurrenceDate),
       )) {
-        final start = _dateFromKey(exception.dateOverride!);
+        final start = _dateFromKey(
+          exception.dateOverride ?? exception.occurrenceDate,
+        );
         final end = start.add(Duration(days: durationDays));
         if (end.isBefore(lower) || start.isAfter(upper)) continue;
         result.add(

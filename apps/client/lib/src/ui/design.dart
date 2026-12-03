@@ -194,10 +194,12 @@ class SheetHeading extends StatelessWidget {
     required this.title,
     required this.onClose,
     this.onSave,
+    this.onDelete,
   });
   final String title;
   final VoidCallback onClose;
   final VoidCallback? onSave;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -227,13 +229,22 @@ class SheetHeading extends StatelessWidget {
                 ),
               ),
             ),
-            onSave == null
-                ? const SizedBox(width: 48)
-                : IconButton.filled(
-                    onPressed: onSave,
-                    icon: const Icon(Icons.check),
-                    style: IconButton.styleFrom(backgroundColor: brandBlue),
-                  ),
+            if (onDelete == null && onSave == null)
+              const SizedBox(width: 48)
+            else ...[
+              if (onDelete != null)
+                IconButton(
+                  onPressed: onDelete,
+                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  tooltip: AppLocalizations.of(context).delete,
+                ),
+              if (onSave != null)
+                IconButton.filled(
+                  onPressed: onSave,
+                  icon: const Icon(Icons.check),
+                  style: IconButton.styleFrom(backgroundColor: brandBlue),
+                ),
+            ],
           ],
         ),
       ),

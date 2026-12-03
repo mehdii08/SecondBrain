@@ -8,6 +8,7 @@ import 'calendar_page.dart';
 import 'design.dart';
 import 'organization_forms.dart';
 import 'project_tasks.dart';
+import 'recurrence_editor.dart';
 
 class ProjectDetail extends StatefulWidget {
   const ProjectDetail({
@@ -141,7 +142,8 @@ class _ProjectDetailState extends State<ProjectDetail> {
                 recurringOccurrences: nextRecurringOccurrences,
                 newestFirst: newestTasksFirst,
                 onAdd: showTaskCapture,
-                onOpen: showTaskEditor,
+                onOpen: (row) =>
+                    showTaskEditor(row.task, occurrence: row.occurrence),
                 onToggle: (row) async {
                   try {
                     final occurrence = row.occurrence;
@@ -284,15 +286,33 @@ class _ProjectDetailState extends State<ProjectDetail> {
     },
   );
 
-  Future<void> showTaskEditor(ProjectTask task) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
-    builder: (_) => TaskCaptureSheet(
-      projectId: widget.projectId,
-      organization: widget.organization,
-      task: task,
-    ),
-  );
+  Future<void> showTaskEditor(
+    ProjectTask task, {
+    TaskOccurrenceProjection? occurrence,
+  }) async {
+    TaskOccurrenceProjection? selectedOccurrence;
+    if (task.recurrenceRule != null && occurrence != null) {
+      final scope = await showRecurrenceScopePicker(
+        context,
+        deleting: false,
+        canChooseOccurrence: true,
+      );
+      if (scope == null || !mounted) return;
+      if (scope == RecurrenceEditScope.occurrence) {
+        selectedOccurrence = occurrence;
+      }
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: pageColor,
+      builder: (_) => TaskCaptureSheet(
+        projectId: widget.projectId,
+        organization: widget.organization,
+        task: task,
+        occurrence: selectedOccurrence,
+      ),
+    );
+  }
 }

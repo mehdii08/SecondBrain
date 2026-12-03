@@ -323,6 +323,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repeat => 'Repeat';
 
   @override
+  String get editRepeatScope => 'Edit repeating item';
+
+  @override
+  String get deleteRepeatScope => 'Delete repeating item';
+
+  @override
+  String get thisOccurrence => 'This occurrence';
+
+  @override
+  String get thisOccurrenceDescription =>
+      'Only the occurrence you opened is affected.';
+
+  @override
+  String get entireSeries => 'Entire series';
+
+  @override
+  String get entireSeriesDescription =>
+      'Apply the action to the repeating series.';
+
+  @override
+  String get occurrenceDateTitleOnly =>
+      'You can change this occurrence\'s title and date. Its time and other details come from the series.';
+
+  @override
+  String deleteItemConfirmation(String title) {
+    return 'Delete $title?';
+  }
+
+  @override
+  String deleteOccurrenceConfirmation(String title) {
+    return 'Delete this occurrence of $title?';
+  }
+
+  @override
+  String deleteSeriesConfirmation(String title) {
+    return 'Delete the entire repeating series for $title?';
+  }
+
+  @override
+  String get itemDeleted => 'Deleted';
+
+  @override
   String get never => 'Never';
 
   @override

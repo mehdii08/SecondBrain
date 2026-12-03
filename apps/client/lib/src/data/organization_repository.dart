@@ -9,7 +9,9 @@ abstract class OrganizationRepository {
   Future<void> deleteArea(String areaId);
   Future<void> saveProject(Project project);
   Future<void> saveTask(ProjectTask task);
+  Future<void> deleteTask(String taskId);
   Future<void> saveEvent(CalendarEvent event);
+  Future<void> deleteEvent(String eventId);
   Future<void> saveOccurrence(RecurrenceOccurrence occurrence);
   Future<void> deleteOccurrence(RecurrenceOccurrence occurrence);
 }
@@ -148,6 +150,36 @@ class SembastOrganizationRepository implements OrganizationRepository {
   }
 
   @override
+  Future<void> deleteTask(String taskId) async {
+    await database.transaction((txn) async {
+      final subtasks = await _tasks.find(
+        txn,
+        finder: Finder(filter: Filter.equals('parentTaskId', taskId)),
+      );
+      final now = DateTime.now().toUtc().toIso8601String();
+      for (final subtask in subtasks) {
+        await _tasks.record(subtask.key).update(txn, {
+          'parentTaskId': null,
+          'updatedAt': now,
+        });
+      }
+      await _tasks.record(taskId).delete(txn);
+      final exceptions = await _occurrences.find(
+        txn,
+        finder: Finder(
+          filter: Filter.and([
+            Filter.equals('kind', RecurrenceItemKind.task.name),
+            Filter.equals('seriesId', taskId),
+          ]),
+        ),
+      );
+      for (final exception in exceptions) {
+        await _occurrences.record(exception.key).delete(txn);
+      }
+    });
+  }
+
+  @override
   Future<void> saveEvent(CalendarEvent event) async {
     if (event.title.trim().isEmpty) {
       throw ArgumentError('Event title is required.');
@@ -197,6 +229,25 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw ArgumentError('Invalid event shade.');
     }
     await _events.record(event.id).put(database, event.toMap());
+  }
+
+  @override
+  Future<void> deleteEvent(String eventId) async {
+    await database.transaction((txn) async {
+      await _events.record(eventId).delete(txn);
+      final exceptions = await _occurrences.find(
+        txn,
+        finder: Finder(
+          filter: Filter.and([
+            Filter.equals('kind', RecurrenceItemKind.event.name),
+            Filter.equals('seriesId', eventId),
+          ]),
+        ),
+      );
+      for (final exception in exceptions) {
+        await _occurrences.record(exception.key).delete(txn);
+      }
+    });
   }
 
   @override

@@ -12,6 +12,76 @@ class RepeatSelection {
   final RecurrenceRule? rule;
 }
 
+enum RecurrenceEditScope { occurrence, series }
+
+Future<RecurrenceEditScope?> showRecurrenceScopePicker(
+  BuildContext context, {
+  required bool deleting,
+  required bool canChooseOccurrence,
+}) => showModalBottomSheet<RecurrenceEditScope>(
+  context: context,
+  constraints: const BoxConstraints(maxWidth: 430),
+  backgroundColor: pageColor,
+  builder: (sheetContext) {
+    final strings = AppLocalizations.of(sheetContext);
+    return SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SheetHeading(
+            title: deleting
+                ? strings.deleteRepeatScope
+                : strings.editRepeatScope,
+            onClose: () => Navigator.pop(sheetContext),
+          ),
+          if (canChooseOccurrence)
+            ListTile(
+              leading: const Icon(Icons.event_outlined),
+              title: Text(strings.thisOccurrence),
+              subtitle: Text(strings.thisOccurrenceDescription),
+              onTap: () =>
+                  Navigator.pop(sheetContext, RecurrenceEditScope.occurrence),
+            ),
+          ListTile(
+            leading: const Icon(Icons.repeat),
+            title: Text(strings.entireSeries),
+            subtitle: Text(strings.entireSeriesDescription),
+            onTap: () =>
+                Navigator.pop(sheetContext, RecurrenceEditScope.series),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  },
+);
+
+Future<bool> showDeleteConfirmation(
+  BuildContext context, {
+  required String message,
+}) async {
+  final strings = AppLocalizations.of(context);
+  return await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(strings.delete),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(strings.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(strings.delete),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+}
+
 Future<RepeatSelection?> showRepeatRulePicker(
   BuildContext context, {
   required RecurrenceRule? current,

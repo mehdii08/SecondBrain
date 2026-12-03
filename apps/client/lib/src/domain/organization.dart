@@ -449,6 +449,7 @@ class RecurrenceOccurrence {
     this.titleOverride,
     this.completedAt,
     this.completionDate,
+    this.isDeleted = false,
     required this.updatedAt,
   });
 
@@ -460,6 +461,7 @@ class RecurrenceOccurrence {
   final String? titleOverride;
   final DateTime? completedAt;
   final String? completionDate;
+  final bool isDeleted;
   final DateTime updatedAt;
 
   String get id => '${kind.name}__${seriesId}__$occurrenceDate';
@@ -470,6 +472,7 @@ class RecurrenceOccurrence {
     Object? titleOverride = _unchanged,
     Object? completedAt = _unchanged,
     Object? completionDate = _unchanged,
+    bool? isDeleted,
     DateTime? updatedAt,
   }) => RecurrenceOccurrence(
     kind: kind,
@@ -490,6 +493,7 @@ class RecurrenceOccurrence {
     completionDate: identical(completionDate, _unchanged)
         ? this.completionDate
         : completionDate as String?,
+    isDeleted: isDeleted ?? this.isDeleted,
     updatedAt: updatedAt ?? this.updatedAt,
   );
 
@@ -502,6 +506,7 @@ class RecurrenceOccurrence {
     'titleOverride': titleOverride,
     'completedAt': completedAt?.toUtc().toIso8601String(),
     'completionDate': completionDate,
+    'isDeleted': isDeleted,
     'updatedAt': updatedAt.toUtc().toIso8601String(),
   };
 
@@ -519,6 +524,7 @@ class RecurrenceOccurrence {
             ? null
             : DateTime.parse(map['completedAt'] as String),
         completionDate: map['completionDate'] as String?,
+        isDeleted: map['isDeleted'] as bool? ?? false,
         updatedAt: DateTime.parse(map['updatedAt'] as String),
       );
 }

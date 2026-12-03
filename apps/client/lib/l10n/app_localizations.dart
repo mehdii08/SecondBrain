@@ -705,6 +705,72 @@ abstract class AppLocalizations {
   /// **'Repeat'**
   String get repeat;
 
+  /// No description provided for @editRepeatScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit repeating item'**
+  String get editRepeatScope;
+
+  /// No description provided for @deleteRepeatScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete repeating item'**
+  String get deleteRepeatScope;
+
+  /// No description provided for @thisOccurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'This occurrence'**
+  String get thisOccurrence;
+
+  /// No description provided for @thisOccurrenceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the occurrence you opened is affected.'**
+  String get thisOccurrenceDescription;
+
+  /// No description provided for @entireSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Entire series'**
+  String get entireSeries;
+
+  /// No description provided for @entireSeriesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply the action to the repeating series.'**
+  String get entireSeriesDescription;
+
+  /// No description provided for @occurrenceDateTitleOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this occurrence\'s title and date. Its time and other details come from the series.'**
+  String get occurrenceDateTitleOnly;
+
+  /// No description provided for @deleteItemConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {title}?'**
+  String deleteItemConfirmation(String title);
+
+  /// No description provided for @deleteOccurrenceConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this occurrence of {title}?'**
+  String deleteOccurrenceConfirmation(String title);
+
+  /// No description provided for @deleteSeriesConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the entire repeating series for {title}?'**
+  String deleteSeriesConfirmation(String title);
+
+  /// No description provided for @itemDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get itemDeleted;
+
   /// No description provided for @never.
   ///
   /// In en, this message translates to:
