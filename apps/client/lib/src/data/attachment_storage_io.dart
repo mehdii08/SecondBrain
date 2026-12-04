@@ -49,4 +49,37 @@ class _IoAttachmentStorage implements AttachmentStorage {
     final file = await _fileFor(id);
     if (await file.exists()) await file.delete();
   }
+
+  @override
+  Future<void> replaceAll(Map<String, Uint8List> files) async {
+    final directory = await _attachmentsDirectory;
+    final suffix = DateTime.now().microsecondsSinceEpoch;
+    final staging = Directory('${directory.path}.staging-$suffix');
+    final previous = Directory('${directory.path}.previous-$suffix');
+    await staging.create(recursive: true);
+    try {
+      for (final entry in files.entries) {
+        if (!RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(entry.key)) {
+          throw ArgumentError.value(entry.key, 'id', 'Invalid attachment ID.');
+        }
+        await File('${staging.path}${Platform.pathSeparator}${entry.key}.bin')
+            .writeAsBytes(entry.value, flush: true);
+      }
+      if (await directory.exists()) await directory.rename(previous.path);
+      try {
+        await staging.rename(directory.path);
+      } catch (_) {
+        if (await directory.exists()) await directory.delete(recursive: true);
+        if (await previous.exists()) await previous.rename(directory.path);
+        rethrow;
+      }
+      if (await previous.exists()) await previous.delete(recursive: true);
+    } catch (_) {
+      if (await staging.exists()) await staging.delete(recursive: true);
+      if (!await directory.exists() && await previous.exists()) {
+        await previous.rename(directory.path);
+      }
+      rethrow;
+    }
+  }
 }

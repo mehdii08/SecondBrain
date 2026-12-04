@@ -2006,6 +2006,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Largest first'**
   String get largestFirst;
+
+  /// No description provided for @localData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get localData;
+
+  /// No description provided for @backupAndRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup and restore'**
+  String get backupAndRestore;
+
+  /// No description provided for @backupRestoreDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Export your local workspace or restore a saved backup.'**
+  String get backupRestoreDescription;
+
+  /// No description provided for @exportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get exportBackup;
+
+  /// No description provided for @exportBackupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a versioned copy of your records and original files.'**
+  String get exportBackupDescription;
+
+  /// No description provided for @restoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup'**
+  String get restoreBackup;
+
+  /// No description provided for @restoreBackupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Validate a backup before replacing this local workspace.'**
+  String get restoreBackupDescription;
+
+  /// No description provided for @backupEncryptionNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups are not encrypted. Anyone with the file can read its contents. Store it somewhere private.'**
+  String get backupEncryptionNotice;
+
+  /// No description provided for @latestBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest successful backup'**
+  String get latestBackup;
+
+  /// No description provided for @backupDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup date'**
+  String get backupDate;
+
+  /// No description provided for @backupFormatVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Format version'**
+  String get backupFormatVersion;
+
+  /// No description provided for @backupFileSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup file size'**
+  String get backupFileSize;
+
+  /// No description provided for @backupOriginalFileBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Original file bytes'**
+  String get backupOriginalFileBytes;
+
+  /// No description provided for @backupAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas'**
+  String get backupAreas;
+
+  /// No description provided for @backupProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get backupProjects;
+
+  /// No description provided for @backupFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get backupFolders;
+
+  /// No description provided for @backupTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get backupTags;
+
+  /// No description provided for @backupTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get backupTasks;
+
+  /// No description provided for @backupNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get backupNotes;
+
+  /// No description provided for @backupDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Note drafts'**
+  String get backupDrafts;
+
+  /// No description provided for @backupFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get backupFiles;
+
+  /// No description provided for @backupLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get backupLinks;
+
+  /// No description provided for @backupEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get backupEvents;
+
+  /// No description provided for @backupOccurrences.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat history'**
+  String get backupOccurrences;
+
+  /// No description provided for @backupRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Related-item links'**
+  String get backupRelationships;
+
+  /// No description provided for @saveBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Save backup'**
+  String get saveBackup;
+
+  /// No description provided for @chooseBackupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup file'**
+  String get chooseBackupFile;
+
+  /// No description provided for @replaceLocalData.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace local data'**
+  String get replaceLocalData;
+
+  /// No description provided for @replaceDataWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces all records on this device. A separate safety copy will be saved first.'**
+  String get replaceDataWarning;
+
+  /// No description provided for @saveSafetyCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save safety copy'**
+  String get saveSafetyCopy;
+
+  /// No description provided for @safetyCopyCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore canceled because the safety copy was not saved.'**
+  String get safetyCopyCanceled;
+
+  /// No description provided for @invalidBackupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup could not be validated. No local data was changed.'**
+  String get invalidBackupFile;
+
+  /// No description provided for @backupExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved successfully.'**
+  String get backupExported;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace restored successfully.'**
+  String get backupRestored;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup operation could not be completed. If restore was interrupted, the previous workspace will be recovered when the app next opens.'**
+  String get backupFailed;
 }
 
 class _AppLocalizationsDelegate

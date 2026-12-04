@@ -6,6 +6,7 @@ import '../controllers/settings_controller.dart';
 import '../domain/organization.dart';
 import 'design.dart';
 import 'empty_projects_home.dart';
+import 'backup_page.dart';
 import 'library_page.dart';
 import 'organization_forms.dart';
 import 'project_detail.dart';
@@ -191,6 +192,25 @@ class _ProjectsPageState extends State<ProjectsPage> {
                     if (sheetContext.mounted) Navigator.pop(sheetContext);
                   },
                 ),
+              SectionLabel(strings.localData),
+              ListTile(
+                tileColor: Colors.white,
+                leading: const Icon(Icons.backup_outlined, color: brandBlue),
+                title: Text(strings.backupAndRestore),
+                subtitle: Text(strings.backupRestoreDescription),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => BackupPage(
+                        organization: widget.organization,
+                        settings: widget.settings,
+                      ),
+                    ),
+                  );
+                },
+              ),
               SectionLabel(strings.archivedProjects),
               if (widget.organization.projects.every(
                 (project) => !project.isArchived,

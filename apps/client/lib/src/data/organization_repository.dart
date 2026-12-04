@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:sembast/blob.dart';
 import 'package:sembast/sembast.dart';
 
 import '../domain/organization.dart';
@@ -40,7 +42,25 @@ abstract class OrganizationRepository {
   Future<void> deleteOccurrence(RecurrenceOccurrence occurrence);
 }
 
-class SembastOrganizationRepository implements OrganizationRepository {
+abstract interface class ReplaceableOrganizationRepository {
+  Future<void> replaceAll(
+    OrganizationSnapshot snapshot, {
+    required String? languageCode,
+    required DateTime? lastBackupAt,
+  });
+}
+
+abstract interface class RestoreJournalRepository {
+  Future<void> saveRestoreJournal(Uint8List backupBytes);
+  Future<Uint8List?> loadRestoreJournal();
+  Future<void> clearRestoreJournal();
+}
+
+class SembastOrganizationRepository
+    implements
+        OrganizationRepository,
+        ReplaceableOrganizationRepository,
+        RestoreJournalRepository {
   SembastOrganizationRepository(this.database);
 
   final Database database;
@@ -56,6 +76,92 @@ class SembastOrganizationRepository implements OrganizationRepository {
   final _tasks = stringMapStoreFactory.store('tasks');
   final _events = stringMapStoreFactory.store('events');
   final _occurrences = stringMapStoreFactory.store('recurrence_occurrences');
+  final _settings = stringMapStoreFactory.store('settings');
+  final _restoreJournal = stringMapStoreFactory.store('restore_journal');
+
+  @override
+  Future<void> saveRestoreJournal(Uint8List backupBytes) async {
+    await _restoreJournal.record('pending').put(database, {
+      'backup': Blob(backupBytes),
+    });
+  }
+
+  @override
+  Future<Uint8List?> loadRestoreJournal() async {
+    final values = await _restoreJournal.record('pending').get(database);
+    return (values?['backup'] as Blob?)?.bytes;
+  }
+
+  @override
+  Future<void> clearRestoreJournal() async {
+    await _restoreJournal.record('pending').delete(database);
+  }
+
+  @override
+  Future<void> replaceAll(
+    OrganizationSnapshot snapshot, {
+    required String? languageCode,
+    required DateTime? lastBackupAt,
+  }) async {
+    await database.transaction((txn) async {
+      for (final store in [
+        _areas,
+        _projects,
+        _folders,
+        _tags,
+        _relationships,
+        _notes,
+        _noteDrafts,
+        _attachments,
+        _links,
+        _tasks,
+        _events,
+        _occurrences,
+      ]) {
+        await store.delete(txn);
+      }
+      for (final item in snapshot.areas) {
+        await _areas.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.projects) {
+        await _projects.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.folders) {
+        await _folders.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.tags) {
+        await _tags.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.relationships) {
+        await _relationships.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.notes) {
+        await _notes.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.noteDrafts) {
+        await _noteDrafts.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.attachments) {
+        await _attachments.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.links) {
+        await _links.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.tasks) {
+        await _tasks.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.events) {
+        await _events.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.occurrences) {
+        await _occurrences.record(item.id).put(txn, item.toMap());
+      }
+      await _settings.record('preferences').put(txn, {
+        'languageCode': languageCode,
+        'lastBackupAt': lastBackupAt?.toUtc().toIso8601String(),
+      });
+    });
+  }
 
   @override
   Future<OrganizationSnapshot> load() async {

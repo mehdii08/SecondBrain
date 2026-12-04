@@ -1031,4 +1031,116 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get largestFirst => 'بزرگ‌ترین ابتدا';
+
+  @override
+  String get localData => 'داده‌ها';
+
+  @override
+  String get backupAndRestore => 'پشتیبان‌گیری و بازیابی';
+
+  @override
+  String get backupRestoreDescription =>
+      'از فضای کاری محلی خروجی بگیرید یا نسخهٔ پشتیبان را بازیابی کنید.';
+
+  @override
+  String get exportBackup => 'خروجی پشتیبان';
+
+  @override
+  String get exportBackupDescription =>
+      'نسخه‌ای زمان‌دار از داده‌ها و فایل‌های اصلی ذخیره کنید.';
+
+  @override
+  String get restoreBackup => 'بازیابی از پشتیبان';
+
+  @override
+  String get restoreBackupDescription =>
+      'پشتیبان را پیش از جایگزینی این فضای کاری بررسی کنید.';
+
+  @override
+  String get backupEncryptionNotice =>
+      'نسخه‌های پشتیبان رمزگذاری نمی‌شوند. هر کسی که به فایل دسترسی داشته باشد می‌تواند محتوای آن را بخواند. فایل را در مکانی خصوصی نگه دارید.';
+
+  @override
+  String get latestBackup => 'آخرین پشتیبان موفق';
+
+  @override
+  String get backupDate => 'تاریخ پشتیبان';
+
+  @override
+  String get backupFormatVersion => 'نسخهٔ قالب';
+
+  @override
+  String get backupFileSize => 'حجم فایل پشتیبان';
+
+  @override
+  String get backupOriginalFileBytes => 'حجم فایل‌های اصلی';
+
+  @override
+  String get backupAreas => 'حوزه‌ها';
+
+  @override
+  String get backupProjects => 'پروژه‌ها';
+
+  @override
+  String get backupFolders => 'پوشه‌ها';
+
+  @override
+  String get backupTags => 'برچسب‌ها';
+
+  @override
+  String get backupTasks => 'وظایف';
+
+  @override
+  String get backupNotes => 'یادداشت‌ها';
+
+  @override
+  String get backupDrafts => 'پیش‌نویس یادداشت‌ها';
+
+  @override
+  String get backupFiles => 'فایل‌ها';
+
+  @override
+  String get backupLinks => 'پیوندها';
+
+  @override
+  String get backupEvents => 'رویدادها';
+
+  @override
+  String get backupOccurrences => 'سوابق تکرار';
+
+  @override
+  String get backupRelationships => 'پیوندهای میان موارد';
+
+  @override
+  String get saveBackup => 'ذخیرهٔ پشتیبان';
+
+  @override
+  String get chooseBackupFile => 'انتخاب فایل پشتیبان';
+
+  @override
+  String get replaceLocalData => 'جایگزینی داده‌های محلی';
+
+  @override
+  String get replaceDataWarning =>
+      'همهٔ داده‌های این دستگاه جایگزین می‌شوند. ابتدا یک نسخهٔ ایمنی جداگانه ذخیره خواهد شد.';
+
+  @override
+  String get saveSafetyCopy => 'ذخیرهٔ نسخهٔ ایمنی';
+
+  @override
+  String get safetyCopyCanceled => 'بازیابی لغو شد، چون نسخهٔ ایمنی ذخیره نشد.';
+
+  @override
+  String get invalidBackupFile =>
+      'اعتبار این نسخهٔ پشتیبان تأیید نشد. هیچ دادهٔ محلی تغییر نکرد.';
+
+  @override
+  String get backupExported => 'نسخهٔ پشتیبان با موفقیت ذخیره شد.';
+
+  @override
+  String get backupRestored => 'فضای کاری با موفقیت بازیابی شد.';
+
+  @override
+  String get backupFailed =>
+      'عملیات پشتیبان‌گیری کامل نشد. اگر بازیابی متوقف شده باشد، فضای کاری قبلی در اجرای بعدی برنامه بازیابی می‌شود.';
 }

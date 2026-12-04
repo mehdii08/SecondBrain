@@ -5,7 +5,13 @@ abstract class SettingsRepository {
   Future<void> saveLanguageCode(String? languageCode);
 }
 
-class SembastSettingsRepository implements SettingsRepository {
+abstract interface class BackupSettingsRepository {
+  Future<DateTime?> loadLastBackupAt();
+  Future<void> saveLastBackupAt(DateTime dateTime);
+}
+
+class SembastSettingsRepository
+    implements SettingsRepository, BackupSettingsRepository {
   SembastSettingsRepository(this.database);
 
   final Database database;
@@ -19,8 +25,25 @@ class SembastSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> saveLanguageCode(String? languageCode) async {
-    await _settings.record('preferences').put(database, {
-      'languageCode': languageCode,
+    final record = _settings.record('preferences');
+    final values = await record.get(database) ?? <String, Object?>{};
+    await record.put(database, {...values, 'languageCode': languageCode});
+  }
+
+  @override
+  Future<DateTime?> loadLastBackupAt() async {
+    final values = await _settings.record('preferences').get(database);
+    final value = values?['lastBackupAt'];
+    return value is String ? DateTime.tryParse(value) : null;
+  }
+
+  @override
+  Future<void> saveLastBackupAt(DateTime dateTime) async {
+    final record = _settings.record('preferences');
+    final values = await record.get(database) ?? <String, Object?>{};
+    await record.put(database, {
+      ...values,
+      'lastBackupAt': dateTime.toUtc().toIso8601String(),
     });
   }
 }

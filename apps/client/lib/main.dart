@@ -10,6 +10,7 @@ import 'src/data/attachment_storage.dart';
 import 'src/data/local_database.dart';
 import 'src/data/organization_repository.dart';
 import 'src/data/settings_repository.dart';
+import 'src/services/backup_service.dart';
 import 'src/services/reminder_service.dart';
 import 'src/ui/design.dart';
 import 'src/ui/home_shell.dart';
@@ -20,10 +21,16 @@ Future<void> main() async {
     final reminders = ReminderService();
     await reminders.initialize();
     final database = await openLocalDatabase();
+    final repository = SembastOrganizationRepository(database);
+    final attachmentStorage = createLocalAttachmentStorage(database);
+    await BackupService.recoverPendingRestore(
+      repository: repository,
+      attachmentStorage: attachmentStorage,
+    );
     final organization = OrganizationController(
-      SembastOrganizationRepository(database),
+      repository,
       reminders: reminders,
-      attachmentStorage: createLocalAttachmentStorage(database),
+      attachmentStorage: attachmentStorage,
     );
     final settings = SettingsController(SembastSettingsRepository(database));
     await Future.wait([organization.initialize(), settings.initialize()]);

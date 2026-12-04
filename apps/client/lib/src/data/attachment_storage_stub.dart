@@ -21,4 +21,8 @@ class _UnsupportedAttachmentStorage implements AttachmentStorage {
   @override
   Future<void> put(String id, Uint8List bytes) async =>
       throw UnsupportedError('Local image storage is unavailable.');
+
+  @override
+  Future<void> replaceAll(Map<String, Uint8List> files) async =>
+      throw UnsupportedError('Local image storage is unavailable.');
 }

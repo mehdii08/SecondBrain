@@ -1031,4 +1031,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get largestFirst => 'Largest first';
+
+  @override
+  String get localData => 'Data';
+
+  @override
+  String get backupAndRestore => 'Backup and restore';
+
+  @override
+  String get backupRestoreDescription =>
+      'Export your local workspace or restore a saved backup.';
+
+  @override
+  String get exportBackup => 'Export backup';
+
+  @override
+  String get exportBackupDescription =>
+      'Save a versioned copy of your records and original files.';
+
+  @override
+  String get restoreBackup => 'Restore from backup';
+
+  @override
+  String get restoreBackupDescription =>
+      'Validate a backup before replacing this local workspace.';
+
+  @override
+  String get backupEncryptionNotice =>
+      'Backups are not encrypted. Anyone with the file can read its contents. Store it somewhere private.';
+
+  @override
+  String get latestBackup => 'Latest successful backup';
+
+  @override
+  String get backupDate => 'Backup date';
+
+  @override
+  String get backupFormatVersion => 'Format version';
+
+  @override
+  String get backupFileSize => 'Backup file size';
+
+  @override
+  String get backupOriginalFileBytes => 'Original file bytes';
+
+  @override
+  String get backupAreas => 'Areas';
+
+  @override
+  String get backupProjects => 'Projects';
+
+  @override
+  String get backupFolders => 'Folders';
+
+  @override
+  String get backupTags => 'Tags';
+
+  @override
+  String get backupTasks => 'Tasks';
+
+  @override
+  String get backupNotes => 'Notes';
+
+  @override
+  String get backupDrafts => 'Note drafts';
+
+  @override
+  String get backupFiles => 'Files';
+
+  @override
+  String get backupLinks => 'Links';
+
+  @override
+  String get backupEvents => 'Events';
+
+  @override
+  String get backupOccurrences => 'Repeat history';
+
+  @override
+  String get backupRelationships => 'Related-item links';
+
+  @override
+  String get saveBackup => 'Save backup';
+
+  @override
+  String get chooseBackupFile => 'Choose a backup file';
+
+  @override
+  String get replaceLocalData => 'Replace local data';
+
+  @override
+  String get replaceDataWarning =>
+      'This replaces all records on this device. A separate safety copy will be saved first.';
+
+  @override
+  String get saveSafetyCopy => 'Save safety copy';
+
+  @override
+  String get safetyCopyCanceled =>
+      'Restore canceled because the safety copy was not saved.';
+
+  @override
+  String get invalidBackupFile =>
+      'This backup could not be validated. No local data was changed.';
+
+  @override
+  String get backupExported => 'Backup saved successfully.';
+
+  @override
+  String get backupRestored => 'Workspace restored successfully.';
+
+  @override
+  String get backupFailed =>
+      'The backup operation could not be completed. If restore was interrupted, the previous workspace will be recovered when the app next opens.';
 }

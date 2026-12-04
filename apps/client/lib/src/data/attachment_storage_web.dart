@@ -29,4 +29,14 @@ class _WebAttachmentStorage implements AttachmentStorage {
   Future<void> delete(String id) async {
     await _blobs.record(id).delete(database);
   }
+
+  @override
+  Future<void> replaceAll(Map<String, Uint8List> files) async {
+    await database.transaction((txn) async {
+      await _blobs.delete(txn);
+      for (final entry in files.entries) {
+        await _blobs.record(entry.key).put(txn, {'bytes': Blob(entry.value)});
+      }
+    });
+  }
 }

@@ -191,6 +191,29 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Confirm Library still shows the same saved records after app reload
 - [ ] Review Library search, filter, result, and empty states in English and Persian
 
+## Backup and restore
+
+- [ ] Open Backup and restore from Settings in English and Persian
+- [ ] Export an empty workspace and confirm the `.sbbackup` file is saved
+- [ ] Export a populated workspace and confirm all record counts, date, format version, and file size are shown
+- [ ] Confirm the export contains archived projects, recurrence history, relationships, language preference, and original file bytes
+- [ ] Restore a backup into an empty web workspace
+- [ ] Restore a backup between web and Android and confirm stable IDs and original media
+- [ ] Confirm the app rejects an unsupported format version before changing local data
+- [ ] Confirm the app rejects a modified or truncated backup before changing local data
+- [ ] Confirm broken project, folder, tag, attachment, or relationship references reject the backup
+- [ ] Confirm replacing a populated workspace requires explicit confirmation
+- [ ] Confirm the current workspace safety copy must be saved before replacement
+- [ ] Cancel saving the safety copy and confirm the existing workspace remains unchanged
+- [ ] Restore after saving a safety copy and confirm the selected backup replaces local records
+- [ ] Confirm the selected backup language preference is restored
+- [ ] Confirm the latest successful backup date updates after export and restore
+- [ ] Confirm a failed restore keeps the original records and attachment bytes recoverable
+- [ ] Interrupt the app during restore and confirm the previous workspace is recovered on next launch
+- [ ] Confirm the backup warning clearly states that files are unencrypted
+- [ ] Confirm date-only values and timed events retain their stored Gregorian dates and timezone offsets
+- [ ] Review backup and restore layout and long-record summaries in English and Persian
+
 ## Inbox and moving items
 
 - [ ] Inbox landing cards and empty state
@@ -271,7 +294,6 @@ This checklist is for hands-on review of the features implemented in the local c
 - Device/browser storage-capacity estimate and large-file progress UI
 - Expanded preview formats for files that are not images or PDFs
 - Remove a note image embed without deleting its independent file record
-- Backup and restore
 - Optional Jalali date display
 - Accessibility settings and theme options
 - Trip and Journal project types
