@@ -6,6 +6,7 @@ import '../domain/organization.dart';
 import '../domain/recurrence.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
+import 'date_presentation.dart';
 import 'event_editor.dart';
 import 'files_page.dart' show openAttachmentPreview;
 import 'folders_page.dart';
@@ -667,14 +668,19 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         size: 18,
                       ),
                       label: Text(
-                        dueDate == null ? strings.taskDate : dueDate!,
+                        dueDate == null
+                            ? strings.taskDate
+                            : AppDatePresentation.formatShortDate(
+                                context,
+                                DateTime.parse(dueDate!),
+                              ),
                       ),
                       onPressed: () async {
                         final now = DateTime.now();
                         final initial = dueDate == null
                             ? now
                             : DateTime.parse(dueDate!);
-                        final value = await showDatePicker(
+                        final value = await showAppDatePicker(
                           context: context,
                           initialDate: initial,
                           firstDate: DateTime(2000),
@@ -902,7 +908,7 @@ class _TaskMetadata extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final values = <String>[
       if (task.dueDate != null)
-        '${task.dueDate}${task.dueTime == null ? '' : ' ${task.dueTime}'}',
+        '${AppDatePresentation.formatShortDate(context, DateTime.parse(task.dueDate!))}${task.dueTime == null ? '' : ' ${task.dueTime}'}',
       if (task.priority != TaskPriority.none)
         priorityLabel(strings, task.priority),
       if (task.status == TaskStatus.inProgress ||

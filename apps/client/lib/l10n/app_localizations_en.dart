@@ -1036,6 +1036,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localData => 'Data';
 
   @override
+  String get calendarDisplay => 'Calendar display';
+
+  @override
+  String get gregorianCalendar => 'Gregorian';
+
+  @override
+  String get jalaliCalendar => 'Jalali';
+
+  @override
   String get backupAndRestore => 'Backup and restore';
 
   @override

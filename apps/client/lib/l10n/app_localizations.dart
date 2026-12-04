@@ -2013,6 +2013,24 @@ abstract class AppLocalizations {
   /// **'Data'**
   String get localData;
 
+  /// No description provided for @calendarDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar display'**
+  String get calendarDisplay;
+
+  /// No description provided for @gregorianCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian'**
+  String get gregorianCalendar;
+
+  /// No description provided for @jalaliCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Jalali'**
+  String get jalaliCalendar;
+
   /// No description provided for @backupAndRestore.
   ///
   /// In en, this message translates to:

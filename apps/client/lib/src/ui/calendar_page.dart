@@ -7,6 +7,7 @@ import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
+import 'date_presentation.dart';
 import 'event_editor.dart';
 import 'project_tasks.dart';
 import 'recurrence_editor.dart';
@@ -71,8 +72,8 @@ class _CalendarPageState extends State<CalendarPage> {
     super.dispose();
   }
 
-  DateTime _monday(DateTime date) =>
-      _day(date).subtract(Duration(days: date.weekday - DateTime.monday));
+  DateTime _weekStart(DateTime date) =>
+      AppDatePresentation.weekStart(context, date);
 
   List<DateTime> get _visibleDates => switch (_view) {
     _CalendarView.day => [_selectedDate],
@@ -82,17 +83,30 @@ class _CalendarPageState extends State<CalendarPage> {
     ),
     _CalendarView.week => List.generate(
       7,
-      (index) => _monday(_selectedDate).add(Duration(days: index)),
+      (index) => _weekStart(_selectedDate).add(Duration(days: index)),
     ),
     _CalendarView.month => const [],
   };
 
   DateTime get _projectionStart => _view == _CalendarView.month
-      ? DateTime(_selectedDate.year, _selectedDate.month, 1)
+      ? AppDatePresentation.monthStart(context, _selectedDate)
       : _visibleDates.first;
 
   DateTime get _projectionEnd => _view == _CalendarView.month
-      ? DateTime(_selectedDate.year, _selectedDate.month + 3, 0)
+      ? AppDatePresentation.monthStart(context, _selectedDate, offset: 2).add(
+          Duration(
+            days:
+                AppDatePresentation.monthLength(
+                  context,
+                  AppDatePresentation.monthStart(
+                    context,
+                    _selectedDate,
+                    offset: 2,
+                  ),
+                ) -
+                1,
+          ),
+        )
       : _visibleDates.last;
 
   void _shift(int direction) {
@@ -103,10 +117,10 @@ class _CalendarPageState extends State<CalendarPage> {
           Duration(days: direction * 3),
         ),
         _CalendarView.week => _selectedDate.add(Duration(days: direction * 7)),
-        _CalendarView.month => DateTime(
-          _selectedDate.year,
-          _selectedDate.month + direction,
-          1,
+        _CalendarView.month => AppDatePresentation.shiftMonth(
+          context,
+          _selectedDate,
+          direction,
         ),
       };
     });
@@ -598,11 +612,7 @@ class _CalendarPageState extends State<CalendarPage> {
                 : Column(
                     children: [
                       _buildDateStrip(context, localizations),
-                      _buildDayHeaders(
-                        context,
-                        localizations,
-                        constraints.maxWidth,
-                      ),
+                      _buildDayHeaders(context, constraints.maxWidth),
                       _buildAllDayRow(context, strings, constraints.maxWidth),
                       Expanded(
                         child: Padding(
@@ -626,8 +636,8 @@ class _CalendarPageState extends State<CalendarPage> {
     BuildContext context,
     MaterialLocalizations localizations,
   ) {
-    final monday = _monday(_selectedDate);
-    final days = List.generate(7, (i) => monday.add(Duration(days: i)));
+    final weekStart = _weekStart(_selectedDate);
+    final days = List.generate(7, (i) => weekStart.add(Duration(days: i)));
     final weekdays = localizations.narrowWeekdays;
     final today = _day(DateTime.now());
     final rangeEnd = _selectedDate.add(const Duration(days: 3));
@@ -674,7 +684,10 @@ class _CalendarPageState extends State<CalendarPage> {
                           Text(weekdays[(date.weekday) % 7]),
                           const SizedBox(height: 3),
                           _DateCircle(
-                            label: '${date.day}',
+                            label: AppDatePresentation.localizeDigits(
+                              context,
+                              '${AppDatePresentation.dayNumber(context, date)}',
+                            ),
                             selected: isToday || isSelected,
                             selectedColor: isToday ? brandBlue : Colors.black,
                           ),
@@ -690,15 +703,14 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
-  Widget _buildDayHeaders(
-    BuildContext context,
-    MaterialLocalizations localizations,
-    double width,
-  ) {
+  Widget _buildDayHeaders(BuildContext context, double width) {
     final dates = _visibleDates;
     final gutter = 56.0;
     final columnWidth = (width - gutter) / dates.length;
-    final monthYear = localizations.formatMonthYear(_selectedDate).split(' ');
+    final monthYear = AppDatePresentation.formatMonthYear(
+      context,
+      _selectedDate,
+    ).split(' ');
     final shortMonth = monthYear.first.length > 3
         ? monthYear.first.substring(0, 3)
         : monthYear.first;
@@ -727,11 +739,7 @@ class _CalendarPageState extends State<CalendarPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    localizations
-                        .formatMediumDate(date)
-                        .split(' ')
-                        .first
-                        .toUpperCase(),
+                    AppDatePresentation.weekday(context, date),
                     maxLines: 1,
                     overflow: TextOverflow.clip,
                     style: TextStyle(
@@ -742,7 +750,10 @@ class _CalendarPageState extends State<CalendarPage> {
                     ),
                   ),
                   _DateCircle(
-                    label: '${date.day}',
+                    label: AppDatePresentation.localizeDigits(
+                      context,
+                      '${AppDatePresentation.dayNumber(context, date)}',
+                    ),
                     selected:
                         _day(date) == _selectedDate ||
                         _day(date) == _day(DateTime.now()),
@@ -1046,12 +1057,12 @@ class _CalendarPageState extends State<CalendarPage> {
     MaterialLocalizations localizations,
     double width,
   ) {
-    final month = DateTime(_selectedDate.year, _selectedDate.month, 1);
+    final month = AppDatePresentation.monthStart(context, _selectedDate);
     final col = width / 7;
     final weekdays = localizations.narrowWeekdays;
     final months = List.generate(
       3,
-      (index) => DateTime(month.year, month.month + index, 1),
+      (index) => AppDatePresentation.monthStart(context, month, offset: index),
     );
     return ListView(
       key: ValueKey('month-${month.year}-${month.month}'),
@@ -1067,7 +1078,7 @@ class _CalendarPageState extends State<CalendarPage> {
               ),
               Expanded(
                 child: Text(
-                  localizations.formatMonthYear(month),
+                  AppDatePresentation.formatMonthYear(context, month),
                   style: const TextStyle(
                     fontSize: 23,
                     fontWeight: FontWeight.w500,
@@ -1088,7 +1099,10 @@ class _CalendarPageState extends State<CalendarPage> {
                 width: col,
                 child: Center(
                   child: Text(
-                    weekdays[(i + 1) % 7],
+                    weekdays[(_weekStart(month)
+                            .add(Duration(days: i))
+                            .weekday) %
+                        7],
                     style: const TextStyle(fontSize: 10, color: mutedText),
                   ),
                 ),
@@ -1099,7 +1113,7 @@ class _CalendarPageState extends State<CalendarPage> {
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 4),
             child: Text(
-              localizations.formatMonthYear(shownMonth),
+              AppDatePresentation.formatMonthYear(context, shownMonth),
               style: const TextStyle(fontSize: 20),
             ),
           ),
@@ -1110,13 +1124,12 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   Widget _monthGrid(BuildContext context, DateTime month, double col) {
-    final first = _monday(month);
-    final rows =
-        ((month.difference(first).inDays +
-                    DateTime(month.year, month.month + 1, 0).day) /
-                7)
-            .ceil();
-    final rowCount = rows.clamp(4, 6);
+    final first = _weekStart(month);
+    final daysBefore = month.difference(first).inDays;
+    final rowCount =
+        ((daysBefore + AppDatePresentation.monthLength(context, month)) / 7)
+            .ceil()
+            .clamp(4, 6);
     return Column(
       children: [
         for (var row = 0; row < rowCount; row++)
@@ -1144,7 +1157,7 @@ class _CalendarPageState extends State<CalendarPage> {
     double width,
     DateTime month,
   ) {
-    final sameMonth = date.month == month.month;
+    final sameMonth = AppDatePresentation.isSameMonth(context, date, month);
     final isSelected = _day(date) == _selectedDate;
     final isToday = _day(date) == _day(DateTime.now());
     final key = _dateKey(date);
@@ -1182,7 +1195,10 @@ class _CalendarPageState extends State<CalendarPage> {
             Align(
               alignment: AlignmentDirectional.topCenter,
               child: _DateCircle(
-                label: '${date.day}',
+                label: AppDatePresentation.localizeDigits(
+                  context,
+                  '${AppDatePresentation.dayNumber(context, date)}',
+                ),
                 selected: isToday || isSelected,
                 selectedColor: isToday ? brandBlue : Colors.black,
                 muted: !sameMonth,

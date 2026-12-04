@@ -5,6 +5,7 @@ import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
+import 'date_presentation.dart';
 import 'event_editor.dart';
 import 'files_page.dart';
 import 'notes_page.dart';
@@ -453,7 +454,7 @@ class _InboxPageState extends State<InboxPage> {
                                         subtitle: displayTask.dueDate == null
                                             ? null
                                             : Text(
-                                                '${displayTask.dueDate}${displayTask.dueTime == null ? '' : ' · ${displayTask.dueTime}'}',
+                                                '${AppDatePresentation.formatShortDate(context, DateTime.parse(displayTask.dueDate!))}${displayTask.dueTime == null ? '' : ' · ${displayTask.dueTime}'}',
                                               ),
                                       ),
                                     ),
@@ -961,9 +962,14 @@ String _eventScheduleLabel(
   AppLocalizations strings,
   CalendarEvent event,
 ) {
-  final localizations = MaterialLocalizations.of(context);
-  final start = localizations.formatShortDate(DateTime.parse(event.startDate));
-  final end = localizations.formatShortDate(DateTime.parse(event.endDate));
+  final start = AppDatePresentation.formatShortDate(
+    context,
+    DateTime.parse(event.startDate),
+  );
+  final end = AppDatePresentation.formatShortDate(
+    context,
+    DateTime.parse(event.endDate),
+  );
   final dateLabel = start == end ? start : '$start – $end';
   final timeLabel = event.allDay
       ? strings.allDay

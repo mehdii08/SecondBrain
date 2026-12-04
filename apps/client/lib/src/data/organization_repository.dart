@@ -46,6 +46,7 @@ abstract interface class ReplaceableOrganizationRepository {
   Future<void> replaceAll(
     OrganizationSnapshot snapshot, {
     required String? languageCode,
+    required String calendarSystem,
     required DateTime? lastBackupAt,
   });
 }
@@ -101,6 +102,7 @@ class SembastOrganizationRepository
   Future<void> replaceAll(
     OrganizationSnapshot snapshot, {
     required String? languageCode,
+    required String calendarSystem,
     required DateTime? lastBackupAt,
   }) async {
     await database.transaction((txn) async {
@@ -158,6 +160,7 @@ class SembastOrganizationRepository
       }
       await _settings.record('preferences').put(txn, {
         'languageCode': languageCode,
+        'calendarSystem': calendarSystem,
         'lastBackupAt': lastBackupAt?.toUtc().toIso8601String(),
       });
     });

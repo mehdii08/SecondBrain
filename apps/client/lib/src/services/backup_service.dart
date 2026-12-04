@@ -11,7 +11,7 @@ import '../data/organization_repository.dart';
 import '../domain/organization.dart';
 
 const backupFormat = 'secondbrain-local-backup';
-const backupFormatVersion = 1;
+const backupFormatVersion = 2;
 
 class BackupArchive {
   const BackupArchive({
@@ -19,6 +19,7 @@ class BackupArchive {
     required this.snapshot,
     required this.attachmentBytes,
     required this.languageCode,
+    required this.calendarSystem,
     required this.lastBackupAt,
     required this.exportedAt,
     required this.counts,
@@ -30,6 +31,7 @@ class BackupArchive {
   final OrganizationSnapshot snapshot;
   final Map<String, Uint8List> attachmentBytes;
   final String? languageCode;
+  final String calendarSystem;
   final DateTime? lastBackupAt;
   final DateTime exportedAt;
   final Map<String, int> counts;
@@ -78,6 +80,7 @@ class BackupService {
       snapshot,
       attachmentBytes,
       languageCode: settings.languageCode,
+      calendarSystem: settings.calendarSystem,
       lastBackupAt: settings.lastBackupAt,
       exportedAt: DateTime.now().toUtc(),
     );
@@ -91,7 +94,7 @@ class BackupService {
         throw const BackupFormatException('This is not a SecondBrain backup.');
       }
       final version = root['formatVersion'];
-      if (version != backupFormatVersion) {
+      if (version is! int || version < 1 || version > backupFormatVersion) {
         throw BackupFormatException(
           'Backup format version $version is not supported.',
         );
@@ -138,6 +141,12 @@ class BackupService {
           languageCode != 'fa') {
         throw const BackupFormatException(
           'The backup contains an unsupported language setting.',
+        );
+      }
+      final calendarSystem = preferences['calendarSystem'] ?? 'gregorian';
+      if (calendarSystem != 'gregorian' && calendarSystem != 'jalali') {
+        throw const BackupFormatException(
+          'The backup contains an unsupported calendar setting.',
         );
       }
       final exportedAt = DateTime.parse(root['exportedAt'] as String).toUtc();
@@ -243,6 +252,7 @@ class BackupService {
         snapshot: snapshot,
         attachmentBytes: attachmentBytes,
         languageCode: languageCode as String?,
+        calendarSystem: calendarSystem as String,
         lastBackupAt: lastBackupAt,
         exportedAt: exportedAt,
         counts: counts,
@@ -250,7 +260,7 @@ class BackupService {
           0,
           (sum, file) => sum + file.length,
         ),
-        formatVersion: version as int,
+        formatVersion: version,
       );
     } on BackupFormatException {
       rethrow;
@@ -288,6 +298,7 @@ class BackupService {
       await (repository as ReplaceableOrganizationRepository).replaceAll(
         archive.snapshot,
         languageCode: archive.languageCode,
+        calendarSystem: archive.calendarSystem,
         lastBackupAt: DateTime.now().toUtc(),
       );
       await settings.initialize();
@@ -301,6 +312,7 @@ class BackupService {
         await (repository as ReplaceableOrganizationRepository).replaceAll(
           safetyCopy.snapshot,
           languageCode: safetyCopy.languageCode,
+          calendarSystem: safetyCopy.calendarSystem,
           lastBackupAt: safetyCopy.lastBackupAt,
         );
         await settings.initialize();
@@ -343,6 +355,7 @@ class BackupService {
     await (replaceable as ReplaceableOrganizationRepository).replaceAll(
       safetyCopy.snapshot,
       languageCode: safetyCopy.languageCode,
+      calendarSystem: safetyCopy.calendarSystem,
       lastBackupAt: safetyCopy.lastBackupAt,
     );
     await journalRepository.clearRestoreJournal();
@@ -352,6 +365,7 @@ class BackupService {
     OrganizationSnapshot snapshot,
     Map<String, Uint8List> attachmentBytes, {
     required String? languageCode,
+    required String calendarSystem,
     required DateTime? lastBackupAt,
     required DateTime exportedAt,
   }) {
@@ -370,6 +384,7 @@ class BackupService {
       },
       'preferences': {
         'languageCode': languageCode,
+        'calendarSystem': calendarSystem,
         'lastBackupAt': lastBackupAt?.toUtc().toIso8601String(),
       },
       'counts': counts,
@@ -430,6 +445,7 @@ class BackupService {
       snapshot: snapshot,
       attachmentBytes: attachmentBytes,
       languageCode: languageCode,
+      calendarSystem: calendarSystem,
       lastBackupAt: lastBackupAt,
       exportedAt: exportedAt,
       counts: counts,

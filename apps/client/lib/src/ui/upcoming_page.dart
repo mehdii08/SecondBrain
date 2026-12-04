@@ -5,6 +5,7 @@ import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
+import 'date_presentation.dart';
 import 'event_editor.dart';
 import 'project_tasks.dart';
 import 'recurrence_editor.dart';
@@ -685,5 +686,5 @@ String upcomingDateLabel(
   final tomorrow = DateUtils.dateOnly(DateTime.now())
       .add(const Duration(days: 1));
   if (DateUtils.isSameDay(date, tomorrow)) return strings.tomorrow;
-  return MaterialLocalizations.of(context).formatMediumDate(date);
+  return AppDatePresentation.formatMediumDate(context, date);
 }

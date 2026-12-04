@@ -13,6 +13,7 @@ import 'src/data/settings_repository.dart';
 import 'src/services/backup_service.dart';
 import 'src/services/reminder_service.dart';
 import 'src/ui/design.dart';
+import 'src/ui/app_settings_scope.dart';
 import 'src/ui/home_shell.dart';
 
 Future<void> main() async {
@@ -90,12 +91,15 @@ class SecondBrainApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: brandBlue),
         scaffoldBackgroundColor: pageColor,
       ),
-      builder: (context, child) => ColoredBox(
-        color: pageColor,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 430),
-            child: child,
+      builder: (context, child) => AppSettingsScope(
+        settings: settings,
+        child: ColoredBox(
+          color: pageColor,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 430),
+              child: child,
+            ),
           ),
         ),
       ),

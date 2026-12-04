@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import 'design.dart';
+import 'date_presentation.dart';
 
 String kindLabel(AppLocalizations s, ProjectKind kind) => switch (kind) {
   ProjectKind.general => s.general,
@@ -305,7 +306,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
   }
 
   Future<void> pickDate() async {
-    final selected = await showDatePicker(
+    final selected = await showAppDatePicker(
       context: context,
       initialDate: dueDate == null ? DateTime.now() : DateTime.parse(dueDate!),
       firstDate: DateTime(2000),
@@ -441,10 +442,10 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                                 Text(
                                   dueDate == null
                                       ? strings.select
-                                      : MaterialLocalizations.of(context)
-                                            .formatMediumDate(
-                                              DateTime.parse(dueDate!),
-                                            ),
+                                      : AppDatePresentation.formatMediumDate(
+                                          context,
+                                          DateTime.parse(dueDate!),
+                                        ),
                                   style: const TextStyle(color: brandBlue),
                                 ),
                               ],

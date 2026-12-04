@@ -6,6 +6,7 @@ import '../domain/organization.dart';
 import '../domain/recurrence.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
+import 'date_presentation.dart';
 import 'recurrence_editor.dart';
 import 'reminder_picker.dart';
 import 'folders_page.dart';
@@ -209,7 +210,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
 
   Future<void> chooseDate({required bool start}) async {
     final current = start ? startDate : endDate;
-    final value = await showDatePicker(
+    final value = await showAppDatePicker(
       context: context,
       initialDate: current,
       firstDate: DateTime(1900),
@@ -467,7 +468,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
   }
 
   String _formatDate(BuildContext context, DateTime value) =>
-      MaterialLocalizations.of(context).formatShortDate(value);
+      AppDatePresentation.formatShortDate(context, value);
 
   @override
   Widget build(BuildContext context) {

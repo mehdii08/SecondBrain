@@ -10,8 +10,16 @@ abstract interface class BackupSettingsRepository {
   Future<void> saveLastBackupAt(DateTime dateTime);
 }
 
+abstract interface class CalendarSettingsRepository {
+  Future<String?> loadCalendarSystem();
+  Future<void> saveCalendarSystem(String calendarSystem);
+}
+
 class SembastSettingsRepository
-    implements SettingsRepository, BackupSettingsRepository {
+    implements
+        SettingsRepository,
+        BackupSettingsRepository,
+        CalendarSettingsRepository {
   SembastSettingsRepository(this.database);
 
   final Database database;
@@ -45,5 +53,18 @@ class SembastSettingsRepository
       ...values,
       'lastBackupAt': dateTime.toUtc().toIso8601String(),
     });
+  }
+
+  @override
+  Future<String?> loadCalendarSystem() async {
+    final values = await _settings.record('preferences').get(database);
+    return values?['calendarSystem'] as String?;
+  }
+
+  @override
+  Future<void> saveCalendarSystem(String calendarSystem) async {
+    final record = _settings.record('preferences');
+    final values = await record.get(database) ?? <String, Object?>{};
+    await record.put(database, {...values, 'calendarSystem': calendarSystem});
   }
 }

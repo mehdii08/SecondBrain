@@ -9,6 +9,12 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Four home tabs and navigation between them
 - [ ] English labels and layout
 - [ ] Persian labels and right-to-left layout
+- [ ] Gregorian date display remains the default in English and Persian
+- [ ] Choose Jalali display and confirm date labels and month headings update
+- [ ] Select a date in the Jalali picker and confirm the same Gregorian day is saved
+- [ ] Switch calendar display back and confirm due dates, event times, reminders, and repeat dates are unchanged
+- [ ] Review Jalali date selection and Calendar navigation at month/year boundaries
+- [ ] Export/restore with Jalali selected and confirm the display preference is preserved
 - [ ] Data remains separate between Android and web installations
 
 ## Areas and Projects

@@ -192,6 +192,23 @@ class _ProjectsPageState extends State<ProjectsPage> {
                     if (sheetContext.mounted) Navigator.pop(sheetContext);
                   },
                 ),
+              SectionLabel(strings.calendarDisplay),
+              for (final choice in const ['gregorian', 'jalali'])
+                ListTile(
+                  tileColor: Colors.white,
+                  title: Text(
+                    choice == 'gregorian'
+                        ? strings.gregorianCalendar
+                        : strings.jalaliCalendar,
+                  ),
+                  trailing: widget.settings.calendarSystem == choice
+                      ? const Icon(Icons.check, color: brandBlue)
+                      : null,
+                  onTap: () async {
+                    await widget.settings.setCalendarSystem(choice);
+                    if (sheetContext.mounted) Navigator.pop(sheetContext);
+                  },
+                ),
               SectionLabel(strings.localData),
               ListTile(
                 tileColor: Colors.white,

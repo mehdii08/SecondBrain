@@ -6,6 +6,7 @@ import '../controllers/organization_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../services/backup_service.dart';
 import 'design.dart';
+import 'date_presentation.dart';
 
 class BackupPage extends StatefulWidget {
   const BackupPage({
@@ -288,7 +289,7 @@ class _BackupPageState extends State<BackupPage> {
   String _backupDate(DateTime? date, AppLocalizations strings) {
     if (date == null) return strings.never;
     final local = date.toLocal();
-    final dateText = MaterialLocalizations.of(context).formatMediumDate(local);
+    final dateText = AppDatePresentation.formatMediumDate(context, local);
     final timeText = MaterialLocalizations.of(context)
         .formatTimeOfDay(TimeOfDay.fromDateTime(local));
     return '$dateText · $timeText';

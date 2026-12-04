@@ -1036,6 +1036,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get localData => 'داده‌ها';
 
   @override
+  String get calendarDisplay => 'تقویم نمایشی';
+
+  @override
+  String get gregorianCalendar => 'میلادی';
+
+  @override
+  String get jalaliCalendar => 'جلالی';
+
+  @override
   String get backupAndRestore => 'پشتیبان‌گیری و بازیابی';
 
   @override
