@@ -11,6 +11,7 @@ import '../data/attachment_storage_contract.dart';
 import '../domain/organization.dart';
 import 'project_destination_picker.dart';
 import 'design.dart';
+import 'folders_page.dart';
 
 Future<void> showFileCaptureSheet(
   BuildContext context,
@@ -18,70 +19,107 @@ Future<void> showFileCaptureSheet(
   required String? projectId,
 }) async {
   final strings = AppLocalizations.of(context);
+  String? selectedFolderId;
   final option = await showModalBottomSheet<String>(
     context: context,
     constraints: const BoxConstraints(maxWidth: 430),
     backgroundColor: pageColor,
-    builder: (sheetContext) => SafeArea(
-      top: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const _SheetHandle(),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 10),
-            child: Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.pop(sheetContext),
-                  icon: const Icon(Icons.close),
-                ),
-                Expanded(
-                  child: Text(
-                    strings.uploadFiles,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                ),
-                const SizedBox(width: 48),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 18),
-            child: Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(22),
-              child: Column(
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (sheetContext, setSheetState) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const _SheetHandle(),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 10),
+              child: Row(
                 children: [
-                  _CaptureRow(
-                    title: strings.takePhoto,
-                    subtitle: strings.useCamera,
-                    icon: Icons.photo_camera_outlined,
-                    tint: brandBlue,
-                    onTap: () => Navigator.pop(sheetContext, 'camera'),
+                  IconButton(
+                    onPressed: () => Navigator.pop(sheetContext),
+                    icon: const Icon(Icons.close),
                   ),
-                  const Divider(height: 1, indent: 72),
-                  _CaptureRow(
-                    title: strings.photoLibrary,
-                    subtitle: strings.choosePhotos,
-                    icon: Icons.image_outlined,
-                    tint: const Color(0xFFE77878),
-                    onTap: () => Navigator.pop(sheetContext, 'gallery'),
+                  Expanded(
+                    child: Text(
+                      strings.uploadFiles,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 18),
+                    ),
                   ),
-                  const Divider(height: 1, indent: 72),
-                  _CaptureRow(
-                    title: strings.deviceFiles,
-                    subtitle: strings.pdfsAndDocuments,
-                    icon: Icons.description_outlined,
-                    tint: const Color(0xFFD49D3D),
-                    onTap: () => Navigator.pop(sheetContext, 'file'),
-                  ),
+                  const SizedBox(width: 48),
                 ],
               ),
             ),
-          ),
-        ],
+            if (projectId != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 10),
+                child: Card(
+                  color: Colors.white,
+                  child: ListTile(
+                    leading: const Icon(Icons.folder_outlined),
+                    title: Text(strings.folder),
+                    trailing: Text(
+                      selectedFolderId == null
+                          ? strings.projectRoot
+                          : organization.folders
+                                    .where(
+                                      (folder) => folder.id == selectedFolderId,
+                                    )
+                                    .firstOrNull
+                                    ?.name ??
+                                strings.projectRoot,
+                      style: const TextStyle(color: brandBlue),
+                    ),
+                    onTap: () async {
+                      final choice = await showProjectFolderPicker(
+                        sheetContext,
+                        organization,
+                        projectId: projectId,
+                        selectedFolderId: selectedFolderId,
+                      );
+                      if (choice != null) {
+                        setSheetState(() => selectedFolderId = choice.folderId);
+                      }
+                    },
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 18),
+              child: Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                child: Column(
+                  children: [
+                    _CaptureRow(
+                      title: strings.takePhoto,
+                      subtitle: strings.useCamera,
+                      icon: Icons.photo_camera_outlined,
+                      tint: brandBlue,
+                      onTap: () => Navigator.pop(sheetContext, 'camera'),
+                    ),
+                    const Divider(height: 1, indent: 72),
+                    _CaptureRow(
+                      title: strings.photoLibrary,
+                      subtitle: strings.choosePhotos,
+                      icon: Icons.image_outlined,
+                      tint: const Color(0xFFE77878),
+                      onTap: () => Navigator.pop(sheetContext, 'gallery'),
+                    ),
+                    const Divider(height: 1, indent: 72),
+                    _CaptureRow(
+                      title: strings.deviceFiles,
+                      subtitle: strings.pdfsAndDocuments,
+                      icon: Icons.description_outlined,
+                      tint: const Color(0xFFD49D3D),
+                      onTap: () => Navigator.pop(sheetContext, 'file'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -110,6 +148,7 @@ Future<void> showFileCaptureSheet(
       mimeType: mimeType,
       bytes: bytes,
       projectId: projectId,
+      folderId: selectedFolderId,
     );
   } catch (_) {
     if (context.mounted) {
@@ -274,11 +313,31 @@ class _AttachmentCard extends StatelessWidget {
                   colors: [Colors.transparent, Color(0xCC000000)],
                 ),
               ),
-              child: Text(
-                attachment.fileName,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 11),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (organization.folders
+                          .where((folder) => folder.id == attachment.folderId)
+                          .firstOrNull
+                          ?.name
+                      case final folderName?)
+                    Text(
+                      folderName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 10,
+                      ),
+                    ),
+                  Text(
+                    attachment.fileName,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 11),
+                  ),
+                ],
               ),
             ),
           ),
@@ -425,7 +484,8 @@ class _AttachmentPreview extends StatelessWidget {
                       attachment,
                       organization,
                     ),
-                    itemBuilder: (context) => _attachmentActions(context),
+                    itemBuilder: (context) =>
+                        _attachmentActions(context, attachment),
                   ),
                 ],
               ),
@@ -496,10 +556,15 @@ class _FileDetails extends StatelessWidget {
   );
 }
 
-List<PopupMenuEntry<String>> _attachmentActions(BuildContext context) {
+List<PopupMenuEntry<String>> _attachmentActions(
+  BuildContext context,
+  StoredAttachment attachment,
+) {
   final strings = AppLocalizations.of(context);
   return [
     PopupMenuItem(value: 'rename', child: Text(strings.renameFile)),
+    if (attachment.projectId != null)
+      PopupMenuItem(value: 'folder', child: Text(strings.folder)),
     PopupMenuItem(value: 'move', child: Text(strings.moveToLocation)),
     PopupMenuItem(value: 'save', child: Text(strings.saveACopy)),
     PopupMenuItem(value: 'delete', child: Text(strings.delete)),
@@ -521,7 +586,13 @@ Future<void> _showAttachmentActions(
         mainAxisSize: MainAxisSize.min,
         children: [
           const _SheetHandle(),
-          for (final item in const ['rename', 'move', 'save', 'delete'])
+          for (final item in [
+            'rename',
+            if (attachment.projectId != null) 'folder',
+            'move',
+            'save',
+            'delete',
+          ])
             ListTile(
               leading: Icon(_attachmentActionIcon(item)),
               title: Text(_attachmentActionTitle(context, item)),
@@ -541,6 +612,7 @@ String _attachmentActionTitle(BuildContext context, String action) {
   final strings = AppLocalizations.of(context);
   return switch (action) {
     'rename' => strings.renameFile,
+    'folder' => strings.folder,
     'move' => strings.moveToLocation,
     'save' => strings.saveACopy,
     _ => strings.delete,
@@ -549,6 +621,7 @@ String _attachmentActionTitle(BuildContext context, String action) {
 
 IconData _attachmentActionIcon(String action) => switch (action) {
   'rename' => Icons.drive_file_rename_outline,
+  'folder' => Icons.folder_outlined,
   'move' => Icons.drive_file_move_outline,
   'save' => Icons.download_outlined,
   _ => Icons.delete_outline,
@@ -596,12 +669,33 @@ Future<void> _handleAttachmentAction(
       }
     case 'move':
       await _moveAttachment(context, attachment, organization);
+    case 'folder':
+      await _moveAttachmentToFolder(context, attachment, organization);
     case 'save':
       final storage = organization.attachmentStorage;
       if (storage != null) await _saveCopy(context, attachment, storage);
     case 'delete':
       await _deleteAttachment(context, attachment, organization);
   }
+}
+
+Future<void> _moveAttachmentToFolder(
+  BuildContext context,
+  StoredAttachment attachment,
+  OrganizationController organization,
+) async {
+  final projectId = attachment.projectId;
+  if (projectId == null) return;
+  final choice = await showProjectFolderPicker(
+    context,
+    organization,
+    projectId: projectId,
+    selectedFolderId: attachment.folderId,
+  );
+  if (choice == null) return;
+  await organization.updateAttachment(
+    attachment.copyWith(folderId: choice.folderId),
+  );
 }
 
 Future<void> _moveAttachment(
@@ -620,11 +714,14 @@ Future<void> _moveAttachment(
             .firstOrNull
             ?.name;
   if (projectName == null) return;
+  final message = attachment.folderId == null
+      ? strings.moveItemConfirm(1, projectName)
+      : '${strings.moveItemConfirm(1, projectName)}\n\n${strings.folderClearedOnMove}';
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(strings.confirm),
-      content: Text(strings.moveItemConfirm(1, projectName)),
+      content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, false),

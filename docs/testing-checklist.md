@@ -45,6 +45,12 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Confirm folder assignment persists after web reload
 - [ ] Confirm Inbox tasks cannot be placed in Project folders
 - [ ] Review the folder picker against `35709.jpg`
+- [ ] Assign a note to a folder, save, reopen it, and confirm the folder name is shown
+- [ ] Assign a file during capture and change its folder from the file actions
+- [ ] Assign a link and event to folders, then reopen each editor and confirm the selection
+- [ ] Delete a folder containing a task, note/draft, file, link, and event; confirm all move to the chosen destination
+- [ ] Undo that folder deletion and confirm every content type returns to the deleted folder
+- [ ] Move a folder-assigned file or link to another project and confirm the warning and folder clearing
 
 ## Tasks and task details
 

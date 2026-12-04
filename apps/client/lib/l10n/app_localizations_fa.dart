@@ -260,6 +260,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get folderDeleted => 'پوشه حذف شد و محتوای آن منتقل شد.';
 
   @override
+  String get folderClearedOnMove =>
+      'تخصیص پوشه پاک می‌شود، چون پروژهٔ مقصد پوشه‌های متفاوتی دارد.';
+
+  @override
   String get folderMoveConflict => 'در مقصد پوشه‌ای با همین نام وجود دارد.';
 
   @override

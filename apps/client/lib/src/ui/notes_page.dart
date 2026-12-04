@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import 'design.dart';
+import 'folders_page.dart';
 
 Future<void> showNoteEditor(
   BuildContext context,
@@ -48,6 +49,7 @@ class NotesListView extends StatelessWidget {
     required this.onCreate,
     required this.onOpenNote,
     required this.onOpenDraft,
+    this.folders = const [],
     this.onLongPressNote,
   });
 
@@ -58,6 +60,7 @@ class NotesListView extends StatelessWidget {
   final VoidCallback onCreate;
   final ValueChanged<Note> onOpenNote;
   final ValueChanged<NoteDraft> onOpenDraft;
+  final List<ProjectFolder> folders;
   final ValueChanged<Note>? onLongPressNote;
 
   @override
@@ -65,9 +68,23 @@ class NotesListView extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final savedIds = notes.map((note) => note.id).toSet();
     final entries = <_NoteEntry>[
-      for (final note in notes) _NoteEntry(note: note),
+      for (final note in notes)
+        _NoteEntry(
+          note: note,
+          folderName: folders
+              .where((folder) => folder.id == note.folderId)
+              .firstOrNull
+              ?.name,
+        ),
       for (final draft in drafts)
-        if (!savedIds.contains(draft.id)) _NoteEntry(draft: draft),
+        if (!savedIds.contains(draft.id))
+          _NoteEntry(
+            draft: draft,
+            folderName: folders
+                .where((folder) => folder.id == draft.folderId)
+                .firstOrNull
+                ?.name,
+          ),
     ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
     return ListView(
@@ -161,10 +178,11 @@ class NotesListView extends StatelessWidget {
 }
 
 class _NoteEntry {
-  const _NoteEntry({this.note, this.draft});
+  const _NoteEntry({this.note, this.draft, this.folderName});
 
   final Note? note;
   final NoteDraft? draft;
+  final String? folderName;
 
   DateTime get updatedAt => note?.updatedAt ?? draft!.updatedAt;
   String get content => note?.content ?? draft!.content;
@@ -232,6 +250,24 @@ class _NoteRow extends StatelessWidget {
                 style: const TextStyle(color: mutedText, fontSize: 14),
               ),
             ],
+            if (entry.folderName case final folderName?)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 5),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.folder_outlined,
+                      size: 14,
+                      color: mutedText,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      folderName,
+                      style: const TextStyle(color: mutedText, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -265,6 +301,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
   bool saving = false;
   bool closing = false;
   bool allowPop = false;
+  bool choosingFolder = false;
 
   @override
   void initState() {
@@ -413,7 +450,9 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
     if (closing || saving) return;
     closing = true;
     final changed =
-        _encodeDocument(documentController.document) != savedBaseline;
+        _encodeDocument(documentController.document) != savedBaseline ||
+        currentDraft.folderId !=
+            (widget.note?.folderId ?? widget.draft.folderId);
     if (!changed) {
       saveTimer?.cancel();
       await pendingWrites;
@@ -474,6 +513,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
         mimeType: picked.mimeType ?? 'image/jpeg',
         bytes: bytes,
         projectId: currentDraft.projectId,
+        folderId: currentDraft.folderId,
       );
       if (!mounted) return;
       final selection = documentController.selection;
@@ -487,6 +527,34 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(strings.attachmentFailed)));
+      }
+    }
+  }
+
+  Future<void> _chooseFolder() async {
+    final projectId = currentDraft.projectId;
+    if (projectId == null || choosingFolder) return;
+    choosingFolder = true;
+    final choice = await showProjectFolderPicker(
+      context,
+      widget.organization,
+      projectId: projectId,
+      selectedFolderId: currentDraft.folderId,
+    );
+    choosingFolder = false;
+    if (choice == null || !mounted) return;
+    final next = currentDraft.copyWith(
+      folderId: choice.folderId,
+      updatedAt: DateTime.now().toUtc(),
+    );
+    try {
+      await widget.organization.saveNoteDraft(next);
+      if (mounted) setState(() => currentDraft = next);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
+        );
       }
     }
   }
@@ -615,6 +683,12 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
                           onPressed: _showFormattingTools,
                           icon: const Icon(Icons.text_fields, size: 27),
                         ),
+                        if (currentDraft.projectId != null)
+                          IconButton(
+                            tooltip: strings.folder,
+                            onPressed: _chooseFolder,
+                            icon: const Icon(Icons.folder_outlined),
+                          ),
                       ],
                     ),
                   ),

@@ -259,11 +259,21 @@ class ProjectFolderDeletion {
     required this.folder,
     required this.children,
     required this.tasks,
+    required this.notes,
+    required this.noteDrafts,
+    required this.attachments,
+    required this.links,
+    required this.events,
   });
 
   final ProjectFolder folder;
   final List<ProjectFolder> children;
   final List<ProjectTask> tasks;
+  final List<Note> notes;
+  final List<NoteDraft> noteDrafts;
+  final List<StoredAttachment> attachments;
+  final List<SavedLink> links;
+  final List<CalendarEvent> events;
 }
 
 /// A note belongs to one project or to Inbox when [projectId] is null.
@@ -273,6 +283,7 @@ class Note {
   const Note({
     required this.id,
     required this.projectId,
+    this.folderId,
     required this.content,
     this.richContent,
     this.attachmentIds = const [],
@@ -282,6 +293,7 @@ class Note {
 
   final String id;
   final String? projectId;
+  final String? folderId;
   final String content;
   final String? richContent;
   final List<String> attachmentIds;
@@ -297,6 +309,7 @@ class Note {
 
   Note copyWith({
     Object? projectId = _unchanged,
+    Object? folderId = _unchanged,
     String? content,
     Object? richContent = _unchanged,
     List<String>? attachmentIds,
@@ -306,6 +319,9 @@ class Note {
     projectId: identical(projectId, _unchanged)
         ? this.projectId
         : projectId as String?,
+    folderId: identical(folderId, _unchanged)
+        ? this.folderId
+        : folderId as String?,
     content: content ?? this.content,
     richContent: identical(richContent, _unchanged)
         ? this.richContent
@@ -317,6 +333,7 @@ class Note {
 
   Map<String, Object?> toMap() => {
     'projectId': projectId,
+    'folderId': folderId,
     'content': content,
     'richContent': richContent,
     'attachmentIds': attachmentIds,
@@ -327,6 +344,7 @@ class Note {
   factory Note.fromMap(String id, Map<String, Object?> map) => Note(
     id: id,
     projectId: map['projectId'] as String?,
+    folderId: map['folderId'] as String?,
     content: map['content'] as String? ?? '',
     richContent: map['richContent'] as String?,
     attachmentIds: (map['attachmentIds'] as List<Object?>? ?? const [])
@@ -342,6 +360,7 @@ class NoteDraft {
   const NoteDraft({
     required this.id,
     required this.projectId,
+    this.folderId,
     required this.content,
     this.richContent,
     this.attachmentIds = const [],
@@ -351,6 +370,7 @@ class NoteDraft {
 
   final String id;
   final String? projectId;
+  final String? folderId;
   final String content;
   final String? richContent;
   final List<String> attachmentIds;
@@ -358,6 +378,7 @@ class NoteDraft {
   final DateTime updatedAt;
 
   NoteDraft copyWith({
+    Object? folderId = _unchanged,
     String? content,
     Object? richContent = _unchanged,
     List<String>? attachmentIds,
@@ -365,6 +386,9 @@ class NoteDraft {
   }) => NoteDraft(
     id: id,
     projectId: projectId,
+    folderId: identical(folderId, _unchanged)
+        ? this.folderId
+        : folderId as String?,
     content: content ?? this.content,
     richContent: identical(richContent, _unchanged)
         ? this.richContent
@@ -376,6 +400,7 @@ class NoteDraft {
 
   Map<String, Object?> toMap() => {
     'projectId': projectId,
+    'folderId': folderId,
     'content': content,
     'richContent': richContent,
     'attachmentIds': attachmentIds,
@@ -386,6 +411,7 @@ class NoteDraft {
   factory NoteDraft.fromMap(String id, Map<String, Object?> map) => NoteDraft(
     id: id,
     projectId: map['projectId'] as String?,
+    folderId: map['folderId'] as String?,
     content: map['content'] as String? ?? '',
     richContent: map['richContent'] as String?,
     attachmentIds: (map['attachmentIds'] as List<Object?>? ?? const [])
@@ -401,6 +427,7 @@ class StoredAttachment {
   const StoredAttachment({
     required this.id,
     required this.projectId,
+    this.folderId,
     required this.fileName,
     required this.mimeType,
     required this.sizeBytes,
@@ -410,6 +437,7 @@ class StoredAttachment {
 
   final String id;
   final String? projectId;
+  final String? folderId;
   final String fileName;
   final String mimeType;
   final int sizeBytes;
@@ -418,6 +446,7 @@ class StoredAttachment {
 
   StoredAttachment copyWith({
     Object? projectId = _unchanged,
+    Object? folderId = _unchanged,
     String? fileName,
     DateTime? updatedAt,
   }) => StoredAttachment(
@@ -425,6 +454,9 @@ class StoredAttachment {
     projectId: identical(projectId, _unchanged)
         ? this.projectId
         : projectId as String?,
+    folderId: identical(folderId, _unchanged)
+        ? this.folderId
+        : folderId as String?,
     fileName: fileName ?? this.fileName,
     mimeType: mimeType,
     sizeBytes: sizeBytes,
@@ -434,6 +466,7 @@ class StoredAttachment {
 
   Map<String, Object?> toMap() => {
     'projectId': projectId,
+    'folderId': folderId,
     'fileName': fileName,
     'mimeType': mimeType,
     'sizeBytes': sizeBytes,
@@ -445,6 +478,7 @@ class StoredAttachment {
       StoredAttachment(
         id: id,
         projectId: map['projectId'] as String?,
+        folderId: map['folderId'] as String?,
         fileName: map['fileName'] as String? ?? 'image',
         mimeType: map['mimeType'] as String? ?? 'application/octet-stream',
         sizeBytes: map['sizeBytes'] as int? ?? 0,
@@ -459,6 +493,7 @@ class SavedLink {
   const SavedLink({
     required this.id,
     required this.projectId,
+    this.folderId,
     required this.url,
     this.title,
     this.description,
@@ -472,6 +507,7 @@ class SavedLink {
 
   final String id;
   final String? projectId;
+  final String? folderId;
   final String url;
   final String? title;
   final String? description;
@@ -491,6 +527,7 @@ class SavedLink {
 
   SavedLink copyWith({
     Object? projectId = _unchanged,
+    Object? folderId = _unchanged,
     String? url,
     Object? title = _unchanged,
     Object? description = _unchanged,
@@ -504,6 +541,9 @@ class SavedLink {
     projectId: identical(projectId, _unchanged)
         ? this.projectId
         : projectId as String?,
+    folderId: identical(folderId, _unchanged)
+        ? this.folderId
+        : folderId as String?,
     url: url ?? this.url,
     title: identical(title, _unchanged) ? this.title : title as String?,
     description: identical(description, _unchanged)
@@ -527,6 +567,7 @@ class SavedLink {
 
   Map<String, Object?> toMap() => {
     'projectId': projectId,
+    'folderId': folderId,
     'url': url,
     'title': title,
     'description': description,
@@ -541,6 +582,7 @@ class SavedLink {
   factory SavedLink.fromMap(String id, Map<String, Object?> map) => SavedLink(
     id: id,
     projectId: map['projectId'] as String?,
+    folderId: map['folderId'] as String?,
     url: map['url'] as String,
     title: map['title'] as String?,
     description: map['description'] as String?,
@@ -723,6 +765,7 @@ class CalendarEvent {
   const CalendarEvent({
     required this.id,
     required this.projectId,
+    this.folderId,
     required this.title,
     required this.description,
     required this.allDay,
@@ -741,6 +784,7 @@ class CalendarEvent {
 
   final String id;
   final String? projectId;
+  final String? folderId;
   final String title;
   final String description;
   final bool allDay;
@@ -760,6 +804,7 @@ class CalendarEvent {
 
   CalendarEvent copyWith({
     Object? projectId = _unchanged,
+    Object? folderId = _unchanged,
     String? title,
     String? description,
     bool? allDay,
@@ -778,6 +823,9 @@ class CalendarEvent {
     projectId: identical(projectId, _unchanged)
         ? this.projectId
         : projectId as String?,
+    folderId: identical(folderId, _unchanged)
+        ? this.folderId
+        : folderId as String?,
     title: title ?? this.title,
     description: description ?? this.description,
     allDay: allDay ?? this.allDay,
@@ -801,6 +849,7 @@ class CalendarEvent {
 
   Map<String, Object?> toMap() => {
     'projectId': projectId,
+    'folderId': folderId,
     'title': title,
     'description': description,
     'allDay': allDay,
@@ -821,6 +870,7 @@ class CalendarEvent {
       CalendarEvent(
         id: id,
         projectId: map['projectId'] as String?,
+        folderId: map['folderId'] as String?,
         title: map['title'] as String,
         description: map['description'] as String? ?? '',
         allDay: map['allDay'] as bool? ?? false,

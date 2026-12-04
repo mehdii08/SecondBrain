@@ -573,6 +573,12 @@ abstract class AppLocalizations {
   /// **'Folder deleted; its contents were moved.'**
   String get folderDeleted;
 
+  /// No description provided for @folderClearedOnMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Its folder assignment will be cleared because the destination project has different folders.'**
+  String get folderClearedOnMove;
+
   /// No description provided for @folderMoveConflict.
   ///
   /// In en, this message translates to:

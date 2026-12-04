@@ -10,6 +10,7 @@ import '../domain/organization.dart';
 import '../services/link_metadata_service.dart';
 import 'design.dart';
 import 'project_destination_picker.dart';
+import 'folders_page.dart';
 
 Future<void> showLinkEditor(
   BuildContext context,
@@ -133,6 +134,24 @@ class _SavedLinkCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: mutedText, fontSize: 12),
                     ),
+                    if (link.folderId case final folderId?)
+                      if (organization.folders
+                              .where((folder) => folder.id == folderId)
+                              .firstOrNull
+                              ?.name
+                          case final folderName?)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(top: 3),
+                          child: Text(
+                            folderName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: mutedText,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
                     if (link.displayDescription case final description?) ...[
                       const SizedBox(height: 4),
                       Text(
@@ -230,6 +249,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
   LinkPreviewMetadata? _preview;
   bool _saving = false;
   bool _fetchingPreview = false;
+  String? folderId;
 
   @override
   void initState() {
@@ -238,6 +258,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
     _url.text = link?.url ?? '';
     _title.text = link?.title ?? '';
     _description.text = link?.description ?? '';
+    folderId = link?.folderId;
     if (link != null) {
       _preview = LinkPreviewMetadata(
         title: link.previewTitle,
@@ -280,6 +301,20 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
     }
   }
 
+  Future<void> _chooseFolder() async {
+    final projectId = widget.link?.projectId ?? widget.projectId;
+    if (projectId == null) return;
+    final choice = await showProjectFolderPicker(
+      context,
+      widget.organization,
+      projectId: projectId,
+      selectedFolderId: folderId,
+    );
+    if (choice != null && mounted) {
+      setState(() => folderId = choice.folderId);
+    }
+  }
+
   Future<void> _loadPreview(Uri uri) async {
     if (mounted) setState(() => _fetchingPreview = true);
     final preview = await _metadataService.fetch(uri);
@@ -308,6 +343,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
       await widget.organization.saveLink(
         existing: widget.link,
         projectId: widget.link?.projectId ?? widget.projectId,
+        folderId: folderId,
         url: uri.toString(),
         title: _title.text,
         description: _description.text,
@@ -472,6 +508,30 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
                       ],
                     ),
                   ),
+                  if ((widget.link?.projectId ?? widget.projectId) != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(top: 12),
+                      child: Card(
+                        color: Colors.white,
+                        child: ListTile(
+                          leading: const Icon(Icons.folder_outlined),
+                          title: Text(strings.folder),
+                          trailing: Text(
+                            folderId == null
+                                ? strings.projectRoot
+                                : widget.organization.folders
+                                          .where(
+                                            (folder) => folder.id == folderId,
+                                          )
+                                          .firstOrNull
+                                          ?.name ??
+                                      strings.projectRoot,
+                            style: const TextStyle(color: brandBlue),
+                          ),
+                          onTap: _chooseFolder,
+                        ),
+                      ),
+                    ),
                   if (_normalizedHttpUri(_url.text) != null)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(
@@ -656,11 +716,14 @@ Future<void> _moveSavedLink(
             .firstOrNull
             ?.name;
   if (projectName == null) return;
+  final message = link.folderId == null
+      ? strings.moveItemConfirm(1, projectName)
+      : '${strings.moveItemConfirm(1, projectName)}\n\n${strings.folderClearedOnMove}';
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(strings.confirm),
-      content: Text(strings.moveItemConfirm(1, projectName)),
+      content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, false),

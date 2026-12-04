@@ -8,6 +8,7 @@ import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'recurrence_editor.dart';
 import 'reminder_picker.dart';
+import 'folders_page.dart';
 
 class EventEditorSheet extends StatefulWidget {
   const EventEditorSheet({
@@ -41,6 +42,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
   RecurrenceRule? recurrenceRule;
   List<int> reminderOffsetsMinutes = const [];
   String? projectId;
+  String? folderId;
   bool saving = false;
   bool titleError = false;
 
@@ -68,6 +70,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     titleController.text = widget.occurrence?.title ?? event?.title ?? '';
     descriptionController.text = event?.description ?? '';
     projectId = event?.projectId ?? widget.initialProjectId;
+    folderId = event?.folderId;
     allDay = event?.allDay ?? false;
     startDate =
         _parseDate(widget.occurrence?.startDate ?? event?.startDate) ??
@@ -168,7 +171,26 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
       ),
     );
     if (selected != null && mounted) {
-      setState(() => projectId = selected.isEmpty ? null : selected);
+      final nextProjectId = selected.isEmpty ? null : selected;
+      final currentProjectId = projectId;
+      setState(() {
+        projectId = nextProjectId;
+        if (nextProjectId != currentProjectId) folderId = null;
+      });
+    }
+  }
+
+  Future<void> chooseFolder() async {
+    final selectedProjectId = projectId;
+    if (selectedProjectId == null) return;
+    final choice = await showProjectFolderPicker(
+      context,
+      widget.organization,
+      projectId: selectedProjectId,
+      selectedFolderId: folderId,
+    );
+    if (choice != null && mounted) {
+      setState(() => folderId = choice.folderId);
     }
   }
 
@@ -289,6 +311,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
       if (event == null) {
         await widget.organization.createEvent(
           projectId: projectId,
+          folderId: folderId,
           title: titleController.text,
           description: descriptionController.text,
           allDay: allDay,
@@ -317,6 +340,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
         await widget.organization.updateEvent(
           event.copyWith(
             projectId: projectId,
+            folderId: folderId,
             title: titleController.text.trim(),
             description: descriptionController.text.trim(),
             allDay: allDay,
@@ -585,6 +609,27 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                     onTap: chooseProject,
                   ),
                 ),
+                if (projectId != null) ...[
+                  const SizedBox(height: 8),
+                  Card(
+                    color: Colors.white,
+                    child: ListTile(
+                      leading: const Icon(Icons.folder_outlined),
+                      title: Text(strings.folder),
+                      trailing: Text(
+                        folderId == null
+                            ? strings.projectRoot
+                            : widget.organization.folders
+                                      .where((folder) => folder.id == folderId)
+                                      .firstOrNull
+                                      ?.name ??
+                                  strings.projectRoot,
+                        style: const TextStyle(color: brandBlue),
+                      ),
+                      onTap: chooseFolder,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 _SectionLabel(strings.appearance),
                 Card(

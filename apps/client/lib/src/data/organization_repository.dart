@@ -275,8 +275,40 @@ class SembastOrganizationRepository implements OrganizationRepository {
           'updatedAt': now,
         });
       }
+      for (final store in [
+        _notes,
+        _noteDrafts,
+        _attachments,
+        _links,
+        _events,
+      ]) {
+        final records = await store.find(
+          txn,
+          finder: Finder(filter: Filter.equals('folderId', folderId)),
+        );
+        for (final item in records) {
+          await store.record(item.key).update(txn, {
+            'folderId': destinationFolderId,
+            'updatedAt': now,
+          });
+        }
+      }
       await _folders.record(folderId).delete(txn);
     });
+  }
+
+  Future<void> _validateFolderPlacement(
+    String? projectId,
+    String? folderId,
+  ) async {
+    if (folderId == null) return;
+    if (projectId == null) {
+      throw ArgumentError('Inbox items cannot be assigned to project folders.');
+    }
+    final folder = await _folders.record(folderId).get(database);
+    if (folder == null || folder['projectId'] != projectId) {
+      throw ArgumentError('The selected folder must belong to its project.');
+    }
   }
 
   @override
@@ -288,6 +320,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
         await _projects.record(note.projectId!).get(database) == null) {
       throw StateError('The selected project no longer exists.');
     }
+    await _validateFolderPlacement(note.projectId, note.folderId);
     await database.transaction((txn) async {
       await _notes.record(note.id).put(txn, note.toMap());
       await _noteDrafts.record(note.id).delete(txn);
@@ -300,6 +333,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
         await _projects.record(draft.projectId!).get(database) == null) {
       throw StateError('The selected project no longer exists.');
     }
+    await _validateFolderPlacement(draft.projectId, draft.folderId);
     await _noteDrafts.record(draft.id).put(database, draft.toMap());
   }
 
@@ -309,6 +343,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
         await _projects.record(attachment.projectId!).get(database) == null) {
       throw StateError('The selected project no longer exists.');
     }
+    await _validateFolderPlacement(attachment.projectId, attachment.folderId);
     await _attachments.record(attachment.id).put(database, attachment.toMap());
   }
 
@@ -325,6 +360,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
         await _projects.record(link.projectId!).get(database) == null) {
       throw StateError('The selected project no longer exists.');
     }
+    await _validateFolderPlacement(link.projectId, link.folderId);
     await _links.record(link.id).put(database, link.toMap());
   }
 
@@ -520,6 +556,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
         await _projects.record(event.projectId!).get(database) == null) {
       throw StateError('The selected project no longer exists.');
     }
+    await _validateFolderPlacement(event.projectId, event.folderId);
     bool validDate(String value) {
       if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) return false;
       final parsed = DateTime.tryParse(value);

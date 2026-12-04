@@ -210,6 +210,15 @@ class OrganizationController extends ChangeNotifier {
           .where((candidate) => candidate.parentFolderId == folder.id)
           .toList(),
       tasks: tasks.where((task) => task.folderId == folder.id).toList(),
+      notes: notes.where((note) => note.folderId == folder.id).toList(),
+      noteDrafts: noteDrafts
+          .where((draft) => draft.folderId == folder.id)
+          .toList(),
+      attachments: attachments
+          .where((attachment) => attachment.folderId == folder.id)
+          .toList(),
+      links: links.where((link) => link.folderId == folder.id).toList(),
+      events: events.where((event) => event.folderId == folder.id).toList(),
     );
     await repository.deleteFolder(
       folder.id,
@@ -226,6 +235,21 @@ class OrganizationController extends ChangeNotifier {
     }
     for (final task in deletion.tasks) {
       await repository.saveTask(task);
+    }
+    for (final note in deletion.notes) {
+      await repository.saveNote(note);
+    }
+    for (final draft in deletion.noteDrafts) {
+      await repository.saveNoteDraft(draft);
+    }
+    for (final attachment in deletion.attachments) {
+      await repository.saveAttachment(attachment);
+    }
+    for (final link in deletion.links) {
+      await repository.saveLink(link);
+    }
+    for (final event in deletion.events) {
+      await repository.saveEvent(event);
     }
     await refresh();
   }
@@ -246,6 +270,7 @@ class OrganizationController extends ChangeNotifier {
     final draft = NoteDraft(
       id: noteId ?? _uuid.v4(),
       projectId: note?.projectId ?? projectId,
+      folderId: note?.folderId,
       content: note?.content ?? '',
       richContent: note?.richContent,
       attachmentIds: note?.attachmentIds ?? const [],
@@ -267,15 +292,39 @@ class OrganizationController extends ChangeNotifier {
 
   Future<void> saveNote(NoteDraft draft) async {
     final previous = notes.where((note) => note.id == draft.id).firstOrNull;
+    final selectedFolder = draft.folderId == null
+        ? null
+        : folders.where((folder) => folder.id == draft.folderId).firstOrNull;
+    final normalizedDraft =
+        draft.folderId != null && selectedFolder?.projectId != draft.projectId
+        ? draft.copyWith(folderId: null)
+        : draft;
+    if (previous != null &&
+        (previous.projectId != normalizedDraft.projectId ||
+            previous.folderId != normalizedDraft.folderId)) {
+      final linkedIds = normalizedDraft.attachmentIds.toSet();
+      for (final attachment in attachments) {
+        if (linkedIds.contains(attachment.id)) {
+          await repository.saveAttachment(
+            attachment.copyWith(
+              projectId: normalizedDraft.projectId,
+              folderId: normalizedDraft.folderId,
+              updatedAt: DateTime.now().toUtc(),
+            ),
+          );
+        }
+      }
+    }
     final now = DateTime.now().toUtc();
     await repository.saveNote(
       Note(
-        id: draft.id,
-        projectId: draft.projectId,
-        content: draft.content,
-        richContent: draft.richContent,
-        attachmentIds: draft.attachmentIds,
-        createdAt: previous?.createdAt ?? draft.createdAt,
+        id: normalizedDraft.id,
+        projectId: normalizedDraft.projectId,
+        folderId: normalizedDraft.folderId,
+        content: normalizedDraft.content,
+        richContent: normalizedDraft.richContent,
+        attachmentIds: normalizedDraft.attachmentIds,
+        createdAt: previous?.createdAt ?? normalizedDraft.createdAt,
         updatedAt: now,
       ),
     );
@@ -284,20 +333,32 @@ class OrganizationController extends ChangeNotifier {
 
   Future<void> updateNote(Note note) async {
     final oldNote = notes.where((item) => item.id == note.id).firstOrNull;
-    if (oldNote != null && oldNote.projectId != note.projectId) {
+    final selectedFolder = note.folderId == null
+        ? null
+        : folders.where((folder) => folder.id == note.folderId).firstOrNull;
+    final normalizedNote =
+        note.folderId != null && selectedFolder?.projectId != note.projectId
+        ? note.copyWith(folderId: null)
+        : note;
+    if (oldNote != null &&
+        (oldNote.projectId != normalizedNote.projectId ||
+            oldNote.folderId != normalizedNote.folderId)) {
       final linkedIds = oldNote.attachmentIds.toSet();
       for (final attachment in attachments) {
         if (linkedIds.contains(attachment.id)) {
           await repository.saveAttachment(
             attachment.copyWith(
-              projectId: note.projectId,
+              projectId: normalizedNote.projectId,
+              folderId: normalizedNote.folderId,
               updatedAt: DateTime.now().toUtc(),
             ),
           );
         }
       }
     }
-    await repository.saveNote(note.copyWith(updatedAt: DateTime.now().toUtc()));
+    await repository.saveNote(
+      normalizedNote.copyWith(updatedAt: DateTime.now().toUtc()),
+    );
     await refresh();
   }
 
@@ -306,11 +367,13 @@ class OrganizationController extends ChangeNotifier {
     required String mimeType,
     required Uint8List bytes,
     required String? projectId,
+    String? folderId,
   }) => addAttachment(
     fileName: fileName,
     mimeType: mimeType,
     bytes: bytes,
     projectId: projectId,
+    folderId: folderId,
   );
 
   Future<StoredAttachment> addAttachment({
@@ -318,6 +381,7 @@ class OrganizationController extends ChangeNotifier {
     required String mimeType,
     required Uint8List bytes,
     required String? projectId,
+    String? folderId,
   }) async {
     final storage = attachmentStorage;
     if (storage == null) {
@@ -331,6 +395,7 @@ class OrganizationController extends ChangeNotifier {
     final attachment = StoredAttachment(
       id: _uuid.v4(),
       projectId: projectId,
+      folderId: folderId,
       fileName: fileName,
       mimeType: mimeType,
       sizeBytes: bytes.length,
@@ -353,8 +418,18 @@ class OrganizationController extends ChangeNotifier {
         !projects.any((project) => project.id == attachment.projectId)) {
       throw StateError('The selected project no longer exists.');
     }
+    final selectedFolder = attachment.folderId == null
+        ? null
+        : folders
+              .where((folder) => folder.id == attachment.folderId)
+              .firstOrNull;
+    final normalizedAttachment =
+        attachment.folderId != null &&
+            selectedFolder?.projectId != attachment.projectId
+        ? attachment.copyWith(folderId: null)
+        : attachment;
     await repository.saveAttachment(
-      attachment.copyWith(updatedAt: DateTime.now().toUtc()),
+      normalizedAttachment.copyWith(updatedAt: DateTime.now().toUtc()),
     );
     await refresh();
   }
@@ -365,6 +440,7 @@ class OrganizationController extends ChangeNotifier {
     required String url,
     required String? title,
     required String? description,
+    required String? folderId,
     String? previewTitle,
     String? previewDescription,
     String? previewImageUrl,
@@ -377,6 +453,7 @@ class OrganizationController extends ChangeNotifier {
     final link = SavedLink(
       id: existing?.id ?? _uuid.v4(),
       projectId: projectId,
+      folderId: folderId,
       url: url.trim(),
       title: _trimToNull(title),
       description: _trimToNull(description),
@@ -397,7 +474,16 @@ class OrganizationController extends ChangeNotifier {
         !projects.any((item) => item.id == link.projectId)) {
       throw StateError('The selected project no longer exists.');
     }
-    await repository.saveLink(link.copyWith(updatedAt: DateTime.now().toUtc()));
+    final selectedFolder = link.folderId == null
+        ? null
+        : folders.where((folder) => folder.id == link.folderId).firstOrNull;
+    final normalizedLink =
+        link.folderId != null && selectedFolder?.projectId != link.projectId
+        ? link.copyWith(folderId: null)
+        : link;
+    await repository.saveLink(
+      normalizedLink.copyWith(updatedAt: DateTime.now().toUtc()),
+    );
     await refresh();
   }
 
@@ -609,6 +695,7 @@ class OrganizationController extends ChangeNotifier {
 
   Future<void> createEvent({
     String? projectId,
+    String? folderId,
     required String title,
     String description = '',
     required bool allDay,
@@ -630,6 +717,7 @@ class OrganizationController extends ChangeNotifier {
       CalendarEvent(
         id: _uuid.v4(),
         projectId: projectId,
+        folderId: folderId,
         title: title.trim(),
         description: description.trim(),
         allDay: allDay,
@@ -652,6 +740,13 @@ class OrganizationController extends ChangeNotifier {
   }
 
   Future<void> updateEvent(CalendarEvent event) async {
+    final selectedFolder = event.folderId == null
+        ? null
+        : folders.where((folder) => folder.id == event.folderId).firstOrNull;
+    if (event.folderId != null &&
+        selectedFolder?.projectId != event.projectId) {
+      event = event.copyWith(folderId: null);
+    }
     await repository.saveEvent(
       event.copyWith(updatedAt: DateTime.now().toUtc()),
     );

@@ -328,6 +328,9 @@ class _ProjectDetailState extends State<ProjectDetail> {
                 drafts: widget.organization.noteDrafts
                     .where((draft) => draft.projectId == project.id)
                     .toList(),
+                folders: widget.organization.folders
+                    .where((folder) => folder.projectId == project.id)
+                    .toList(),
                 onCreate: showNoteCapture,
                 onOpenNote: (note) => showNoteCapture(note: note),
                 onOpenDraft: (draft) => showNoteCapture(draft: draft),

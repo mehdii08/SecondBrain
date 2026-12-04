@@ -83,6 +83,7 @@
   "moveToParentFolder": "Move contents to parent folder",
   "moveToProjectRoot": "Move contents to project root",
   "folderDeleted": "Folder deleted; its contents were moved.",
+  "folderClearedOnMove": "Its folder assignment will be cleared because the destination project has different folders.",
   "folderMoveConflict": "That destination has a folder with the same name.",
   "folderTaskCount": "{count} tasks",
   "@folderTaskCount": {"placeholders": {"count": {"type": "int"}}},

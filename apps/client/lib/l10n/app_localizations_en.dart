@@ -260,6 +260,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get folderDeleted => 'Folder deleted; its contents were moved.';
 
   @override
+  String get folderClearedOnMove =>
+      'Its folder assignment will be cleared because the destination project has different folders.';
+
+  @override
   String get folderMoveConflict =>
       'That destination has a folder with the same name.';
 

@@ -83,6 +83,7 @@
   "moveToParentFolder": "انتقال محتوا به پوشهٔ والد",
   "moveToProjectRoot": "انتقال محتوا به ریشهٔ پروژه",
   "folderDeleted": "پوشه حذف شد و محتوای آن منتقل شد.",
+  "folderClearedOnMove": "تخصیص پوشه پاک می‌شود، چون پروژهٔ مقصد پوشه‌های متفاوتی دارد.",
   "folderMoveConflict": "در مقصد پوشه‌ای با همین نام وجود دارد.",
   "folderTaskCount": "{count} کار",
   "@folderTaskCount": {"placeholders": {"count": {"type": "int"}}},
