@@ -75,7 +75,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
     final destination = await showModalBottomSheet<String>(
       context: context,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (sheetContext) => SafeArea(
         top: false,
         child: Column(
@@ -87,9 +87,9 @@ class _ProjectsPageState extends State<ProjectsPage> {
             ),
             ListTile(
               title: Text(strings.noArea),
-              leading: const Icon(Icons.folder_outlined),
+              leading: Icon(Icons.folder_outlined),
               trailing: project.areaId == null
-                  ? const Icon(Icons.check, color: brandBlue)
+                  ? Icon(Icons.check, color: brandBlue)
                   : null,
               onTap: () => Navigator.pop(sheetContext, 'none'),
             ),
@@ -102,7 +102,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
                   shade: area.shade,
                 ),
                 trailing: project.areaId == area.id
-                    ? const Icon(Icons.check, color: brandBlue)
+                    ? Icon(Icons.check, color: brandBlue)
                     : null,
                 onTap: () => Navigator.pop(sheetContext, area.id),
               ),
@@ -162,103 +162,146 @@ class _ProjectsPageState extends State<ProjectsPage> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (sheetContext) => SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SheetHeading(
-                title: strings.settings,
-                onClose: () => Navigator.pop(sheetContext),
-              ),
-              SectionLabel(strings.language),
-              for (final choice in <String?>[null, 'en', 'fa'])
-                ListTile(
-                  tileColor: Colors.white,
-                  title: Text(switch (choice) {
-                    null => strings.systemLanguage,
-                    'en' => strings.english,
-                    _ => strings.persian,
-                  }),
-                  trailing: widget.settings.languageCode == choice
-                      ? const Icon(Icons.check, color: brandBlue)
-                      : null,
-                  onTap: () async {
-                    await widget.settings.setLanguageCode(choice);
-                    if (sheetContext.mounted) Navigator.pop(sheetContext);
-                  },
-                ),
-              SectionLabel(strings.calendarDisplay),
-              for (final choice in const ['gregorian', 'jalali'])
-                ListTile(
-                  tileColor: Colors.white,
-                  title: Text(
-                    choice == 'gregorian'
-                        ? strings.gregorianCalendar
-                        : strings.jalaliCalendar,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(sheetContext).height * .86,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SheetHeading(
+                    title: strings.settings,
+                    onClose: () => Navigator.pop(sheetContext),
                   ),
-                  trailing: widget.settings.calendarSystem == choice
-                      ? const Icon(Icons.check, color: brandBlue)
-                      : null,
-                  onTap: () async {
-                    await widget.settings.setCalendarSystem(choice);
-                    if (sheetContext.mounted) Navigator.pop(sheetContext);
-                  },
-                ),
-              SectionLabel(strings.localData),
-              ListTile(
-                tileColor: Colors.white,
-                leading: const Icon(Icons.backup_outlined, color: brandBlue),
-                title: Text(strings.backupAndRestore),
-                subtitle: Text(strings.backupRestoreDescription),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => BackupPage(
-                        organization: widget.organization,
-                        settings: widget.settings,
+                  SectionLabel(strings.language),
+                  for (final choice in <String?>[null, 'en', 'fa'])
+                    ListTile(
+                      tileColor: appSurfaceColor(context),
+                      title: Text(switch (choice) {
+                        null => strings.systemLanguage,
+                        'en' => strings.english,
+                        _ => strings.persian,
+                      }),
+                      trailing: widget.settings.languageCode == choice
+                          ? Icon(Icons.check, color: brandBlue)
+                          : null,
+                      onTap: () async {
+                        await widget.settings.setLanguageCode(choice);
+                        if (sheetContext.mounted) Navigator.pop(sheetContext);
+                      },
+                    ),
+                  SectionLabel(strings.calendarDisplay),
+                  for (final choice in const ['gregorian', 'jalali'])
+                    ListTile(
+                      tileColor: appSurfaceColor(context),
+                      title: Text(
+                        choice == 'gregorian'
+                            ? strings.gregorianCalendar
+                            : strings.jalaliCalendar,
+                      ),
+                      trailing: widget.settings.calendarSystem == choice
+                          ? Icon(Icons.check, color: brandBlue)
+                          : null,
+                      onTap: () async {
+                        await widget.settings.setCalendarSystem(choice);
+                        if (sheetContext.mounted) Navigator.pop(sheetContext);
+                      },
+                    ),
+                  SectionLabel(strings.appearanceAccessibility),
+                  SectionLabel(strings.theme),
+                  for (final choice in const ['system', 'light', 'dark'])
+                    ListTile(
+                      tileColor: appSurfaceColor(context),
+                      title: Text(switch (choice) {
+                        'light' => strings.lightTheme,
+                        'dark' => strings.darkTheme,
+                        _ => strings.systemTheme,
+                      }),
+                      trailing: widget.settings.themeMode == choice
+                          ? Icon(Icons.check, color: brandBlue)
+                          : null,
+                      onTap: () async {
+                        await widget.settings.setThemeMode(choice);
+                        if (sheetContext.mounted) Navigator.pop(sheetContext);
+                      },
+                    ),
+                  SectionLabel(strings.textSize),
+                  for (final choice in const [1.0, 1.15, 1.3])
+                    ListTile(
+                      tileColor: appSurfaceColor(context),
+                      title: Text(switch (choice) {
+                        1.15 => strings.largeTextSize,
+                        1.3 => strings.largestTextSize,
+                        _ => strings.standardTextSize,
+                      }),
+                      trailing: widget.settings.textScale == choice
+                          ? Icon(Icons.check, color: brandBlue)
+                          : null,
+                      onTap: () async {
+                        await widget.settings.setTextScale(choice);
+                        if (sheetContext.mounted) Navigator.pop(sheetContext);
+                      },
+                    ),
+                  SectionLabel(strings.localData),
+                  ListTile(
+                    tileColor: appSurfaceColor(context),
+                    leading: Icon(Icons.backup_outlined, color: brandBlue),
+                    title: Text(strings.backupAndRestore),
+                    subtitle: Text(strings.backupRestoreDescription),
+                    trailing: Icon(Icons.chevron_right),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => BackupPage(
+                            organization: widget.organization,
+                            settings: widget.settings,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  SectionLabel(strings.archivedProjects),
+                  if (widget.organization.projects.every(
+                    (project) => !project.isArchived,
+                  ))
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(strings.noArchivedProjects),
+                    ),
+                  for (final project in widget.organization.projects.where(
+                    (item) => item.isArchived,
+                  ))
+                    ListTile(
+                      tileColor: appSurfaceColor(context),
+                      title: Text(project.name),
+                      leading: IconTile(
+                        iconKey: project.iconKey,
+                        colorValue: project.colorValue,
+                        shade: project.shade,
+                      ),
+                      trailing: TextButton(
+                        onPressed: () async {
+                          await runMutation(
+                            () =>
+                                widget.organization.setArchived(project, false),
+                          );
+                          if (sheetContext.mounted) Navigator.pop(sheetContext);
+                        },
+                        child: Text(strings.restore),
                       ),
                     ),
-                  );
-                },
+                  const SizedBox(height: 16),
+                ],
               ),
-              SectionLabel(strings.archivedProjects),
-              if (widget.organization.projects.every(
-                (project) => !project.isArchived,
-              ))
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(strings.noArchivedProjects),
-                ),
-              for (final project in widget.organization.projects.where(
-                (item) => item.isArchived,
-              ))
-                ListTile(
-                  tileColor: Colors.white,
-                  title: Text(project.name),
-                  leading: IconTile(
-                    iconKey: project.iconKey,
-                    colorValue: project.colorValue,
-                    shade: project.shade,
-                  ),
-                  trailing: TextButton(
-                    onPressed: () async {
-                      await runMutation(
-                        () => widget.organization.setArchived(project, false),
-                      );
-                      if (sheetContext.mounted) Navigator.pop(sheetContext);
-                    },
-                    child: Text(strings.restore),
-                  ),
-                ),
-              const SizedBox(height: 16),
-            ],
+            ),
           ),
         ),
       ),
@@ -294,16 +337,16 @@ class _ProjectsPageState extends State<ProjectsPage> {
               children: [
                 IconButton(
                   onPressed: openSettings,
-                  icon: const Icon(Icons.settings_outlined),
+                  icon: Icon(Icons.settings_outlined),
                   tooltip: strings.settings,
                 ),
                 IconButton(
                   onPressed: openLibrary,
-                  icon: const Icon(Icons.library_books_outlined),
+                  icon: Icon(Icons.library_books_outlined),
                   tooltip: strings.library,
                 ),
                 PopupMenuButton<String>(
-                  icon: const Icon(Icons.add, size: 31),
+                  icon: Icon(Icons.add, size: 31),
                   onSelected: (value) {
                     if (value == 'area') {
                       showAreaEditor(context, widget.organization);
@@ -324,7 +367,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
             const SizedBox(height: 23),
             Text(
               strings.projectsByArea,
-              style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w500),
+              style: TextStyle(fontSize: 27, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 38),
             if (widget.organization.loading)
@@ -423,7 +466,10 @@ class _GroupHeader extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(fontSize: 20, color: Color(0xFF55545B)),
+              style: TextStyle(
+                fontSize: 20,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
           ),
           _CountBadge(count: count),
@@ -447,7 +493,7 @@ class _CountBadge extends StatelessWidget {
       color: const Color(0xFFE9E9ED),
       borderRadius: BorderRadius.circular(20),
     ),
-    child: Text('$count', style: const TextStyle(fontSize: 13)),
+    child: Text('$count', style: TextStyle(fontSize: 13)),
   );
 }
 
@@ -489,7 +535,7 @@ class _AreaGroup extends StatelessWidget {
             onLongPress: () async {
               final action = await showModalBottomSheet<String>(
                 context: context,
-                backgroundColor: pageColor,
+                backgroundColor: appPageColor(context),
                 builder: (sheetContext) => SafeArea(
                   top: false,
                   child: Column(
@@ -541,7 +587,7 @@ class _AreaGroup extends StatelessWidget {
                 if (projects.isNotEmpty)
                   IconButton(
                     onPressed: onAdd,
-                    icon: const Icon(Icons.add),
+                    icon: Icon(Icons.add),
                     tooltip: strings.addProject,
                   ),
                 IconButton(
@@ -566,7 +612,7 @@ class _AreaGroup extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: appSurfaceColor(context),
                   borderRadius: BorderRadius.circular(22),
                 ),
                 child: DashedAction(
@@ -597,7 +643,7 @@ class _ProjectTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: appSurfaceColor(context),
         borderRadius: BorderRadius.circular(24),
       ),
       child: InkWell(
@@ -614,10 +660,10 @@ class _ProjectTile extends StatelessWidget {
               ),
               const SizedBox(width: 14),
               Expanded(
-                child: Text(project.name, style: const TextStyle(fontSize: 17)),
+                child: Text(project.name, style: TextStyle(fontSize: 17)),
               ),
               PopupMenuButton<String>(
-                icon: const Icon(Icons.more_horiz, color: mutedText),
+                icon: Icon(Icons.more_horiz, color: appMutedText(context)),
                 onSelected: onAction,
                 itemBuilder: (_) => [
                   PopupMenuItem(value: 'edit', child: Text(strings.edit)),
@@ -646,13 +692,17 @@ class _EmptyProjects extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 40),
       child: Column(
         children: [
-          const Icon(Icons.grid_view_outlined, size: 48, color: mutedText),
+          Icon(
+            Icons.grid_view_outlined,
+            size: 48,
+            color: appMutedText(context),
+          ),
           const SizedBox(height: 12),
-          Text(strings.noProjects, style: const TextStyle(fontSize: 18)),
+          Text(strings.noProjects, style: TextStyle(fontSize: 18)),
           const SizedBox(height: 6),
           Text(
             strings.createFirstProject,
-            style: const TextStyle(color: mutedText),
+            style: TextStyle(color: appMutedText(context)),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),

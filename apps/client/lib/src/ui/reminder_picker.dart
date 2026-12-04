@@ -12,7 +12,7 @@ Future<List<int>?> showReminderPicker(
   context: context,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   builder: (_) => ReminderPickerSheet(current: current, service: service),
 );
 
@@ -150,13 +150,14 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
+                  icon: Icon(Icons.close),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 ),
                 Expanded(
                   child: Text(
                     strings.reminders,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 18),
+                    style: TextStyle(fontSize: 18),
                   ),
                 ),
                 IconButton.filled(
@@ -164,21 +165,22 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
                     final result = ordered;
                     Navigator.pop(context, result);
                   },
-                  icon: const Icon(Icons.check),
+                  icon: Icon(Icons.check),
+                  tooltip: AppLocalizations.of(context).save,
                   style: IconButton.styleFrom(backgroundColor: brandBlue),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Card(
-              color: Colors.white,
+              color: appSurfaceColor(context),
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   ListTile(
                     title: Text(strings.none),
                     trailing: selected.isEmpty
-                        ? const Icon(Icons.check, color: brandBlue)
+                        ? Icon(Icons.check, color: brandBlue)
                         : null,
                     onTap: () => setState(selected.clear),
                   ),
@@ -186,14 +188,14 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
                     ListTile(
                       title: Text(_label(strings, offset)),
                       trailing: selected.contains(offset)
-                          ? const Icon(Icons.check, color: brandBlue)
+                          ? Icon(Icons.check, color: brandBlue)
                           : null,
                       onTap: () => _toggle(offset),
                     ),
                   const Divider(height: 1),
                   ListTile(
                     title: Text(strings.customReminder),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: Icon(Icons.chevron_right),
                     onTap: _addCustom,
                   ),
                 ],
@@ -259,9 +261,9 @@ class _PermissionNotice extends StatelessWidget {
     ),
     child: Row(
       children: [
-        const Icon(Icons.notifications_off_outlined, color: Color(0xFF9A5B00)),
+        Icon(Icons.notifications_off_outlined, color: Color(0xFF9A5B00)),
         const SizedBox(width: 10),
-        Expanded(child: Text(message, style: const TextStyle(fontSize: 13))),
+        Expanded(child: Text(message, style: TextStyle(fontSize: 13))),
         if (action != null && onTap != null)
           TextButton(onPressed: onTap, child: Text(action!)),
       ],
@@ -316,7 +318,7 @@ class _CustomReminderDialogState extends State<_CustomReminderDialog> {
           Text(
             strings.customReminderDuration(days, hours, minutes),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: mutedText),
+            style: TextStyle(color: appMutedText(context)),
           ),
         ],
       ),

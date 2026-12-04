@@ -8,6 +8,8 @@ class SettingsController extends ChangeNotifier {
   final SettingsRepository repository;
   String? languageCode;
   String calendarSystem = 'gregorian';
+  String themeMode = 'system';
+  double textScale = 1;
   DateTime? lastBackupAt;
 
   Future<void> initialize() async {
@@ -20,6 +22,23 @@ class SettingsController extends ChangeNotifier {
               .loadCalendarSystem()
         : null;
     calendarSystem = storedCalendarSystem == 'jalali' ? 'jalali' : 'gregorian';
+    final appearanceRepository = repository;
+    final storedThemeMode = appearanceRepository is AppearanceSettingsRepository
+        ? await (appearanceRepository as AppearanceSettingsRepository)
+              .loadThemeMode()
+        : null;
+    themeMode = switch (storedThemeMode) {
+      'light' => 'light',
+      'dark' => 'dark',
+      _ => 'system',
+    };
+    final storedTextScale = appearanceRepository is AppearanceSettingsRepository
+        ? await (appearanceRepository as AppearanceSettingsRepository)
+              .loadTextScale()
+        : null;
+    textScale = _supportedTextScales.contains(storedTextScale)
+        ? storedTextScale!
+        : 1;
     lastBackupAt = backupRepository is BackupSettingsRepository
         ? await (backupRepository as BackupSettingsRepository)
               .loadLastBackupAt()
@@ -45,6 +64,38 @@ class SettingsController extends ChangeNotifier {
       value,
     );
     calendarSystem = value;
+    notifyListeners();
+  }
+
+  static const _supportedTextScales = [1.0, 1.15, 1.3];
+
+  Future<void> setThemeMode(String value) async {
+    if (!const ['system', 'light', 'dark'].contains(value)) {
+      throw ArgumentError.value(value, 'value', 'Unsupported theme mode');
+    }
+    final appearanceRepository = repository;
+    if (appearanceRepository is! AppearanceSettingsRepository) {
+      throw UnsupportedError('Saving appearance settings is not supported.');
+    }
+    await (appearanceRepository as AppearanceSettingsRepository).saveThemeMode(
+      value,
+    );
+    themeMode = value;
+    notifyListeners();
+  }
+
+  Future<void> setTextScale(double value) async {
+    if (!_supportedTextScales.contains(value)) {
+      throw ArgumentError.value(value, 'value', 'Unsupported text scale');
+    }
+    final appearanceRepository = repository;
+    if (appearanceRepository is! AppearanceSettingsRepository) {
+      throw UnsupportedError('Saving appearance settings is not supported.');
+    }
+    await (appearanceRepository as AppearanceSettingsRepository).saveTextScale(
+      value,
+    );
+    textScale = value;
     notifyListeners();
   }
 

@@ -28,7 +28,7 @@ Future<void> showAreaEditor(
   context: context,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
   ),
@@ -44,7 +44,7 @@ Future<void> showNewProject(
   final kind = await showModalBottomSheet<ProjectKind>(
     context: context,
     constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
+    backgroundColor: appPageColor(context),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
     ),
@@ -60,7 +60,7 @@ Future<void> showNewProject(
           SectionLabel(strings.projectTypes),
           for (final option in ProjectKind.values)
             ListTile(
-              tileColor: Colors.white,
+              tileColor: appSurfaceColor(context),
               leading: IconTile(
                 iconKey: option.name,
                 colorValue: brandBlue.toARGB32(),
@@ -71,7 +71,7 @@ Future<void> showNewProject(
                 ProjectKind.trip => strings.tripDescription,
                 ProjectKind.journal => strings.journalDescription,
               }),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Icon(Icons.chevron_right),
               onTap: () => Navigator.pop(sheetContext, option),
             ),
           const SizedBox(height: 16),
@@ -99,7 +99,7 @@ Future<void> showProjectEditor(
   context: context,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
   ),
@@ -199,7 +199,7 @@ class _AreaEditorState extends State<_AreaEditor> {
                       decoration: InputDecoration(
                         hintText: strings.areaName,
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: appSurfaceColor(context),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(22),
                           borderSide: BorderSide.none,
@@ -356,7 +356,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                       decoration: InputDecoration(
                         hintText: strings.projectName,
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: appSurfaceColor(context),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(22),
                           borderSide: BorderSide.none,
@@ -402,13 +402,13 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                     ),
                     SectionLabel(strings.schedule),
                     Material(
-                      color: Colors.white,
+                      color: appSurfaceColor(context),
                       borderRadius: BorderRadius.circular(22),
                       child: Column(
                         children: [
                           ListTile(
                             title: Text(strings.status),
-                            leading: const Icon(Icons.circle_outlined),
+                            leading: Icon(Icons.circle_outlined),
                             trailing: DropdownButton<ProjectStage>(
                               value: stage,
                               underline: const SizedBox.shrink(),
@@ -429,7 +429,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                           const Divider(height: 1),
                           ListTile(
                             title: Text(strings.dueDate),
-                            leading: const Icon(Icons.calendar_month_outlined),
+                            leading: Icon(Icons.calendar_month_outlined),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -437,7 +437,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                                   IconButton(
                                     onPressed: () =>
                                         setState(() => dueDate = null),
-                                    icon: const Icon(Icons.close, size: 18),
+                                    icon: Icon(Icons.close, size: 18),
                                   ),
                                 Text(
                                   dueDate == null
@@ -446,7 +446,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                                           context,
                                           DateTime.parse(dueDate!),
                                         ),
-                                  style: const TextStyle(color: brandBlue),
+                                  style: TextStyle(color: brandBlue),
                                 ),
                               ],
                             ),

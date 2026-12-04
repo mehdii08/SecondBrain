@@ -11,7 +11,7 @@ import '../data/organization_repository.dart';
 import '../domain/organization.dart';
 
 const backupFormat = 'secondbrain-local-backup';
-const backupFormatVersion = 2;
+const backupFormatVersion = 3;
 
 class BackupArchive {
   const BackupArchive({
@@ -20,6 +20,8 @@ class BackupArchive {
     required this.attachmentBytes,
     required this.languageCode,
     required this.calendarSystem,
+    required this.themeMode,
+    required this.textScale,
     required this.lastBackupAt,
     required this.exportedAt,
     required this.counts,
@@ -32,6 +34,8 @@ class BackupArchive {
   final Map<String, Uint8List> attachmentBytes;
   final String? languageCode;
   final String calendarSystem;
+  final String themeMode;
+  final double textScale;
   final DateTime? lastBackupAt;
   final DateTime exportedAt;
   final Map<String, int> counts;
@@ -81,6 +85,8 @@ class BackupService {
       attachmentBytes,
       languageCode: settings.languageCode,
       calendarSystem: settings.calendarSystem,
+      themeMode: settings.themeMode,
+      textScale: settings.textScale,
       lastBackupAt: settings.lastBackupAt,
       exportedAt: DateTime.now().toUtc(),
     );
@@ -149,6 +155,22 @@ class BackupService {
           'The backup contains an unsupported calendar setting.',
         );
       }
+      final themeMode = preferences['themeMode'] ?? 'system';
+      if (themeMode != 'system' &&
+          themeMode != 'light' &&
+          themeMode != 'dark') {
+        throw const BackupFormatException(
+          'The backup contains an unsupported theme setting.',
+        );
+      }
+      final rawTextScale = preferences['textScale'] ?? 1.0;
+      if (rawTextScale is! num ||
+          !const [1.0, 1.15, 1.3].contains(rawTextScale.toDouble())) {
+        throw const BackupFormatException(
+          'The backup contains an unsupported text-size setting.',
+        );
+      }
+      final textScale = rawTextScale.toDouble();
       final exportedAt = DateTime.parse(root['exportedAt'] as String).toUtc();
       final lastBackupValue = preferences['lastBackupAt'];
       final lastBackupAt = switch (lastBackupValue) {
@@ -253,6 +275,8 @@ class BackupService {
         attachmentBytes: attachmentBytes,
         languageCode: languageCode as String?,
         calendarSystem: calendarSystem as String,
+        themeMode: themeMode as String,
+        textScale: textScale,
         lastBackupAt: lastBackupAt,
         exportedAt: exportedAt,
         counts: counts,
@@ -299,6 +323,8 @@ class BackupService {
         archive.snapshot,
         languageCode: archive.languageCode,
         calendarSystem: archive.calendarSystem,
+        themeMode: archive.themeMode,
+        textScale: archive.textScale,
         lastBackupAt: DateTime.now().toUtc(),
       );
       await settings.initialize();
@@ -313,6 +339,8 @@ class BackupService {
           safetyCopy.snapshot,
           languageCode: safetyCopy.languageCode,
           calendarSystem: safetyCopy.calendarSystem,
+          themeMode: safetyCopy.themeMode,
+          textScale: safetyCopy.textScale,
           lastBackupAt: safetyCopy.lastBackupAt,
         );
         await settings.initialize();
@@ -356,6 +384,8 @@ class BackupService {
       safetyCopy.snapshot,
       languageCode: safetyCopy.languageCode,
       calendarSystem: safetyCopy.calendarSystem,
+      themeMode: safetyCopy.themeMode,
+      textScale: safetyCopy.textScale,
       lastBackupAt: safetyCopy.lastBackupAt,
     );
     await journalRepository.clearRestoreJournal();
@@ -366,6 +396,8 @@ class BackupService {
     Map<String, Uint8List> attachmentBytes, {
     required String? languageCode,
     required String calendarSystem,
+    required String themeMode,
+    required double textScale,
     required DateTime? lastBackupAt,
     required DateTime exportedAt,
   }) {
@@ -385,6 +417,8 @@ class BackupService {
       'preferences': {
         'languageCode': languageCode,
         'calendarSystem': calendarSystem,
+        'themeMode': themeMode,
+        'textScale': textScale,
         'lastBackupAt': lastBackupAt?.toUtc().toIso8601String(),
       },
       'counts': counts,
@@ -446,6 +480,8 @@ class BackupService {
       attachmentBytes: attachmentBytes,
       languageCode: languageCode,
       calendarSystem: calendarSystem,
+      themeMode: themeMode,
+      textScale: textScale,
       lastBackupAt: lastBackupAt,
       exportedAt: exportedAt,
       counts: counts,

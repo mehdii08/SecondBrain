@@ -48,7 +48,7 @@ class _InboxPageState extends State<InboxPage> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (_) => TaskCaptureSheet(
         projectId: null,
         task: task,
@@ -63,7 +63,7 @@ class _InboxPageState extends State<InboxPage> {
         context: context,
         isScrollControlled: true,
         constraints: const BoxConstraints(maxWidth: 430),
-        backgroundColor: pageColor,
+        backgroundColor: appPageColor(context),
         builder: (_) =>
             EventEditorSheet(organization: widget.organization, event: event),
       );
@@ -77,7 +77,7 @@ class _InboxPageState extends State<InboxPage> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (sheetContext) => _ProjectPicker(
         organization: widget.organization,
         onClose: () => Navigator.pop(sheetContext),
@@ -121,14 +121,14 @@ class _InboxPageState extends State<InboxPage> {
     final move = await showModalBottomSheet<bool>(
       context: context,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (sheetContext) => SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.drive_file_move_outline),
+              leading: Icon(Icons.drive_file_move_outline),
               title: Text(strings.moveToProject),
               onTap: () => Navigator.pop(sheetContext, true),
             ),
@@ -145,7 +145,7 @@ class _InboxPageState extends State<InboxPage> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (sheetContext) => _ProjectPicker(
         organization: widget.organization,
         onClose: () => Navigator.pop(sheetContext),
@@ -181,14 +181,14 @@ class _InboxPageState extends State<InboxPage> {
     final move = await showModalBottomSheet<bool>(
       context: context,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (sheetContext) => SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.drive_file_move_outline),
+              leading: Icon(Icons.drive_file_move_outline),
               title: Text(strings.moveToProject),
               onTap: () => Navigator.pop(sheetContext, true),
             ),
@@ -205,7 +205,7 @@ class _InboxPageState extends State<InboxPage> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (sheetContext) => _ProjectPicker(
         organization: widget.organization,
         onClose: () => Navigator.pop(sheetContext),
@@ -241,23 +241,20 @@ class _InboxPageState extends State<InboxPage> {
     final action = await showModalBottomSheet<_InboxNoteAction>(
       context: context,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (sheetContext) => SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.drive_file_move_outline),
+              leading: Icon(Icons.drive_file_move_outline),
               title: Text(strings.moveToProject),
               onTap: () => Navigator.pop(sheetContext, _InboxNoteAction.move),
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: Colors.red),
-              title: Text(
-                strings.delete,
-                style: const TextStyle(color: Colors.red),
-              ),
+              leading: Icon(Icons.delete_outline, color: Colors.red),
+              title: Text(strings.delete, style: TextStyle(color: Colors.red)),
               onTap: () => Navigator.pop(sheetContext, _InboxNoteAction.delete),
             ),
           ],
@@ -367,18 +364,18 @@ class _InboxPageState extends State<InboxPage> {
                   children: [
                     IconButton(
                       onPressed: () => setState(() => openCategory = null),
-                      icon: const Icon(Icons.arrow_back),
+                      icon: Icon(Icons.arrow_back),
+                      tooltip: MaterialLocalizations.of(context)
+                          .backButtonTooltip,
                     ),
-                    const Icon(Icons.check_box_outlined),
+                    Icon(Icons.check_box_outlined),
                     const SizedBox(width: 10),
-                    Text(
-                      strings.inboxTasks,
-                      style: const TextStyle(fontSize: 18),
-                    ),
+                    Text(strings.inboxTasks, style: TextStyle(fontSize: 18)),
                     const Spacer(),
                     IconButton(
                       onPressed: () => openTaskEditor(),
-                      icon: const Icon(Icons.add),
+                      icon: Icon(Icons.add),
+                      tooltip: strings.newTask,
                     ),
                   ],
                 ),
@@ -389,7 +386,7 @@ class _InboxPageState extends State<InboxPage> {
                   children: [
                     Text(
                       strings.inboxTasks,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w600,
                       ),
@@ -418,7 +415,7 @@ class _InboxPageState extends State<InboxPage> {
                                   child: GestureDetector(
                                     onLongPress: () => showTaskActions(task),
                                     child: Material(
-                                      color: Colors.white,
+                                      color: appSurfaceColor(context),
                                       borderRadius: BorderRadius.circular(20),
                                       child: ListTile(
                                         onTap: () => openTaskEditor(
@@ -451,11 +448,22 @@ class _InboxPageState extends State<InboxPage> {
                                                 : null,
                                           ),
                                         ),
-                                        subtitle: displayTask.dueDate == null
-                                            ? null
-                                            : Text(
+                                        subtitle: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            if (displayTask.dueDate != null)
+                                              Text(
                                                 '${AppDatePresentation.formatShortDate(context, DateTime.parse(displayTask.dueDate!))}${displayTask.dueTime == null ? '' : ' · ${displayTask.dueTime}'}',
                                               ),
+                                            Text(
+                                              statusLabel(
+                                                strings,
+                                                displayTask.status,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -486,16 +494,19 @@ class _InboxPageState extends State<InboxPage> {
                   children: [
                     IconButton(
                       onPressed: () => setState(() => openCategory = null),
-                      icon: const Icon(Icons.arrow_back),
+                      icon: Icon(Icons.arrow_back),
+                      tooltip: MaterialLocalizations.of(context)
+                          .backButtonTooltip,
                     ),
-                    const Icon(Icons.calendar_month_outlined),
+                    Icon(Icons.calendar_month_outlined),
                     const SizedBox(width: 10),
-                    Text(strings.events, style: const TextStyle(fontSize: 18)),
+                    Text(strings.events, style: TextStyle(fontSize: 18)),
                     const Spacer(),
                     Text('${inboxEvents.length}'),
                     IconButton(
                       onPressed: () => openEventEditor(),
-                      icon: const Icon(Icons.add),
+                      icon: Icon(Icons.add),
+                      tooltip: strings.newEvent,
                     ),
                   ],
                 ),
@@ -506,7 +517,7 @@ class _InboxPageState extends State<InboxPage> {
                   children: [
                     Text(
                       strings.events,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w600,
                       ),
@@ -526,7 +537,7 @@ class _InboxPageState extends State<InboxPage> {
                               child: GestureDetector(
                                 onLongPress: () => showEventActions(event),
                                 child: Material(
-                                  color: Colors.white,
+                                  color: appSurfaceColor(context),
                                   borderRadius: BorderRadius.circular(20),
                                   child: ListTile(
                                     onTap: () => openEventEditor(event: event),
@@ -551,7 +562,7 @@ class _InboxPageState extends State<InboxPage> {
                               padding: const EdgeInsets.all(12),
                               child: Text(
                                 strings.noInboxEvents,
-                                style: const TextStyle(color: mutedText),
+                                style: TextStyle(color: appMutedText(context)),
                               ),
                             ),
                           DashedAction(
@@ -578,11 +589,11 @@ class _InboxPageState extends State<InboxPage> {
                   children: [
                     IconButton(
                       onPressed: () => setState(() => openCategory = null),
-                      icon: const Icon(Icons.arrow_back),
+                      icon: Icon(Icons.arrow_back),
                     ),
-                    const Icon(Icons.attach_file),
+                    Icon(Icons.attach_file),
                     const SizedBox(width: 10),
-                    Text(strings.files, style: const TextStyle(fontSize: 18)),
+                    Text(strings.files, style: TextStyle(fontSize: 18)),
                     const Spacer(),
                     Text('${inboxFiles.length}'),
                     IconButton(
@@ -591,7 +602,7 @@ class _InboxPageState extends State<InboxPage> {
                         widget.organization,
                         projectId: null,
                       ),
-                      icon: const Icon(Icons.add),
+                      icon: Icon(Icons.add),
                     ),
                   ],
                 ),
@@ -623,11 +634,11 @@ class _InboxPageState extends State<InboxPage> {
                   children: [
                     IconButton(
                       onPressed: () => setState(() => openCategory = null),
-                      icon: const Icon(Icons.arrow_back),
+                      icon: Icon(Icons.arrow_back),
                     ),
-                    const Icon(Icons.link_outlined),
+                    Icon(Icons.link_outlined),
                     const SizedBox(width: 10),
-                    Text(strings.links, style: const TextStyle(fontSize: 18)),
+                    Text(strings.links, style: TextStyle(fontSize: 18)),
                   ],
                 ),
               ),
@@ -659,11 +670,11 @@ class _InboxPageState extends State<InboxPage> {
                   children: [
                     IconButton(
                       onPressed: () => setState(() => openCategory = null),
-                      icon: const Icon(Icons.arrow_back),
+                      icon: Icon(Icons.arrow_back),
                     ),
-                    const Icon(Icons.sticky_note_2_outlined),
+                    Icon(Icons.sticky_note_2_outlined),
                     const SizedBox(width: 10),
-                    Text(strings.inbox, style: const TextStyle(fontSize: 18)),
+                    Text(strings.inbox, style: TextStyle(fontSize: 18)),
                   ],
                 ),
               ),
@@ -696,7 +707,7 @@ class _InboxPageState extends State<InboxPage> {
                   const Spacer(),
                   IconButton(
                     onPressed: () => openTaskEditor(),
-                    icon: const Icon(Icons.add, size: 30),
+                    icon: Icon(Icons.add, size: 30),
                   ),
                 ],
               ),
@@ -707,15 +718,15 @@ class _InboxPageState extends State<InboxPage> {
                 children: [
                   Text(
                     strings.inbox,
-                    style: const TextStyle(
-                      fontSize: 27,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: TextStyle(fontSize: 27, fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 30),
                   Text(
                     strings.captureFirst,
-                    style: const TextStyle(color: mutedText, fontSize: 14),
+                    style: TextStyle(
+                      color: appMutedText(context),
+                      fontSize: 14,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   GridView.count(
@@ -781,7 +792,7 @@ class _InboxPageState extends State<InboxPage> {
                       inboxFiles.isEmpty &&
                       inboxLinks.isEmpty) ...[
                     const SizedBox(height: 55),
-                    const Icon(
+                    Icon(
                       Icons.inbox_outlined,
                       size: 50,
                       color: Color(0xFF9999A0),
@@ -790,8 +801,8 @@ class _InboxPageState extends State<InboxPage> {
                     Text(
                       strings.inboxEmptyMessage,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: mutedText,
+                      style: TextStyle(
+                        color: appMutedText(context),
                         fontSize: 15,
                         height: 1.4,
                       ),
@@ -839,7 +850,7 @@ class _InboxCard extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.27),
+                color: appSurfaceColor(context).withValues(alpha: 0.27),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: ink, size: 27),
@@ -847,7 +858,7 @@ class _InboxCard extends StatelessWidget {
             const Spacer(),
             Text(
               title,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 4),
             Text(
@@ -883,9 +894,9 @@ class _ProjectPicker extends StatelessWidget {
                 children: [
                   ListTile(
                     tileColor: const Color(0xFFEAF4FF),
-                    leading: const Icon(Icons.inbox_outlined, color: brandBlue),
+                    leading: Icon(Icons.inbox_outlined, color: brandBlue),
                     title: Text(strings.inbox),
-                    trailing: const Icon(Icons.check, color: brandBlue),
+                    trailing: Icon(Icons.check, color: brandBlue),
                   ),
                   for (final area in organization.areas) ...[
                     Padding(
@@ -897,8 +908,8 @@ class _ProjectPicker extends StatelessWidget {
                       ),
                       child: Text(
                         area.name,
-                        style: const TextStyle(
-                          color: mutedText,
+                        style: TextStyle(
+                          color: appMutedText(context),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -907,7 +918,7 @@ class _ProjectPicker extends StatelessWidget {
                       (p) => p.areaId == area.id,
                     ))
                       ListTile(
-                        tileColor: Colors.white,
+                        tileColor: appSurfaceColor(context),
                         leading: IconTile(
                           iconKey: project.iconKey,
                           colorValue: project.colorValue,
@@ -927,8 +938,8 @@ class _ProjectPicker extends StatelessWidget {
                       ),
                       child: Text(
                         strings.unsortedProjects,
-                        style: const TextStyle(
-                          color: mutedText,
+                        style: TextStyle(
+                          color: appMutedText(context),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -937,7 +948,7 @@ class _ProjectPicker extends StatelessWidget {
                       (p) => p.areaId == null,
                     ))
                       ListTile(
-                        tileColor: Colors.white,
+                        tileColor: appSurfaceColor(context),
                         leading: IconTile(
                           iconKey: project.iconKey,
                           colorValue: project.colorValue,

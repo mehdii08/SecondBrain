@@ -31,7 +31,7 @@ Future<void> showNoteEditor(
     enableDrag: false,
     isDismissible: false,
     constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
+    backgroundColor: appPageColor(context),
     builder: (_) => NoteEditorSheet(
       organization: organization,
       note: note,
@@ -99,14 +99,17 @@ class NotesListView extends StatelessWidget {
           children: [
             Text(
               heading,
-              style: const TextStyle(fontSize: 21, color: Color(0xFF55545B)),
+              style: TextStyle(fontSize: 21, color: Color(0xFF55545B)),
             ),
             const Spacer(),
-            Text('${entries.length}', style: const TextStyle(color: mutedText)),
+            Text(
+              '${entries.length}',
+              style: TextStyle(color: appMutedText(context)),
+            ),
             IconButton(
               onPressed: onCreate,
               tooltip: strings.newNote,
-              icon: const Icon(Icons.add),
+              icon: Icon(Icons.add),
             ),
           ],
         ),
@@ -116,7 +119,7 @@ class NotesListView extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsetsDirectional.fromSTEB(20, 28, 20, 24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: appSurfaceColor(context),
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(
@@ -126,15 +129,12 @@ class NotesListView extends StatelessWidget {
                 Text(
                   emptyMessage,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 18),
                 FilledButton.icon(
                   onPressed: onCreate,
-                  icon: const Icon(Icons.add),
+                  icon: Icon(Icons.add),
                   label: Text(strings.newNote),
                   style: FilledButton.styleFrom(
                     backgroundColor: brandBlue,
@@ -147,7 +147,7 @@ class NotesListView extends StatelessWidget {
         else
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: appSurfaceColor(context),
               borderRadius: BorderRadius.circular(22),
             ),
             child: Column(
@@ -242,13 +242,16 @@ class _NoteRow extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15),
+                    style: TextStyle(fontSize: 15),
                   ),
                 ),
                 if (entry.isDraft)
                   Text(
                     strings.noteDraft,
-                    style: const TextStyle(color: mutedText, fontSize: 12),
+                    style: TextStyle(
+                      color: appMutedText(context),
+                      fontSize: 12,
+                    ),
                   ),
               ],
             ),
@@ -258,7 +261,7 @@ class _NoteRow extends StatelessWidget {
                 preview,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: mutedText, fontSize: 14),
+                style: TextStyle(color: appMutedText(context), fontSize: 14),
               ),
             ],
             if (entry.folderName case final folderName?)
@@ -266,15 +269,18 @@ class _NoteRow extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.only(top: 5),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.folder_outlined,
                       size: 14,
-                      color: mutedText,
+                      color: appMutedText(context),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       folderName,
-                      style: const TextStyle(color: mutedText, fontSize: 12),
+                      style: TextStyle(
+                        color: appMutedText(context),
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -284,7 +290,7 @@ class _NoteRow extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.only(top: 5),
                 child: Text(
                   entry.tagNames.join('  ·  '),
-                  style: const TextStyle(color: mutedText, fontSize: 12),
+                  style: TextStyle(color: appMutedText(context), fontSize: 12),
                 ),
               ),
           ],
@@ -621,7 +627,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
       isScrollControlled: true,
       useSafeArea: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: Colors.white,
+      backgroundColor: appSurfaceColor(context),
       builder: (context) => Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 18),
         child: Column(
@@ -675,7 +681,9 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
                   children: [
                     IconButton(
                       onPressed: _close,
-                      icon: const Icon(Icons.close),
+                      icon: Icon(Icons.close),
+                      tooltip: MaterialLocalizations.of(context)
+                          .closeButtonTooltip,
                     ),
                     Expanded(
                       child: Text(
@@ -683,12 +691,13 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
                             ? strings.newNote
                             : strings.editNote,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 18),
+                        style: TextStyle(fontSize: 18),
                       ),
                     ),
                     IconButton.filled(
                       onPressed: saving ? null : _save,
-                      icon: const Icon(Icons.check),
+                      icon: Icon(Icons.check),
+                      tooltip: strings.save,
                       style: IconButton.styleFrom(
                         backgroundColor: brandBlue,
                         foregroundColor: Colors.white,
@@ -715,7 +724,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 14, 14),
                 child: Material(
-                  color: Colors.white,
+                  color: appSurfaceColor(context),
                   borderRadius: BorderRadius.circular(32),
                   elevation: 3,
                   shadowColor: Colors.black.withValues(alpha: 0.08),
@@ -726,28 +735,28 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
                         IconButton(
                           tooltip: strings.photoLibrary,
                           onPressed: () => _pickImage(ImageSource.gallery),
-                          icon: const Icon(Icons.image_outlined),
+                          icon: Icon(Icons.image_outlined),
                         ),
                         IconButton(
                           tooltip: strings.takePhoto,
                           onPressed: () => _pickImage(ImageSource.camera),
-                          icon: const Icon(Icons.photo_camera_outlined),
+                          icon: Icon(Icons.photo_camera_outlined),
                         ),
                         IconButton(
                           tooltip: strings.formatText,
                           onPressed: _showFormattingTools,
-                          icon: const Icon(Icons.text_fields, size: 27),
+                          icon: Icon(Icons.text_fields, size: 27),
                         ),
                         if (currentDraft.projectId != null)
                           IconButton(
                             tooltip: strings.folder,
                             onPressed: _chooseFolder,
-                            icon: const Icon(Icons.folder_outlined),
+                            icon: Icon(Icons.folder_outlined),
                           ),
                         IconButton(
                           tooltip: strings.tags,
                           onPressed: _chooseTags,
-                          icon: const Icon(Icons.sell_outlined),
+                          icon: Icon(Icons.sell_outlined),
                         ),
                       ],
                     ),
@@ -783,7 +792,7 @@ class _LocalAttachmentEmbedBuilder extends quill.EmbedBuilder {
     final id = (embedContext.node.value as dynamic).data as String;
     final activeStorage = storage;
     if (activeStorage == null) {
-      return const Icon(Icons.broken_image_outlined);
+      return Icon(Icons.broken_image_outlined);
     }
     final image = _imageLoads.putIfAbsent(id, () => activeStorage.get(id));
     return FutureBuilder<Uint8List?>(

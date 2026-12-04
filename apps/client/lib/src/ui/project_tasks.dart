@@ -50,7 +50,7 @@ class ProjectTasksView extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsetsDirectional.fromSTEB(20, 29, 20, 24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: appSurfaceColor(context),
               borderRadius: BorderRadius.circular(26),
               boxShadow: [
                 BoxShadow(
@@ -67,18 +67,18 @@ class ProjectTasksView extends StatelessWidget {
                 Text(
                   strings.noTasksInProject,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF111116),
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 9),
                 Text(
                   strings.tasksStayHere,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: mutedText,
+                  style: TextStyle(
+                    color: appMutedText(context),
                     fontSize: 14,
                     height: 1.5,
                   ),
@@ -86,7 +86,7 @@ class ProjectTasksView extends StatelessWidget {
                 const SizedBox(height: 20),
                 FilledButton.icon(
                   onPressed: onAdd,
-                  icon: const Icon(Icons.add, size: 23),
+                  icon: Icon(Icons.add, size: 23),
                   label: Text(strings.newTask),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF087CF2),
@@ -100,7 +100,7 @@ class ProjectTasksView extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    textStyle: const TextStyle(
+                    textStyle: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
@@ -135,11 +135,21 @@ class ProjectTasksView extends StatelessWidget {
             children: [
               Text(
                 strings.tasks,
-                style: const TextStyle(fontSize: 21, color: Color(0xFF55545B)),
+                style: TextStyle(
+                  fontSize: 21,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
               const Spacer(),
-              Text('${tasks.length}', style: const TextStyle(color: mutedText)),
-              IconButton(onPressed: onAdd, icon: const Icon(Icons.add)),
+              Text(
+                '${tasks.length}',
+                style: TextStyle(color: appMutedText(context)),
+              ),
+              IconButton(
+                onPressed: onAdd,
+                icon: Icon(Icons.add),
+                tooltip: strings.newTask,
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -147,7 +157,7 @@ class ProjectTasksView extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 7),
               child: Material(
-                color: Colors.white,
+                color: appSurfaceColor(context),
                 borderRadius: BorderRadius.circular(22),
                 child: ListTile(
                   onTap: () => onOpen(row),
@@ -344,7 +354,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
           context: context,
           isScrollControlled: true,
           constraints: const BoxConstraints(maxWidth: 430),
-          backgroundColor: pageColor,
+          backgroundColor: appPageColor(context),
           builder: (_) => TaskCaptureSheet(
             projectId: task.projectId,
             task: task,
@@ -381,7 +391,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
             context: context,
             isScrollControlled: true,
             constraints: const BoxConstraints(maxWidth: 430),
-            backgroundColor: pageColor,
+            backgroundColor: appPageColor(context),
             builder: (_) => EventEditorSheet(
               organization: widget.organization,
               event: event,
@@ -516,7 +526,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                 controller: titleController,
                 autofocus: true,
                 textCapitalization: TextCapitalization.sentences,
-                style: const TextStyle(fontSize: 23),
+                style: TextStyle(fontSize: 23),
                 decoration: InputDecoration(
                   hintText: strings.taskTitleHint,
                   errorText: showTitleError ? strings.nameRequired : null,
@@ -542,7 +552,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                   padding: const EdgeInsetsDirectional.only(bottom: 10),
                   child: Text(
                     strings.occurrenceDateTitleOnly,
-                    style: const TextStyle(color: mutedText),
+                    style: TextStyle(color: appMutedText(context)),
                   ),
                 ),
               if (widget.task != null && widget.task!.parentTaskId == null) ...[
@@ -574,7 +584,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         widget.parentTaskId == null &&
                         widget.task?.parentTaskId == null)
                       ActionChip(
-                        avatar: const Icon(Icons.folder_outlined, size: 18),
+                        avatar: Icon(Icons.folder_outlined, size: 18),
                         label: Text(
                           widget.organization.folders
                                   .where((folder) => folder.id == folderId)
@@ -595,7 +605,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         },
                       ),
                     ActionChip(
-                      avatar: const Icon(Icons.sell_outlined, size: 18),
+                      avatar: Icon(Icons.sell_outlined, size: 18),
                       label: Text(
                         tagIds.isEmpty
                             ? strings.tags
@@ -615,7 +625,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                     ),
                     if (widget.occurrence == null) ...[
                       ActionChip(
-                        avatar: const Icon(Icons.circle_outlined, size: 18),
+                        avatar: Icon(Icons.circle_outlined, size: 18),
                         label: Text(statusLabel(strings, status)),
                         onPressed: () async {
                           final value = await showModalBottomSheet<TaskStatus>(
@@ -637,7 +647,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         },
                       ),
                       ActionChip(
-                        avatar: const Icon(Icons.flag_outlined, size: 18),
+                        avatar: Icon(Icons.flag_outlined, size: 18),
                         label: Text(priorityLabel(strings, priority)),
                         onPressed: () async {
                           final value =
@@ -663,10 +673,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                       ),
                     ],
                     ActionChip(
-                      avatar: const Icon(
-                        Icons.calendar_today_outlined,
-                        size: 18,
-                      ),
+                      avatar: Icon(Icons.calendar_today_outlined, size: 18),
                       label: Text(
                         dueDate == null
                             ? strings.taskDate
@@ -698,7 +705,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         dueDate != null &&
                         canRepeat)
                       ActionChip(
-                        avatar: const Icon(Icons.repeat, size: 18),
+                        avatar: Icon(Icons.repeat, size: 18),
                         label: Text(repeatRuleLabel(strings, recurrenceRule)),
                         onPressed: () async {
                           final selected = await showRepeatRulePicker(
@@ -713,7 +720,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                       ),
                     if (widget.occurrence == null && dueDate != null)
                       ActionChip(
-                        avatar: const Icon(Icons.schedule, size: 18),
+                        avatar: Icon(Icons.schedule, size: 18),
                         label: Text(dueTime ?? strings.taskTime),
                         onPressed: () async {
                           final time = await showTimePicker(
@@ -737,7 +744,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         dueDate != null &&
                         widget.organization.reminders != null)
                       ActionChip(
-                        avatar: const Icon(Icons.alarm_outlined, size: 18),
+                        avatar: Icon(Icons.alarm_outlined, size: 18),
                         label: Text(
                           reminderOffsetsMinutes.isEmpty
                               ? strings.reminders
@@ -774,7 +781,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                 alignment: AlignmentDirectional.centerEnd,
                 child: IconButton.filled(
                   onPressed: saving ? null : save,
-                  icon: const Icon(Icons.arrow_upward),
+                  icon: Icon(Icons.arrow_upward),
                   style: IconButton.styleFrom(backgroundColor: brandBlue),
                   tooltip: strings.save,
                 ),
@@ -797,7 +804,7 @@ class _SubtasksSection extends StatelessWidget {
         context: context,
         isScrollControlled: true,
         constraints: const BoxConstraints(maxWidth: 430),
-        backgroundColor: pageColor,
+        backgroundColor: appPageColor(context),
         builder: (_) => TaskCaptureSheet(
           projectId: parent.projectId,
           parentTaskId: task == null ? parent.id : null,
@@ -824,20 +831,17 @@ class _SubtasksSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.check_box_outlined, color: Color(0xFF39A96B)),
+              Icon(Icons.check_box_outlined, color: Color(0xFF39A96B)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   strings.subtasks,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 17,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
                 ),
               ),
               Text(
                 '${children.where((task) => task.isDone).length}/${children.length}',
-                style: const TextStyle(color: mutedText),
+                style: TextStyle(color: appMutedText(context)),
               ),
             ],
           ),
@@ -847,7 +851,7 @@ class _SubtasksSection extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 strings.noSubtasks,
-                style: const TextStyle(color: mutedText),
+                style: TextStyle(color: appMutedText(context)),
               ),
             ),
           for (final child in children)
@@ -869,7 +873,7 @@ class _SubtasksSection extends StatelessWidget {
             ),
           OutlinedButton.icon(
             onPressed: () => openEditor(context),
-            icon: const Icon(Icons.add),
+            icon: Icon(Icons.add),
             label: Text(strings.addSubtask),
           ),
         ],
@@ -911,9 +915,7 @@ class _TaskMetadata extends StatelessWidget {
         '${AppDatePresentation.formatShortDate(context, DateTime.parse(task.dueDate!))}${task.dueTime == null ? '' : ' ${task.dueTime}'}',
       if (task.priority != TaskPriority.none)
         priorityLabel(strings, task.priority),
-      if (task.status == TaskStatus.inProgress ||
-          task.status == TaskStatus.skipped)
-        statusLabel(strings, task.status),
+      statusLabel(strings, task.status),
       ?folderName,
       ...tagNames,
     ];
@@ -922,7 +924,7 @@ class _TaskMetadata extends StatelessWidget {
       padding: const EdgeInsets.only(top: 4),
       child: Text(
         values.join('  ·  '),
-        style: const TextStyle(color: mutedText, fontSize: 12),
+        style: TextStyle(color: appMutedText(context), fontSize: 12),
       ),
     );
   }

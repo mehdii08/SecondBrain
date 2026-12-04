@@ -1045,6 +1045,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jalaliCalendar => 'Jalali';
 
   @override
+  String get appearanceAccessibility => 'Appearance & accessibility';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get systemTheme => 'Use device setting';
+
+  @override
+  String get lightTheme => 'Light';
+
+  @override
+  String get darkTheme => 'Dark';
+
+  @override
+  String get textSize => 'Text size';
+
+  @override
+  String get standardTextSize => 'Standard';
+
+  @override
+  String get largeTextSize => 'Large';
+
+  @override
+  String get largestTextSize => 'Largest';
+
+  @override
   String get backupAndRestore => 'Backup and restore';
 
   @override

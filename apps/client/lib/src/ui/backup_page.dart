@@ -34,7 +34,7 @@ class _BackupPageState extends State<BackupPage> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       body: SafeArea(
         child: Column(
           children: [
@@ -44,13 +44,13 @@ class _BackupPageState extends State<BackupPage> {
                 children: [
                   IconButton(
                     onPressed: busy ? null : () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back),
+                    icon: Icon(Icons.arrow_back),
                     tooltip: strings.back,
                   ),
                   Expanded(
                     child: Text(
                       strings.backupAndRestore,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w500,
                       ),
@@ -67,18 +67,18 @@ class _BackupPageState extends State<BackupPage> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: appSurfaceColor(context),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.info_outline, color: brandBlue),
+                        Icon(Icons.info_outline, color: brandBlue),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             strings.backupEncryptionNotice,
-                            style: const TextStyle(color: mutedText),
+                            style: TextStyle(color: appMutedText(context)),
                           ),
                         ),
                       ],
@@ -103,7 +103,7 @@ class _BackupPageState extends State<BackupPage> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: appSurfaceColor(context),
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Column(
@@ -111,12 +111,12 @@ class _BackupPageState extends State<BackupPage> {
                       children: [
                         Text(
                           strings.latestBackup,
-                          style: const TextStyle(fontWeight: FontWeight.w500),
+                          style: TextStyle(fontWeight: FontWeight.w500),
                         ),
                         const SizedBox(height: 5),
                         Text(
                           _backupDate(widget.settings.lastBackupAt, strings),
-                          style: const TextStyle(color: mutedText),
+                          style: TextStyle(color: appMutedText(context)),
                         ),
                       ],
                     ),
@@ -247,10 +247,7 @@ class _BackupPageState extends State<BackupPage> {
                       _InfoRow(label, '${archive.counts[key] ?? 0}'),
                     if (warning != null) ...[
                       const SizedBox(height: 12),
-                      Text(
-                        warning,
-                        style: const TextStyle(color: Color(0xFFB63C34)),
-                      ),
+                      Text(warning, style: TextStyle(color: Color(0xFFB63C34))),
                     ],
                   ],
                 ),
@@ -339,7 +336,7 @@ class _ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: appSurfaceColor(context),
     borderRadius: BorderRadius.circular(18),
     child: ListTile(
       enabled: onTap != null,
@@ -347,7 +344,7 @@ class _ActionCard extends StatelessWidget {
       leading: Icon(icon, color: brandBlue),
       title: Text(title),
       subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: Icon(Icons.chevron_right),
       onTap: onTap,
     ),
   );
@@ -367,7 +364,7 @@ class _InfoRow extends StatelessWidget {
       children: [
         Expanded(child: Text(label)),
         const SizedBox(width: 8),
-        Text(value, style: const TextStyle(color: mutedText)),
+        Text(value, style: TextStyle(color: appMutedText(context))),
       ],
     ),
   );

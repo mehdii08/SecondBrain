@@ -219,7 +219,7 @@ class _CalendarPageState extends State<CalendarPage> {
   }) => showModalBottomSheet<String>(
     context: sheetContext,
     constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
+    backgroundColor: appPageColor(context),
     builder: (context) => SafeArea(
       top: false,
       child: Column(
@@ -230,7 +230,7 @@ class _CalendarPageState extends State<CalendarPage> {
             ListTile(
               title: Text(label),
               trailing: selected == value
-                  ? const Icon(Icons.check, color: brandBlue)
+                  ? Icon(Icons.check, color: brandBlue)
                   : null,
               onTap: () => Navigator.pop(context, value),
             ),
@@ -269,7 +269,7 @@ class _CalendarPageState extends State<CalendarPage> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
           Future<void> pickProject() async {
@@ -347,7 +347,7 @@ class _CalendarPageState extends State<CalendarPage> {
           }) => ListTile(
             title: Text(title),
             subtitle: Text(value),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: Icon(Icons.chevron_right),
             onTap: onTap,
           );
 
@@ -429,7 +429,7 @@ class _CalendarPageState extends State<CalendarPage> {
         context: context,
         isScrollControlled: true,
         constraints: const BoxConstraints(maxWidth: 430),
-        backgroundColor: pageColor,
+        backgroundColor: appPageColor(context),
         builder: (_) => TaskCaptureSheet(
           projectId: widget.projectId,
           organization: widget.organization,
@@ -440,7 +440,7 @@ class _CalendarPageState extends State<CalendarPage> {
         context: context,
         isScrollControlled: true,
         constraints: const BoxConstraints(maxWidth: 430),
-        backgroundColor: pageColor,
+        backgroundColor: appPageColor(context),
         builder: (_) => EventEditorSheet(
           organization: widget.organization,
           initialDate: _selectedDate,
@@ -471,7 +471,7 @@ class _CalendarPageState extends State<CalendarPage> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (_) => TaskCaptureSheet(
         projectId: task.projectId,
         organization: widget.organization,
@@ -502,7 +502,7 @@ class _CalendarPageState extends State<CalendarPage> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (_) => EventEditorSheet(
         organization: widget.organization,
         event: event,
@@ -539,18 +539,19 @@ class _CalendarPageState extends State<CalendarPage> {
       );
       return Scaffold(
         appBar: AppBar(
-          backgroundColor: pageColor,
+          backgroundColor: appPageColor(context),
           leading: widget.projectId == null
               ? null
               : IconButton(
-                  icon: const Icon(Icons.arrow_back),
+                  icon: Icon(Icons.arrow_back),
                   onPressed: () => Navigator.pop(context),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 ),
           title: Text(widget.title ?? strings.calendar),
           actions: [
             IconButton(
               tooltip: strings.goToNow,
-              icon: const Icon(Icons.event_available_outlined),
+              icon: Icon(Icons.event_available_outlined),
               onPressed: _goToNow,
             ),
             IconButton(
@@ -582,14 +583,14 @@ class _CalendarPageState extends State<CalendarPage> {
                     child: Row(
                       children: [
                         Expanded(child: Text(_viewLabel(strings, view))),
-                        if (_view == view) const Icon(Icons.check, size: 18),
+                        if (_view == view) Icon(Icons.check, size: 18),
                       ],
                     ),
                   ),
               ],
             ),
             PopupMenuButton<String>(
-              icon: const Icon(Icons.add, size: 31),
+              icon: Icon(Icons.add, size: 31),
               onSelected: (type) => _create(context, type),
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'task', child: Text(strings.newTask)),
@@ -727,7 +728,7 @@ class _CalendarPageState extends State<CalendarPage> {
                 child: Text(
                   '$shortMonth\n${monthYear.last}',
                   maxLines: 2,
-                  style: const TextStyle(fontSize: 10, color: mutedText),
+                  style: TextStyle(fontSize: 10, color: appMutedText(context)),
                 ),
               ),
             ),
@@ -821,10 +822,7 @@ class _CalendarPageState extends State<CalendarPage> {
               alignment: AlignmentDirectional.topStart,
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(start: 10, top: 8),
-                child: Text(
-                  strings.allDay,
-                  style: const TextStyle(fontSize: 10),
-                ),
+                child: Text(strings.allDay, style: TextStyle(fontSize: 10)),
               ),
             ),
           ),
@@ -885,7 +883,10 @@ class _CalendarPageState extends State<CalendarPage> {
                         localizations.formatTimeOfDay(
                           TimeOfDay(hour: hour % 24, minute: 0),
                         ),
-                        style: const TextStyle(fontSize: 11, color: mutedText),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: appMutedText(context),
+                        ),
                       ),
                     ),
                   if (showNow && nowTop >= 0 && nowTop <= totalHeight)
@@ -906,10 +907,7 @@ class _CalendarPageState extends State<CalendarPage> {
                             localizations.formatTimeOfDay(
                               TimeOfDay.fromDateTime(now),
                             ),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 10),
                           ),
                         ),
                       ),
@@ -1074,20 +1072,19 @@ class _CalendarPageState extends State<CalendarPage> {
             children: [
               IconButton(
                 onPressed: () => _shift(-1),
-                icon: const Icon(Icons.chevron_left),
+                icon: Icon(Icons.chevron_left),
+                tooltip: localizations.previousMonthTooltip,
               ),
               Expanded(
                 child: Text(
                   AppDatePresentation.formatMonthYear(context, month),
-                  style: const TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontSize: 23, fontWeight: FontWeight.w500),
                 ),
               ),
               IconButton(
                 onPressed: () => _shift(1),
-                icon: const Icon(Icons.chevron_right),
+                icon: Icon(Icons.chevron_right),
+                tooltip: localizations.nextMonthTooltip,
               ),
             ],
           ),
@@ -1103,7 +1100,10 @@ class _CalendarPageState extends State<CalendarPage> {
                             .add(Duration(days: i))
                             .weekday) %
                         7],
-                    style: const TextStyle(fontSize: 10, color: mutedText),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: appMutedText(context),
+                    ),
                   ),
                 ),
               ),
@@ -1114,7 +1114,7 @@ class _CalendarPageState extends State<CalendarPage> {
             padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 4),
             child: Text(
               AppDatePresentation.formatMonthYear(context, shownMonth),
-              style: const TextStyle(fontSize: 20),
+              style: TextStyle(fontSize: 20),
             ),
           ),
           _monthGrid(context, shownMonth, col),
@@ -1218,7 +1218,7 @@ class _CalendarPageState extends State<CalendarPage> {
                   item.$1,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 9),
+                  style: TextStyle(fontSize: 9),
                 ),
               ),
           ],
@@ -1257,7 +1257,7 @@ class _DateCircle extends StatelessWidget {
         color: selected
             ? Colors.white
             : muted
-            ? mutedText
+            ? appMutedText(context)
             : null,
       ),
     ),
@@ -1289,7 +1289,7 @@ class _CalendarPill extends StatelessWidget {
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 10),
+        style: TextStyle(fontSize: 10),
       ),
     ),
   );

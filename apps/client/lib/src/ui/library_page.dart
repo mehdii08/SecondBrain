@@ -52,7 +52,7 @@ class _LibraryPageState extends State<LibraryPage> {
           kind: _entries(strings, kind: kind).length,
       };
       return Scaffold(
-        backgroundColor: pageColor,
+        backgroundColor: appPageColor(context),
         body: SafeArea(
           child: Column(
             children: [
@@ -62,13 +62,13 @@ class _LibraryPageState extends State<LibraryPage> {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.arrow_back),
+                      icon: Icon(Icons.arrow_back),
                       tooltip: strings.back,
                     ),
                     Expanded(
                       child: Text(
                         strings.library,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w500,
                         ),
@@ -84,11 +84,11 @@ class _LibraryPageState extends State<LibraryPage> {
                     ),
                     IconButton(
                       onPressed: _openFilters,
-                      icon: const Icon(Icons.filter_list),
+                      icon: Icon(Icons.filter_list),
                       tooltip: strings.libraryFilters,
                     ),
                     PopupMenuButton<_LibraryKind>(
-                      icon: const Icon(Icons.add, size: 30),
+                      icon: Icon(Icons.add, size: 30),
                       tooltip: strings.add,
                       onSelected: _createItem,
                       itemBuilder: (_) => [
@@ -118,7 +118,7 @@ class _LibraryPageState extends State<LibraryPage> {
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       hintText: strings.searchLibrary,
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: Icon(Icons.search),
                       suffixIcon: searchController.text.isEmpty
                           ? null
                           : IconButton(
@@ -126,10 +126,10 @@ class _LibraryPageState extends State<LibraryPage> {
                                 searchController.clear();
                                 setState(() {});
                               },
-                              icon: const Icon(Icons.cancel_outlined),
+                              icon: Icon(Icons.cancel_outlined),
                             ),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: appSurfaceColor(context),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide.none,
@@ -303,13 +303,13 @@ class _LibraryPageState extends State<LibraryPage> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
       children: [
         ActionChip(
-          avatar: const Icon(Icons.crop_portrait_outlined, size: 17),
+          avatar: Icon(Icons.crop_portrait_outlined, size: 17),
           label: Text(_selectedProjectLabel(strings)),
           onPressed: _openFilters,
         ),
         const SizedBox(width: 8),
         ActionChip(
-          avatar: const Icon(Icons.dashboard_outlined, size: 17),
+          avatar: Icon(Icons.dashboard_outlined, size: 17),
           label: Text(_selectedAreaLabel(strings)),
           onPressed: _openFilters,
         ),
@@ -346,7 +346,7 @@ class _LibraryPageState extends State<LibraryPage> {
                           const SizedBox(width: 5),
                           Text(
                             '${counts[kind] ?? 0}',
-                            style: const TextStyle(color: mutedText),
+                            style: TextStyle(color: appMutedText(context)),
                           ),
                         ],
                       ),
@@ -363,7 +363,7 @@ class _LibraryPageState extends State<LibraryPage> {
             ),
           PopupMenuButton<_LibrarySort>(
             tooltip: strings.sortBy,
-            icon: const Icon(Icons.sort),
+            icon: Icon(Icons.sort),
             initialValue: sort,
             onSelected: (value) => setState(() => sort = value),
             itemBuilder: (_) => [
@@ -392,7 +392,7 @@ class _LibraryPageState extends State<LibraryPage> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (_) => _LibraryFilterSheet(
         organization: widget.organization,
         selection: _LibraryFilterSelection(
@@ -679,12 +679,12 @@ class _FilterOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     dense: true,
-    tileColor: Colors.white,
+    tileColor: appSurfaceColor(context),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     leading: icon == null ? null : Icon(icon, color: brandBlue),
     title: Text(title),
     subtitle: subtitle == null ? null : Text(subtitle!),
-    trailing: selected ? const Icon(Icons.check, color: brandBlue) : null,
+    trailing: selected ? Icon(Icons.check, color: brandBlue) : null,
     onTap: onTap,
   );
 }
@@ -750,7 +750,7 @@ class _LibraryResultCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: 8),
       child: Material(
-        color: Colors.white,
+        color: appSurfaceColor(context),
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
@@ -770,7 +770,7 @@ class _LibraryResultCard extends StatelessWidget {
                         entry.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
                         ),
@@ -781,8 +781,8 @@ class _LibraryResultCard extends StatelessWidget {
                           entry.preview,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: mutedText,
+                          style: TextStyle(
+                            color: appMutedText(context),
                             fontSize: 12,
                           ),
                         ),
@@ -792,14 +792,14 @@ class _LibraryResultCard extends StatelessWidget {
                         '$type · $location',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: brandBlue, fontSize: 11),
+                        style: TextStyle(color: brandBlue, fontSize: 11),
                       ),
                       if (tagNames.isNotEmpty)
                         Text(
                           tagNames,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Color(0xFF8155A5),
                             fontSize: 11,
                           ),
@@ -811,7 +811,7 @@ class _LibraryResultCard extends StatelessWidget {
                   IconButton(
                     onPressed: onEditLink,
                     tooltip: strings.edit,
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: Icon(Icons.edit_outlined),
                   ),
               ],
             ),
@@ -830,7 +830,7 @@ class _LibraryResultCard extends StatelessWidget {
           width: 76,
           height: 66,
           child: storage == null
-              ? const Icon(Icons.insert_drive_file_outlined)
+              ? Icon(Icons.insert_drive_file_outlined)
               : AttachmentThumbnail(attachment: entry.file, storage: storage),
         ),
       );
@@ -860,7 +860,7 @@ class _LibraryResultCard extends StatelessWidget {
         color: const Color(0xFFFFF1D8),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const Icon(Icons.sticky_note_2_outlined, color: Color(0xFFB08030)),
+      child: Icon(Icons.sticky_note_2_outlined, color: Color(0xFFB08030)),
     );
   }
 
@@ -893,12 +893,12 @@ class _LibraryEmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: mutedText),
+            style: TextStyle(color: appMutedText(context)),
           ),
           const SizedBox(height: 14),
           FilledButton.icon(
             onPressed: onCreate,
-            icon: const Icon(Icons.add),
+            icon: Icon(Icons.add),
             label: Text(createLabel),
             style: FilledButton.styleFrom(backgroundColor: brandBlue),
           ),

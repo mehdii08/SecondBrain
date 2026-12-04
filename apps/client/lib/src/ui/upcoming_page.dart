@@ -35,7 +35,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
   }) => showModalBottomSheet<String?>(
     context: context,
     constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
+    backgroundColor: appPageColor(context),
     builder: (sheetContext) => SafeArea(
       top: false,
       child: Column(
@@ -49,7 +49,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
             ListTile(
               title: Text(label),
               trailing: selected == value
-                  ? const Icon(Icons.check, color: brandBlue)
+                  ? Icon(Icons.check, color: brandBlue)
                   : null,
               onTap: () => Navigator.pop(sheetContext, value ?? '__all__'),
             ),
@@ -145,7 +145,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (_) => TaskCaptureSheet(
         projectId: task.projectId,
         task: task,
@@ -159,7 +159,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
     context: context,
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
+    backgroundColor: appPageColor(context),
     builder: (_) =>
         TaskCaptureSheet(projectId: null, organization: widget.organization),
   );
@@ -184,7 +184,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (_) => EventEditorSheet(
         organization: widget.organization,
         event: event,
@@ -354,11 +354,13 @@ class _UpcomingPageState extends State<UpcomingPage> {
                   const Spacer(),
                   IconButton(
                     onPressed: () => setState(() => searching = !searching),
-                    icon: const Icon(Icons.search),
+                    icon: Icon(Icons.search),
+                    tooltip: strings.search,
                   ),
                   IconButton(
                     onPressed: addTask,
-                    icon: const Icon(Icons.add, size: 29),
+                    icon: Icon(Icons.add, size: 29),
+                    tooltip: strings.newTask,
                   ),
                   IconButton(
                     tooltip: strings.clearFilters,
@@ -369,7 +371,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
                       typeFilter = _UpcomingTypeFilter.all;
                       query = '';
                     }),
-                    icon: const Icon(Icons.tune),
+                    icon: Icon(Icons.tune),
                   ),
                 ],
               ),
@@ -380,10 +382,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
                 children: [
                   Text(
                     strings.upcoming,
-                    style: const TextStyle(
-                      fontSize: 27,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: TextStyle(fontSize: 27, fontWeight: FontWeight.w500),
                   ),
                   if (searching) ...[
                     const SizedBox(height: 12),
@@ -391,9 +390,9 @@ class _UpcomingPageState extends State<UpcomingPage> {
                       autofocus: true,
                       decoration: InputDecoration(
                         hintText: strings.search,
-                        prefixIcon: const Icon(Icons.search),
+                        prefixIcon: Icon(Icons.search),
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: appSurfaceColor(context),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(18),
                           borderSide: BorderSide.none,
@@ -454,7 +453,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
                               ? strings.noMatchingUpcoming
                               : strings.noUpcoming,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: mutedText),
+                          style: TextStyle(color: appMutedText(context)),
                         ),
                       ),
                     ),
@@ -471,9 +470,9 @@ class _UpcomingPageState extends State<UpcomingPage> {
                           Expanded(
                             child: Text(
                               heading,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 20,
-                                color: Color(0xFF55545B),
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ),
@@ -572,7 +571,7 @@ class _UpcomingTaskTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 7),
       child: Material(
-        color: Colors.white,
+        color: appSurfaceColor(context),
         borderRadius: BorderRadius.circular(22),
         child: ListTile(
           onTap: onOpen,
@@ -584,15 +583,16 @@ class _UpcomingTaskTile extends StatelessWidget {
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text(statusLabel(strings, occurrence.status)),
               if (task.dueTime != null) Text(task.dueTime!),
               if (task.priority != TaskPriority.none)
                 Text(
                   priorityLabel(strings, task.priority),
-                  style: const TextStyle(color: mutedText),
+                  style: TextStyle(color: appMutedText(context)),
                 ),
               Text(
                 project?.name ?? strings.inbox,
-                style: const TextStyle(color: brandBlue),
+                style: TextStyle(color: brandBlue),
               ),
             ],
           ),
@@ -623,7 +623,7 @@ class _UpcomingEventTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 7),
       child: Material(
-        color: Colors.white,
+        color: appSurfaceColor(context),
         borderRadius: BorderRadius.circular(22),
         child: ListTile(
           onTap: onOpen,
@@ -642,7 +642,7 @@ class _UpcomingEventTile extends StatelessWidget {
               Text(schedule),
               Text(
                 project?.name ?? strings.inbox,
-                style: const TextStyle(color: brandBlue),
+                style: TextStyle(color: brandBlue),
               ),
             ],
           ),

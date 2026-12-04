@@ -15,6 +15,16 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Switch calendar display back and confirm due dates, event times, reminders, and repeat dates are unchanged
 - [ ] Review Jalali date selection and Calendar navigation at month/year boundaries
 - [ ] Export/restore with Jalali selected and confirm the display preference is preserved
+- [ ] Follow the device theme by default, then switch to Light and Dark manually
+- [ ] Reopen the app and confirm the selected theme persists
+- [ ] Change text size to Large and Largest and confirm the layout remains usable across tabs and sheets
+- [ ] Confirm app text size combines with the device's text-size setting
+- [ ] Navigate the main tabs with a keyboard and confirm focus follows the visible reading order
+- [ ] Use a screen reader on each home tab and confirm its localized name and selected state are announced
+- [ ] Confirm task status is understandable from visible text and screen-reader labels without relying on color
+- [ ] Export/restore a backup and confirm theme and text-size preferences are preserved
+- [ ] Restore an older backup and confirm system theme and standard text size are used when preferences are absent
+- [ ] Review light/dark settings and accessible task-status cues in Persian right-to-left layout
 - [ ] Data remains separate between Android and web installations
 
 ## Areas and Projects

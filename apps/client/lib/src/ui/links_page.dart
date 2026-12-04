@@ -23,7 +23,7 @@ Future<void> showLinkEditor(
   isScrollControlled: true,
   useSafeArea: true,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   builder: (_) => _LinkEditorSheet(
     organization: organization,
     link: link,
@@ -61,15 +61,18 @@ class LinksListView extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 12),
               child: Text(
                 heading,
-                style: const TextStyle(fontSize: 21, color: Color(0xFF55545B)),
+                style: TextStyle(fontSize: 21, color: Color(0xFF55545B)),
               ),
             ),
             const Spacer(),
-            Text('${links.length}', style: const TextStyle(color: mutedText)),
+            Text(
+              '${links.length}',
+              style: TextStyle(color: appMutedText(context)),
+            ),
             IconButton(
               onPressed: onAdd,
               tooltip: strings.addLink,
-              icon: const Icon(Icons.add),
+              icon: Icon(Icons.add),
             ),
           ],
         ),
@@ -81,7 +84,7 @@ class LinksListView extends StatelessWidget {
               child: Text(
                 emptyMessage,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: mutedText),
+                style: TextStyle(color: appMutedText(context)),
               ),
             ),
           )
@@ -106,7 +109,7 @@ class _SavedLinkCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return Material(
-      color: Colors.white,
+      color: appSurfaceColor(context),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -126,14 +129,17 @@ class _SavedLinkCard extends StatelessWidget {
                       link.displayTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 15),
+                      style: TextStyle(fontSize: 15),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       link.host,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: mutedText, fontSize: 12),
+                      style: TextStyle(
+                        color: appMutedText(context),
+                        fontSize: 12,
+                      ),
                     ),
                     if (link.folderId case final folderId?)
                       if (organization.folders
@@ -147,8 +153,8 @@ class _SavedLinkCard extends StatelessWidget {
                             folderName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: mutedText,
+                            style: TextStyle(
+                              color: appMutedText(context),
                               fontSize: 12,
                             ),
                           ),
@@ -161,7 +167,10 @@ class _SavedLinkCard extends StatelessWidget {
                             .join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: mutedText, fontSize: 12),
+                        style: TextStyle(
+                          color: appMutedText(context),
+                          fontSize: 12,
+                        ),
                       ),
                     if (link.displayDescription case final description?) ...[
                       const SizedBox(height: 4),
@@ -169,7 +178,10 @@ class _SavedLinkCard extends StatelessWidget {
                         description,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: mutedText, fontSize: 12),
+                        style: TextStyle(
+                          color: appMutedText(context),
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ],
@@ -180,7 +192,7 @@ class _SavedLinkCard extends StatelessWidget {
                 onSelected: (action) =>
                     _handleLinkAction(context, action, link, organization),
                 itemBuilder: (context) => _linkActions(context),
-                icon: const Icon(Icons.more_vert, size: 20),
+                icon: Icon(Icons.more_vert, size: 20),
               ),
             ],
           ),
@@ -207,14 +219,14 @@ class _LinkThumbnail extends StatelessWidget {
           width: 96,
           height: 72,
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => _fallback(favicon),
+          errorBuilder: (_, _, _) => _fallback(context, favicon),
         ),
       );
     }
-    return _fallback(favicon);
+    return _fallback(context, favicon);
   }
 
-  Widget _fallback(String? favicon) => Container(
+  Widget _fallback(BuildContext context, String? favicon) => Container(
     width: 96,
     height: 72,
     decoration: BoxDecoration(
@@ -224,13 +236,13 @@ class _LinkThumbnail extends StatelessWidget {
     ),
     alignment: Alignment.center,
     child: favicon == null
-        ? const Icon(Icons.link, size: 28, color: mutedText)
+        ? Icon(Icons.link, size: 28, color: appMutedText(context))
         : Image.network(
             favicon,
             width: 28,
             height: 28,
             errorBuilder: (_, _, _) =>
-                const Icon(Icons.link, size: 28, color: mutedText),
+                Icon(Icons.link, size: 28, color: appMutedText(context)),
           ),
   );
 }
@@ -404,13 +416,15 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                    icon: Icon(Icons.close),
+                    tooltip: MaterialLocalizations.of(context)
+                        .closeButtonTooltip,
                   ),
                   Expanded(
                     child: Text(
                       widget.link == null ? strings.addLink : strings.editLink,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w500,
                       ),
@@ -418,6 +432,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
                   ),
                   IconButton.filled(
                     onPressed: _saving ? null : _save,
+                    tooltip: strings.save,
                     style: IconButton.styleFrom(backgroundColor: brandBlue),
                     icon: _saving
                         ? const SizedBox(
@@ -428,7 +443,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
                               color: Colors.white,
                             ),
                           )
-                        : const Icon(Icons.check, color: Colors.white),
+                        : Icon(Icons.check, color: Colors.white),
                   ),
                 ],
               ),
@@ -444,15 +459,18 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
                     ),
                     child: Text(
                       strings.linkUrl.toUpperCase(),
-                      style: const TextStyle(fontSize: 12, color: mutedText),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: appMutedText(context),
+                      ),
                     ),
                   ),
                   _FieldSurface(
                     child: Row(
                       children: [
-                        const Padding(
+                        Padding(
                           padding: EdgeInsetsDirectional.only(start: 14),
-                          child: Icon(Icons.link, color: mutedText),
+                          child: Icon(Icons.link, color: appMutedText(context)),
                         ),
                         Expanded(
                           child: TextFormField(
@@ -479,7 +497,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: TextButton.icon(
                             onPressed: _pasteUrl,
-                            icon: const Icon(Icons.content_paste, size: 18),
+                            icon: Icon(Icons.content_paste, size: 18),
                             label: Text(strings.paste),
                           ),
                         ),
@@ -494,7 +512,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
                           controller: _title,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.subject),
+                            prefixIcon: Icon(Icons.subject),
                             hintText: strings.titleOptional,
                             border: InputBorder.none,
                             contentPadding: const EdgeInsets.symmetric(
@@ -526,9 +544,9 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
                     Padding(
                       padding: const EdgeInsetsDirectional.only(top: 12),
                       child: Card(
-                        color: Colors.white,
+                        color: appSurfaceColor(context),
                         child: ListTile(
-                          leading: const Icon(Icons.folder_outlined),
+                          leading: Icon(Icons.folder_outlined),
                           title: Text(strings.folder),
                           trailing: Text(
                             folderId == null
@@ -540,20 +558,20 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
                                           .firstOrNull
                                           ?.name ??
                                       strings.projectRoot,
-                            style: const TextStyle(color: brandBlue),
+                            style: TextStyle(color: brandBlue),
                           ),
                           onTap: _chooseFolder,
                         ),
                       ),
                     ),
                   Card(
-                    color: Colors.white,
+                    color: appSurfaceColor(context),
                     child: ListTile(
-                      leading: const Icon(Icons.sell_outlined),
+                      leading: Icon(Icons.sell_outlined),
                       title: Text(strings.tags),
                       trailing: Text(
                         tagIds.isEmpty ? strings.select : '${tagIds.length}',
-                        style: const TextStyle(color: brandBlue),
+                        style: TextStyle(color: brandBlue),
                       ),
                       onTap: () async {
                         final selected = await showProjectTagPicker(
@@ -581,8 +599,8 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
                               _preview == null
                                   ? strings.linkPreviewOptional
                                   : strings.linkPreviewReady,
-                              style: const TextStyle(
-                                color: mutedText,
+                              style: TextStyle(
+                                color: appMutedText(context),
                                 fontSize: 12,
                               ),
                             ),
@@ -621,7 +639,7 @@ class _FieldSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: appSurfaceColor(context),
     borderRadius: BorderRadius.circular(22),
     child: child,
   );
@@ -661,7 +679,7 @@ Future<void> _showLinkActions(
   final action = await showModalBottomSheet<String>(
     context: context,
     constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
+    backgroundColor: appPageColor(context),
     builder: (sheetContext) => SafeArea(
       top: false,
       child: Column(

@@ -236,7 +236,7 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
     final years = [for (var year = first.year; year <= last.year; year++) year];
 
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: appSurfaceColor(context),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
         child: Padding(
@@ -248,13 +248,13 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   widget.helpText ?? localizations.datePickerHelpText,
-                  style: const TextStyle(color: mutedText),
+                  style: TextStyle(color: appMutedText(context)),
                 ),
               ),
               const SizedBox(height: 18),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(headerText, style: const TextStyle(fontSize: 28)),
+                child: Text(headerText, style: TextStyle(fontSize: 28)),
               ),
               const Divider(height: 26),
               Row(
@@ -266,7 +266,7 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
                             () => shownMonth = shownMonth.addMonths(-1),
                           )
                         : null,
-                    icon: const Icon(Icons.chevron_left),
+                    icon: Icon(Icons.chevron_left),
                   ),
                   Expanded(
                     child: choosingYear
@@ -307,8 +307,8 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
                                 setState(() => choosingYear = true),
                             child: Text(
                               '${_monthName(shownMonth, persian)} ${AppDatePresentation.localizeDigits(context, '${shownMonth.year}')}',
-                              style: const TextStyle(
-                                color: Colors.black87,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
                                 fontSize: 16,
                               ),
                             ),
@@ -321,7 +321,7 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
                             () => shownMonth = shownMonth.addMonths(1),
                           )
                         : null,
-                    icon: const Icon(Icons.chevron_right),
+                    icon: Icon(Icons.chevron_right),
                   ),
                 ],
               ),
@@ -332,7 +332,7 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
                       child: Center(
                         child: Text(
                           label,
-                          style: const TextStyle(color: mutedText),
+                          style: TextStyle(color: appMutedText(context)),
                         ),
                       ),
                     ),
@@ -414,9 +414,9 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
             AppDatePresentation.localizeDigits(context, '${jalaliDate.day}'),
             style: TextStyle(
               color: disabled
-                  ? mutedText.withValues(alpha: .35)
+                  ? appMutedText(context).withValues(alpha: .35)
                   : !sameMonth
-                  ? mutedText.withValues(alpha: .5)
+                  ? appMutedText(context).withValues(alpha: .5)
                   : isSelected
                   ? Colors.white
                   : null,

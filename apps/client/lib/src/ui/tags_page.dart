@@ -14,7 +14,7 @@ Future<List<String>?> showProjectTagPicker(
   context: context,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   builder: (_) => _TagPickerSheet(
     organization: organization,
     projectId: projectId,
@@ -129,20 +129,23 @@ class _TagPickerSheetState extends State<_TagPickerSheet> {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close),
+                      icon: Icon(Icons.close),
+                      tooltip: MaterialLocalizations.of(context)
+                          .closeButtonTooltip,
                     ),
                     Expanded(
                       child: Text(
                         strings.selectTags,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 18),
+                        style: TextStyle(fontSize: 18),
                       ),
                     ),
                     IconButton.filled(
                       onPressed: () =>
                           Navigator.pop(context, selected.toList()),
+                      tooltip: strings.save,
                       style: IconButton.styleFrom(backgroundColor: brandBlue),
-                      icon: const Icon(Icons.check, color: Colors.white),
+                      icon: Icon(Icons.check, color: Colors.white),
                     ),
                   ],
                 ),
@@ -247,7 +250,7 @@ class _TagPickerSheetState extends State<_TagPickerSheet> {
         if (candidates.isEmpty) return;
         final destination = await showModalBottomSheet<ProjectTag>(
           context: context,
-          backgroundColor: pageColor,
+          backgroundColor: appPageColor(context),
           builder: (sheetContext) => SafeArea(
             child: ListView(
               shrinkWrap: true,
@@ -340,12 +343,12 @@ class _TagSection extends StatelessWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
             child: Row(
               children: [
-                const Icon(Icons.sell_outlined, color: Color(0xFFA855F7)),
+                Icon(Icons.sell_outlined, color: Color(0xFFA855F7)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Color(0xFF67347C),
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
@@ -369,7 +372,7 @@ class _TagSection extends StatelessWidget {
           Container(
             margin: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 4),
             decoration: BoxDecoration(
-              color: pageColor,
+              color: appPageColor(context),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Column(
@@ -412,10 +415,10 @@ class _TagSection extends StatelessWidget {
                   ),
                 if (tags.isNotEmpty) const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.add, color: mutedText),
+                  leading: Icon(Icons.add, color: appMutedText(context)),
                   title: Text(
                     createLabel,
-                    style: const TextStyle(color: mutedText),
+                    style: TextStyle(color: appMutedText(context)),
                   ),
                   onTap: () => onCreate(projectId),
                 ),

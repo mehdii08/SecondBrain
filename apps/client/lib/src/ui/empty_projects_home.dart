@@ -31,16 +31,16 @@ class EmptyProjectsHome extends StatelessWidget {
               children: [
                 IconButton(
                   onPressed: onSettings,
-                  icon: const Icon(Icons.settings_outlined),
+                  icon: Icon(Icons.settings_outlined),
                   tooltip: strings.settings,
                 ),
                 IconButton(
                   onPressed: onLibrary,
-                  icon: const Icon(Icons.library_books_outlined),
+                  icon: Icon(Icons.library_books_outlined),
                   tooltip: strings.library,
                 ),
                 PopupMenuButton<String>(
-                  icon: const Icon(Icons.add, size: 31),
+                  icon: Icon(Icons.add, size: 31),
                   onSelected: (value) {
                     if (value == 'area') {
                       onCreateArea();
@@ -53,7 +53,7 @@ class EmptyProjectsHome extends StatelessWidget {
                       value: 'project',
                       child: Row(
                         children: [
-                          const Icon(Icons.crop_portrait_outlined),
+                          Icon(Icons.crop_portrait_outlined),
                           const SizedBox(width: 14),
                           Text(strings.project),
                         ],
@@ -63,7 +63,7 @@ class EmptyProjectsHome extends StatelessWidget {
                       value: 'area',
                       child: Row(
                         children: [
-                          const Icon(Icons.dashboard_outlined),
+                          Icon(Icons.dashboard_outlined),
                           const SizedBox(width: 14),
                           Text(strings.area),
                         ],
@@ -86,18 +86,18 @@ class EmptyProjectsHome extends StatelessWidget {
                   Text(
                     strings.welcomeTitle,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF111116),
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 7),
                   Text(
                     strings.welcomeDescription,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: mutedText,
+                    style: TextStyle(
+                      color: appMutedText(context),
                       fontSize: 14,
                       height: 1.55,
                     ),
@@ -105,7 +105,7 @@ class EmptyProjectsHome extends StatelessWidget {
                   const SizedBox(height: 17),
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: appSurfaceColor(context),
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: const Color(0xFFEDECF0)),
                     ),
@@ -133,7 +133,7 @@ class EmptyProjectsHome extends StatelessWidget {
                     height: 45,
                     child: FilledButton.icon(
                       onPressed: onCreateArea,
-                      icon: const Icon(Icons.add, size: 25),
+                      icon: Icon(Icons.add, size: 25),
                       label: Text(strings.createFirstArea),
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF0A84F7),
@@ -141,7 +141,7 @@ class EmptyProjectsHome extends StatelessWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(11),
                         ),
-                        textStyle: const TextStyle(
+                        textStyle: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -152,7 +152,10 @@ class EmptyProjectsHome extends StatelessWidget {
                   Text(
                     strings.startByCreatingArea,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: mutedText, fontSize: 13),
+                    style: TextStyle(
+                      color: appMutedText(context),
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
@@ -172,7 +175,7 @@ class _WelcomeIcon extends StatelessWidget {
     width: 88,
     height: 88,
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: appSurfaceColor(context),
       borderRadius: BorderRadius.circular(26),
       border: Border.all(color: const Color(0xFFF0EFF3)),
     ),
@@ -231,12 +234,12 @@ class _InfoRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 16)),
+              Text(title, style: TextStyle(fontSize: 16)),
               const SizedBox(height: 2),
               Text(
                 description,
-                style: const TextStyle(
-                  color: mutedText,
+                style: TextStyle(
+                  color: appMutedText(context),
                   fontSize: 14,
                   height: 1.45,
                 ),

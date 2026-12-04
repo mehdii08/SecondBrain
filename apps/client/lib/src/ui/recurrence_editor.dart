@@ -21,7 +21,7 @@ Future<RecurrenceEditScope?> showRecurrenceScopePicker(
 }) => showModalBottomSheet<RecurrenceEditScope>(
   context: context,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   builder: (sheetContext) {
     final strings = AppLocalizations.of(sheetContext);
     return SafeArea(
@@ -37,14 +37,14 @@ Future<RecurrenceEditScope?> showRecurrenceScopePicker(
           ),
           if (canChooseOccurrence)
             ListTile(
-              leading: const Icon(Icons.event_outlined),
+              leading: Icon(Icons.event_outlined),
               title: Text(strings.thisOccurrence),
               subtitle: Text(strings.thisOccurrenceDescription),
               onTap: () =>
                   Navigator.pop(sheetContext, RecurrenceEditScope.occurrence),
             ),
           ListTile(
-            leading: const Icon(Icons.repeat),
+            leading: Icon(Icons.repeat),
             title: Text(strings.entireSeries),
             subtitle: Text(strings.entireSeriesDescription),
             onTap: () =>
@@ -90,7 +90,7 @@ Future<RepeatSelection?> showRepeatRulePicker(
   context: context,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   builder: (context) => _RepeatOptionsSheet(
     current: current,
     allowCompletionDate: allowCompletionDate,
@@ -182,7 +182,7 @@ class _RepeatOptionsSheet extends StatelessWidget {
                     ListTile(
                       title: Text(label),
                       trailing: _sameRule(current, rule)
-                          ? const Icon(Icons.check, color: brandBlue)
+                          ? Icon(Icons.check, color: brandBlue)
                           : null,
                       onTap: () =>
                           Navigator.pop(context, RepeatSelection(rule)),
@@ -190,15 +190,15 @@ class _RepeatOptionsSheet extends StatelessWidget {
                   ListTile(
                     title: Text(
                       strings.customRepeat,
-                      style: const TextStyle(color: brandBlue),
+                      style: TextStyle(color: brandBlue),
                     ),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: Icon(Icons.chevron_right),
                     onTap: () async {
                       final result = await showModalBottomSheet<RecurrenceRule>(
                         context: context,
                         isScrollControlled: true,
                         constraints: const BoxConstraints(maxWidth: 430),
-                        backgroundColor: pageColor,
+                        backgroundColor: appPageColor(context),
                         builder: (context) => _CustomRepeatSheet(
                           current: current?.pattern == RecurrencePattern.custom
                               ? current!
@@ -324,7 +324,7 @@ class _CustomRepeatSheetState extends State<_CustomRepeatSheet> {
               const SizedBox(height: 16),
               Text(
                 strings.frequency,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               Row(
@@ -387,7 +387,7 @@ class _CustomRepeatSheetState extends State<_CustomRepeatSheet> {
                     unit: unit,
                   ),
                 ),
-                style: const TextStyle(color: mutedText),
+                style: TextStyle(color: appMutedText(context)),
               ),
             ],
           ),

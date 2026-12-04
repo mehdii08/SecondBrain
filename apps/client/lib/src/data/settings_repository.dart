@@ -15,11 +15,19 @@ abstract interface class CalendarSettingsRepository {
   Future<void> saveCalendarSystem(String calendarSystem);
 }
 
+abstract interface class AppearanceSettingsRepository {
+  Future<String?> loadThemeMode();
+  Future<void> saveThemeMode(String themeMode);
+  Future<double?> loadTextScale();
+  Future<void> saveTextScale(double textScale);
+}
+
 class SembastSettingsRepository
     implements
         SettingsRepository,
         BackupSettingsRepository,
-        CalendarSettingsRepository {
+        CalendarSettingsRepository,
+        AppearanceSettingsRepository {
   SembastSettingsRepository(this.database);
 
   final Database database;
@@ -66,5 +74,32 @@ class SembastSettingsRepository
     final record = _settings.record('preferences');
     final values = await record.get(database) ?? <String, Object?>{};
     await record.put(database, {...values, 'calendarSystem': calendarSystem});
+  }
+
+  @override
+  Future<String?> loadThemeMode() async {
+    final values = await _settings.record('preferences').get(database);
+    return values?['themeMode'] as String?;
+  }
+
+  @override
+  Future<void> saveThemeMode(String themeMode) async {
+    final record = _settings.record('preferences');
+    final values = await record.get(database) ?? <String, Object?>{};
+    await record.put(database, {...values, 'themeMode': themeMode});
+  }
+
+  @override
+  Future<double?> loadTextScale() async {
+    final values = await _settings.record('preferences').get(database);
+    final value = values?['textScale'];
+    return value is num ? value.toDouble() : null;
+  }
+
+  @override
+  Future<void> saveTextScale(double textScale) async {
+    final record = _settings.record('preferences');
+    final values = await record.get(database) ?? <String, Object?>{};
+    await record.put(database, {...values, 'textScale': textScale});
   }
 }

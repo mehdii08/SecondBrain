@@ -6,6 +6,96 @@ const pageColor = Color(0xFFF5F4FA);
 const brandBlue = Color(0xFF1688F5);
 const mutedText = Color(0xFF777780);
 
+@immutable
+class AppPalette extends ThemeExtension<AppPalette> {
+  const AppPalette({
+    required this.page,
+    required this.surface,
+    required this.subtleSurface,
+    required this.mutedText,
+    required this.outline,
+  });
+
+  final Color page;
+  final Color surface;
+  final Color subtleSurface;
+  final Color mutedText;
+  final Color outline;
+
+  @override
+  AppPalette copyWith({
+    Color? page,
+    Color? surface,
+    Color? subtleSurface,
+    Color? mutedText,
+    Color? outline,
+  }) => AppPalette(
+    page: page ?? this.page,
+    surface: surface ?? this.surface,
+    subtleSurface: subtleSurface ?? this.subtleSurface,
+    mutedText: mutedText ?? this.mutedText,
+    outline: outline ?? this.outline,
+  );
+
+  @override
+  AppPalette lerp(covariant AppPalette? other, double t) {
+    if (other == null) return this;
+    return AppPalette(
+      page: Color.lerp(page, other.page, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      subtleSurface: Color.lerp(subtleSurface, other.subtleSurface, t)!,
+      mutedText: Color.lerp(mutedText, other.mutedText, t)!,
+      outline: Color.lerp(outline, other.outline, t)!,
+    );
+  }
+}
+
+const lightAppPalette = AppPalette(
+  page: pageColor,
+  surface: Colors.white,
+  subtleSurface: Color(0xFFF0EFF5),
+  mutedText: Color(0xFF62626B),
+  outline: Color(0xFFD8D7DE),
+);
+
+const darkAppPalette = AppPalette(
+  page: Color(0xFF111116),
+  surface: Color(0xFF202127),
+  subtleSurface: Color(0xFF2B2C33),
+  mutedText: Color(0xFFC0C0C9),
+  outline: Color(0xFF494A54),
+);
+
+AppPalette appPalette(BuildContext context) =>
+    Theme.of(context).extension<AppPalette>() ?? lightAppPalette;
+Color appPageColor(BuildContext context) => appPalette(context).page;
+Color appSurfaceColor(BuildContext context) => appPalette(context).surface;
+Color appSubtleSurfaceColor(BuildContext context) =>
+    appPalette(context).subtleSurface;
+Color appMutedText(BuildContext context) => appPalette(context).mutedText;
+Color appOutlineColor(BuildContext context) => appPalette(context).outline;
+
+ThemeData _appTheme(AppPalette palette, Brightness brightness) {
+  final colorScheme = ColorScheme.fromSeed(
+    seedColor: brandBlue,
+    brightness: brightness,
+    surface: palette.surface,
+  );
+  return ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    colorScheme: colorScheme,
+    scaffoldBackgroundColor: palette.page,
+    canvasColor: palette.surface,
+    cardColor: palette.surface,
+    dividerColor: palette.outline.withValues(alpha: .65),
+    extensions: [palette],
+  );
+}
+
+final lightAppTheme = _appTheme(lightAppPalette, Brightness.light);
+final darkAppTheme = _appTheme(darkAppPalette, Brightness.dark);
+
 /// Rounded white action with the broken outline used by empty groups.
 class DashedAction extends StatelessWidget {
   const DashedAction({super.key, required this.label, required this.onPressed});
@@ -15,7 +105,7 @@ class DashedAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _DashedOutlinePainter(),
+    painter: _DashedOutlinePainter(color: appOutlineColor(context)),
     child: Material(
       color: Colors.transparent,
       child: InkWell(
@@ -33,10 +123,7 @@ class DashedAction extends StatelessWidget {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF595A60),
-                  ),
+                  style: TextStyle(fontSize: 14, color: appMutedText(context)),
                 ),
               ),
             ],
@@ -54,23 +141,27 @@ class DashedIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _DashedOutlinePainter(radius: 24),
+    painter: _DashedOutlinePainter(radius: 24, color: appOutlineColor(context)),
     child: Container(
       width: 84,
       height: 84,
       decoration: BoxDecoration(
-        color: const Color(0xFFF9F9FA),
+        color: appSubtleSurfaceColor(context),
         borderRadius: BorderRadius.circular(24),
       ),
-      child: Icon(icon, size: 37, color: const Color(0xFFCECED1)),
+      child: Icon(icon, size: 37, color: appOutlineColor(context)),
     ),
   );
 }
 
 class _DashedOutlinePainter extends CustomPainter {
-  _DashedOutlinePainter({this.radius = 20});
+  _DashedOutlinePainter({
+    this.radius = 20,
+    this.color = const Color(0xFFD4D4D8),
+  });
 
   final double radius;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -79,7 +170,7 @@ class _DashedOutlinePainter extends CustomPainter {
         RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
       );
     final paint = Paint()
-      ..color = const Color(0xFFD4D4D8)
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     for (final metric in path.computeMetrics()) {
@@ -179,8 +270,8 @@ class SectionLabel extends StatelessWidget {
     padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 8),
     child: Text(
       label.toUpperCase(),
-      style: const TextStyle(
-        color: mutedText,
+      style: TextStyle(
+        color: appMutedText(context),
         fontSize: 12,
         letterSpacing: 1.2,
       ),
@@ -220,7 +311,11 @@ class SheetHeading extends StatelessWidget {
         height: 62,
         child: Row(
           children: [
-            IconButton(onPressed: onClose, icon: const Icon(Icons.close)),
+            IconButton(
+              onPressed: onClose,
+              icon: const Icon(Icons.close),
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            ),
             Expanded(
               child: Text(
                 title,
@@ -244,6 +339,7 @@ class SheetHeading extends StatelessWidget {
                 IconButton.filled(
                   onPressed: onSave,
                   icon: Icon(saveIcon ?? Icons.check),
+                  tooltip: AppLocalizations.of(context).save,
                   style: IconButton.styleFrom(backgroundColor: brandBlue),
                 ),
             ],
@@ -277,7 +373,7 @@ class ColorAndIconPicker extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: appSurfaceColor(context),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -285,7 +381,7 @@ class ColorAndIconPicker extends StatelessWidget {
         children: [
           Text(
             strings.icon.toUpperCase(),
-            style: const TextStyle(color: mutedText, fontSize: 12),
+            style: TextStyle(color: appMutedText(context), fontSize: 12),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -300,7 +396,9 @@ class ColorAndIconPicker extends StatelessWidget {
                     width: 43,
                     height: 43,
                     decoration: BoxDecoration(
-                      color: choice == iconKey ? Color(colorValue) : pageColor,
+                      color: choice == iconKey
+                          ? Color(colorValue)
+                          : appPageColor(context),
                       borderRadius: BorderRadius.circular(13),
                     ),
                     child: Icon(
@@ -315,7 +413,7 @@ class ColorAndIconPicker extends StatelessWidget {
           const Divider(height: 32),
           Text(
             strings.color.toUpperCase(),
-            style: const TextStyle(color: mutedText, fontSize: 12),
+            style: TextStyle(color: appMutedText(context), fontSize: 12),
           ),
           const SizedBox(height: 12),
           Row(
@@ -350,7 +448,7 @@ class ColorAndIconPicker extends StatelessWidget {
             children: [
               Text(
                 strings.shade,
-                style: const TextStyle(color: mutedText, fontSize: 13),
+                style: TextStyle(color: appMutedText(context), fontSize: 13),
               ),
               const SizedBox(width: 12),
               Expanded(

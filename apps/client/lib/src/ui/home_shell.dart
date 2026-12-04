@@ -104,7 +104,7 @@ class _HomeShellState extends State<HomeShell> {
           context: context,
           isScrollControlled: true,
           constraints: const BoxConstraints(maxWidth: 430),
-          backgroundColor: pageColor,
+          backgroundColor: appPageColor(context),
           builder: (_) => TaskCaptureSheet(
             projectId: task.projectId,
             organization: widget.organization,
@@ -137,7 +137,7 @@ class _HomeShellState extends State<HomeShell> {
           context: context,
           isScrollControlled: true,
           constraints: const BoxConstraints(maxWidth: 430),
-          backgroundColor: pageColor,
+          backgroundColor: appPageColor(context),
           builder: (_) => EventEditorSheet(
             organization: widget.organization,
             event: event,
@@ -205,47 +205,56 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
-          color: pageColor,
+          color: appPageColor(context),
           padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 5),
           child: Row(
             children: [
               for (var index = 0; index < labels.length; index++)
                 Expanded(
-                  child: InkWell(
+                  child: Semantics(
+                    container: true,
+                    label: labels[index],
+                    button: true,
+                    selected: index == selectedTab,
                     onTap: () => setState(() => selectedTab = index),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 66,
-                          height: 39,
-                          decoration: BoxDecoration(
-                            color: index == selectedTab
-                                ? const Color(0xFFE0F0FF)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: Icon(
-                            icons[index],
-                            size: 26,
-                            color: index == selectedTab
-                                ? brandBlue
-                                : Colors.black54,
-                          ),
+                    child: ExcludeSemantics(
+                      child: InkWell(
+                        onTap: () => setState(() => selectedTab = index),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 66,
+                              height: 39,
+                              decoration: BoxDecoration(
+                                color: index == selectedTab
+                                    ? const Color(0xFFE0F0FF)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: Icon(
+                                icons[index],
+                                size: 26,
+                                color: index == selectedTab
+                                    ? brandBlue
+                                    : appMutedText(context),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              labels[index],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: index == selectedTab
+                                    ? brandBlue
+                                    : appMutedText(context),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          labels[index],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: index == selectedTab
-                                ? brandBlue
-                                : Colors.black54,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

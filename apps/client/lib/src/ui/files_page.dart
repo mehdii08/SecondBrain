@@ -25,7 +25,7 @@ Future<void> showFileCaptureSheet(
   final option = await showModalBottomSheet<String>(
     context: context,
     constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
+    backgroundColor: appPageColor(context),
     builder: (sheetContext) => StatefulBuilder(
       builder: (sheetContext, setSheetState) => SafeArea(
         top: false,
@@ -39,13 +39,15 @@ Future<void> showFileCaptureSheet(
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(sheetContext),
-                    icon: const Icon(Icons.close),
+                    icon: Icon(Icons.close),
+                    tooltip: MaterialLocalizations.of(sheetContext)
+                        .closeButtonTooltip,
                   ),
                   Expanded(
                     child: Text(
                       strings.uploadFiles,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 18),
+                      style: TextStyle(fontSize: 18),
                     ),
                   ),
                   const SizedBox(width: 48),
@@ -56,9 +58,9 @@ Future<void> showFileCaptureSheet(
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 10),
                 child: Card(
-                  color: Colors.white,
+                  color: appSurfaceColor(context),
                   child: ListTile(
-                    leading: const Icon(Icons.folder_outlined),
+                    leading: Icon(Icons.folder_outlined),
                     title: Text(strings.folder),
                     trailing: Text(
                       selectedFolderId == null
@@ -70,7 +72,7 @@ Future<void> showFileCaptureSheet(
                                     .firstOrNull
                                     ?.name ??
                                 strings.projectRoot,
-                      style: const TextStyle(color: brandBlue),
+                      style: TextStyle(color: brandBlue),
                     ),
                     onTap: () async {
                       final choice = await showProjectFolderPicker(
@@ -89,15 +91,15 @@ Future<void> showFileCaptureSheet(
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 10),
               child: Card(
-                color: Colors.white,
+                color: appSurfaceColor(context),
                 child: ListTile(
-                  leading: const Icon(Icons.sell_outlined),
+                  leading: Icon(Icons.sell_outlined),
                   title: Text(strings.tags),
                   trailing: Text(
                     selectedTagIds.isEmpty
                         ? strings.select
                         : '${selectedTagIds.length}',
-                    style: const TextStyle(color: brandBlue),
+                    style: TextStyle(color: brandBlue),
                   ),
                   onTap: () async {
                     final selected = await showProjectTagPicker(
@@ -116,7 +118,7 @@ Future<void> showFileCaptureSheet(
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 18),
               child: Material(
-                color: Colors.white,
+                color: appSurfaceColor(context),
                 borderRadius: BorderRadius.circular(22),
                 child: Column(
                   children: [
@@ -220,7 +222,7 @@ class FilesListView extends StatelessWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 6),
             child: Text(
               strings.fileStoredLocally(_formatBytes(storedBytes)),
-              style: const TextStyle(fontSize: 12, color: mutedText),
+              style: TextStyle(fontSize: 12, color: appMutedText(context)),
             ),
           ),
         Row(
@@ -229,18 +231,21 @@ class FilesListView extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 12),
               child: Text(
                 heading,
-                style: const TextStyle(fontSize: 21, color: Color(0xFF55545B)),
+                style: TextStyle(
+                  fontSize: 21,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
             const Spacer(),
             Text(
               '${attachments.length}',
-              style: const TextStyle(color: mutedText),
+              style: TextStyle(color: appMutedText(context)),
             ),
             IconButton(
               onPressed: onAdd,
               tooltip: strings.newFile,
-              icon: const Icon(Icons.add),
+              icon: Icon(Icons.add),
             ),
           ],
         ),
@@ -250,7 +255,7 @@ class FilesListView extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsetsDirectional.fromSTEB(20, 28, 20, 24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: appSurfaceColor(context),
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(
@@ -260,15 +265,12 @@ class FilesListView extends StatelessWidget {
                 Text(
                   emptyMessage,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 18),
                 FilledButton.icon(
                   onPressed: onAdd,
-                  icon: const Icon(Icons.add),
+                  icon: Icon(Icons.add),
                   label: Text(strings.newFile),
                   style: FilledButton.styleFrom(
                     backgroundColor: brandBlue,
@@ -284,7 +286,7 @@ class FilesListView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: appSurfaceColor(context),
               borderRadius: BorderRadius.circular(22),
             ),
             child: GridView.builder(
@@ -356,26 +358,20 @@ class _AttachmentCard extends StatelessWidget {
                       folderName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 10,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 10),
                     ),
                   if (attachment.tagIds.isNotEmpty)
                     Text(
                       _tagNames(organization, attachment.tagIds),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 10,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 10),
                     ),
                   Text(
                     attachment.fileName,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 11),
+                    style: TextStyle(color: Colors.white, fontSize: 11),
                   ),
                 ],
               ),
@@ -385,7 +381,7 @@ class _AttachmentCard extends StatelessWidget {
             top: 3,
             start: 3,
             child: Material(
-              color: Colors.white.withValues(alpha: 0.9),
+              color: appSurfaceColor(context).withValues(alpha: 0.9),
               shape: const CircleBorder(),
               child: SizedBox(
                 width: 34,
@@ -395,7 +391,7 @@ class _AttachmentCard extends StatelessWidget {
                   tooltip: AppLocalizations.of(context).moreActions,
                   onPressed: () =>
                       _showAttachmentActions(context, attachment, organization),
-                  icon: const Icon(Icons.more_vert, size: 20),
+                  icon: Icon(Icons.more_vert, size: 20),
                 ),
               ),
             ),
@@ -411,7 +407,7 @@ class _AttachmentCard extends StatelessWidget {
               ),
               child: Text(
                 _fileKind(attachment),
-                style: const TextStyle(color: Colors.white, fontSize: 10),
+                style: TextStyle(color: Colors.white, fontSize: 10),
               ),
             ),
           ),
@@ -479,7 +475,7 @@ Future<void> openAttachmentPreview(
   isScrollControlled: true,
   useSafeArea: true,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   builder: (context) =>
       _AttachmentPreview(attachment: attachment, organization: organization),
 );
@@ -511,7 +507,9 @@ class _AttachmentPreview extends StatelessWidget {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                    icon: Icon(Icons.close),
+                    tooltip: MaterialLocalizations.of(context)
+                        .closeButtonTooltip,
                   ),
                   Expanded(
                     child: Text(
@@ -557,7 +555,7 @@ class _AttachmentPreview extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 18),
                 child: FilledButton.icon(
                   onPressed: () => _saveCopy(context, attachment, storage),
-                  icon: const Icon(Icons.download_outlined),
+                  icon: Icon(Icons.download_outlined),
                   label: Text(strings.saveACopy),
                 ),
               ),
@@ -581,18 +579,14 @@ class _FileDetails extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            Icons.insert_drive_file_outlined,
-            size: 64,
-            color: brandBlue,
-          ),
+          Icon(Icons.insert_drive_file_outlined, size: 64, color: brandBlue),
           const SizedBox(height: 14),
           Text(attachment.fileName, textAlign: TextAlign.center),
           const SizedBox(height: 6),
           Text(
             '${attachment.mimeType} · ${_formatBytes(attachment.sizeBytes)}',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: mutedText),
+            style: TextStyle(color: appMutedText(context)),
           ),
         ],
       ),
@@ -624,7 +618,7 @@ Future<void> _showAttachmentActions(
   final action = await showModalBottomSheet<String>(
     context: context,
     constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
+    backgroundColor: appPageColor(context),
     builder: (sheetContext) => SafeArea(
       top: false,
       child: Column(
@@ -909,8 +903,8 @@ class _CaptureRow extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     leading: Icon(icon, color: tint),
     title: Text(title),
-    subtitle: Text(subtitle, style: const TextStyle(color: mutedText)),
-    trailing: const Icon(Icons.chevron_right, color: mutedText),
+    subtitle: Text(subtitle, style: TextStyle(color: appMutedText(context))),
+    trailing: Icon(Icons.chevron_right, color: appMutedText(context)),
     onTap: onTap,
   );
 }

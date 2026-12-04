@@ -19,7 +19,7 @@ Future<ProjectFolderChoice?> showProjectFolderPicker(
   context: context,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   builder: (_) => _FolderPickerSheet(
     organization: organization,
     projectId: projectId,
@@ -35,7 +35,7 @@ Future<void> showProjectFolderManager(
   context: context,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   builder: (_) =>
       _FolderManagerSheet(organization: organization, projectId: projectId),
 );
@@ -78,7 +78,10 @@ class _FolderPickerSheet extends StatelessWidget {
                     Expanded(
                       child: Text(
                         strings.projectRoot,
-                        style: const TextStyle(color: mutedText, fontSize: 12),
+                        style: TextStyle(
+                          color: appMutedText(context),
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                     TextButton.icon(
@@ -111,7 +114,7 @@ class _FolderPickerSheet extends StatelessWidget {
                           }
                         }
                       },
-                      icon: const Icon(Icons.add, size: 19),
+                      icon: Icon(Icons.add, size: 19),
                       label: Text(strings.newFolder),
                     ),
                   ],
@@ -137,7 +140,7 @@ class _FolderPickerSheet extends StatelessWidget {
                         child: Center(
                           child: Text(
                             strings.noProjectFolders,
-                            style: const TextStyle(color: mutedText),
+                            style: TextStyle(color: appMutedText(context)),
                           ),
                         ),
                       )
@@ -182,16 +185,16 @@ class _FolderChoiceRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsetsDirectional.only(start: depth * 18.0),
     child: Material(
-      color: selected ? const Color(0xFFEAF4FF) : Colors.white,
+      color: selected ? const Color(0xFFEAF4FF) : appSurfaceColor(context),
       borderRadius: BorderRadius.circular(18),
       child: ListTile(
         leading: Icon(
           depth == 0 ? Icons.folder_outlined : Icons.subdirectory_arrow_right,
-          color: selected ? brandBlue : mutedText,
+          color: selected ? brandBlue : appMutedText(context),
         ),
         title: Text(title),
         subtitle: subtitle == null ? null : Text(subtitle!),
-        trailing: selected ? const Icon(Icons.check, color: brandBlue) : null,
+        trailing: selected ? Icon(Icons.check, color: brandBlue) : null,
         onTap: onTap,
       ),
     ),
@@ -318,7 +321,7 @@ class _FolderManagerSheet extends StatelessWidget {
     final result = await showModalBottomSheet<ProjectFolderChoice>(
       context: context,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (sheetContext) {
         final strings = AppLocalizations.of(sheetContext);
         final choices = organization.folders
@@ -491,10 +494,10 @@ class _FolderManagerRow extends StatelessWidget {
     return Padding(
       padding: EdgeInsetsDirectional.only(start: depth * 18.0, bottom: 6),
       child: Material(
-        color: Colors.white,
+        color: appSurfaceColor(context),
         borderRadius: BorderRadius.circular(18),
         child: ListTile(
-          leading: const Icon(Icons.folder_outlined, color: brandBlue),
+          leading: Icon(Icons.folder_outlined, color: brandBlue),
           title: Text(folder.name),
           subtitle: Text(strings.folderTaskCount(taskCount)),
           trailing: PopupMenuButton<String>(

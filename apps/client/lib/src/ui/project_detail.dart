@@ -36,7 +36,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
     context: context,
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: pageColor,
+    backgroundColor: appPageColor(context),
     builder: (_) => TaskCaptureSheet(
       projectId: widget.projectId,
       organization: widget.organization,
@@ -57,15 +57,12 @@ class _ProjectDetailState extends State<ProjectDetail> {
     final delete = await showModalBottomSheet<bool>(
       context: context,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (sheetContext) => SafeArea(
         top: false,
         child: ListTile(
-          leading: const Icon(Icons.delete_outline, color: Colors.red),
-          title: Text(
-            strings.delete,
-            style: const TextStyle(color: Colors.red),
-          ),
+          leading: Icon(Icons.delete_outline, color: Colors.red),
+          title: Text(strings.delete, style: TextStyle(color: Colors.red)),
           onTap: () => Navigator.pop(sheetContext, true),
         ),
       ),
@@ -174,22 +171,22 @@ class _ProjectDetailState extends State<ProjectDetail> {
         appBar: selectedTab == 4
             ? null
             : AppBar(
-                backgroundColor: pageColor,
+                backgroundColor: appPageColor(context),
                 title: Text(project.name),
                 leading: IconButton(
-                  icon: const Icon(Icons.arrow_back),
+                  icon: Icon(Icons.arrow_back),
                   onPressed: () => Navigator.pop(context),
                 ),
                 actions: [
                   if (selectedTab == 0)
                     IconButton(
-                      icon: const Icon(Icons.swap_vert),
+                      icon: Icon(Icons.swap_vert),
                       tooltip: strings.sortTasks,
                       onPressed: () =>
                           setState(() => newestTasksFirst = !newestTasksFirst),
                     ),
                   PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_horiz),
+                    icon: Icon(Icons.more_horiz),
                     tooltip: strings.moreActions,
                     onSelected: (action) {
                       if (action == 'edit') {
@@ -222,7 +219,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                       selectedTab == 2 ||
                       selectedTab == 3)
                     IconButton(
-                      icon: const Icon(Icons.add, size: 29),
+                      icon: Icon(Icons.add, size: 29),
                       tooltip: selectedTab == 0
                           ? strings.newTask
                           : selectedTab == 1
@@ -390,9 +387,9 @@ class _ProjectDetailState extends State<ProjectDetail> {
                         children: [
                           Text(
                             labels[selectedTab],
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 21,
-                              color: Color(0xFF55545B),
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           const Spacer(),
@@ -403,7 +400,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                         child: Center(
                           child: Text(
                             messages[selectedTab],
-                            style: const TextStyle(color: mutedText),
+                            style: TextStyle(color: appMutedText(context)),
                           ),
                         ),
                       ),
@@ -414,7 +411,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
         bottomNavigationBar: SafeArea(
           top: false,
           child: Container(
-            color: pageColor,
+            color: appPageColor(context),
             padding: const EdgeInsetsDirectional.fromSTEB(3, 8, 3, 5),
             child: Row(
               children: [
@@ -486,7 +483,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (_) => TaskCaptureSheet(
         projectId: widget.projectId,
         organization: widget.organization,

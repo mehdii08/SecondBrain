@@ -22,7 +22,7 @@ Future<List<ContentReference>?> showRelatedItemsPicker(
   context: context,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   builder: (_) =>
       _RelatedItemsPicker(organization: organization, source: source),
 );
@@ -80,12 +80,12 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
           children: [
             Row(
               children: [
-                const Icon(Icons.link, color: Color(0xFF2878C8)),
+                Icon(Icons.link, color: Color(0xFF2878C8)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     strings.relatedContent,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Color(0xFF194C7C),
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
@@ -96,7 +96,7 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
                 IconButton(
                   onPressed: _linkExisting,
                   tooltip: strings.linkExisting,
-                  icon: const Icon(Icons.add, color: Color(0xFF194C7C)),
+                  icon: Icon(Icons.add, color: Color(0xFF194C7C)),
                 ),
               ],
             ),
@@ -127,7 +127,7 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
                 padding: const EdgeInsetsDirectional.fromSTEB(4, 12, 4, 8),
                 child: Text(
                   strings.noRelatedItems,
-                  style: const TextStyle(color: mutedText),
+                  style: TextStyle(color: appMutedText(context)),
                 ),
               )
             else ...[
@@ -238,20 +238,20 @@ class _RelatedItemsPickerState extends State<_RelatedItemsPicker> {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close),
+                      icon: Icon(Icons.close),
                     ),
                     Expanded(
                       child: Text(
                         strings.linkItems,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 18),
+                        style: TextStyle(fontSize: 18),
                       ),
                     ),
                     IconButton.filled(
                       onPressed: () =>
                           Navigator.pop(context, selected.toList()),
                       style: IconButton.styleFrom(backgroundColor: brandBlue),
-                      icon: const Icon(Icons.check, color: Colors.white),
+                      icon: Icon(Icons.check, color: Colors.white),
                     ),
                   ],
                 ),
@@ -262,7 +262,7 @@ class _RelatedItemsPickerState extends State<_RelatedItemsPicker> {
                   controller: searchController,
                   decoration: InputDecoration(
                     hintText: strings.searchRelatedItems,
-                    prefixIcon: const Icon(Icons.search),
+                    prefixIcon: Icon(Icons.search),
                     border: InputBorder.none,
                   ),
                   onChanged: (_) => setState(() {}),
@@ -293,7 +293,7 @@ class _RelatedItemsPickerState extends State<_RelatedItemsPicker> {
                     ? Center(
                         child: Text(
                           strings.noRelatedItems,
-                          style: const TextStyle(color: mutedText),
+                          style: TextStyle(color: appMutedText(context)),
                         ),
                       )
                     : ListView.builder(
@@ -308,7 +308,7 @@ class _RelatedItemsPickerState extends State<_RelatedItemsPicker> {
                           final item = items[index];
                           final isSelected = selected.contains(item.reference);
                           return Card(
-                            color: Colors.white,
+                            color: appSurfaceColor(context),
                             child: ListTile(
                               leading: Icon(
                                 _typeIcon(item.reference.type),
@@ -403,7 +403,7 @@ class _RelatedTab extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              color: selected ? const Color(0xFF2878C8) : mutedText,
+              color: selected ? const Color(0xFF2878C8) : appMutedText(context),
               fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
@@ -424,7 +424,9 @@ class _RelatedTab extends StatelessWidget {
                 '$count',
                 style: TextStyle(
                   fontSize: 11,
-                  color: selected ? const Color(0xFF2878C8) : mutedText,
+                  color: selected
+                      ? const Color(0xFF2878C8)
+                      : appMutedText(context),
                 ),
               ),
             ),
@@ -454,7 +456,7 @@ class _RelatedItemCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: 6),
       child: Material(
-        color: Colors.white,
+        color: appSurfaceColor(context),
         borderRadius: BorderRadius.circular(16),
         child: ListTile(
           dense: true,
@@ -468,7 +470,7 @@ class _RelatedItemCard extends StatelessWidget {
           trailing: IconButton(
             tooltip: strings.removeRelationship,
             onPressed: onRemove,
-            icon: const Icon(Icons.link_off_outlined),
+            icon: Icon(Icons.link_off_outlined),
           ),
           onTap: onTap,
         ),

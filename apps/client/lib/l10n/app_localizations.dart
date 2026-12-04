@@ -2031,6 +2031,60 @@ abstract class AppLocalizations {
   /// **'Jalali'**
   String get jalaliCalendar;
 
+  /// No description provided for @appearanceAccessibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & accessibility'**
+  String get appearanceAccessibility;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @systemTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Use device setting'**
+  String get systemTheme;
+
+  /// No description provided for @lightTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get lightTheme;
+
+  /// No description provided for @darkTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get darkTheme;
+
+  /// No description provided for @textSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get textSize;
+
+  /// No description provided for @standardTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get standardTextSize;
+
+  /// No description provided for @largeTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get largeTextSize;
+
+  /// No description provided for @largestTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest'**
+  String get largestTextSize;
+
   /// No description provided for @backupAndRestore.
   ///
   /// In en, this message translates to:

@@ -1045,6 +1045,33 @@ class AppLocalizationsFa extends AppLocalizations {
   String get jalaliCalendar => 'جلالی';
 
   @override
+  String get appearanceAccessibility => 'نمایش و دسترس‌پذیری';
+
+  @override
+  String get theme => 'پوسته';
+
+  @override
+  String get systemTheme => 'مطابق تنظیم دستگاه';
+
+  @override
+  String get lightTheme => 'روشن';
+
+  @override
+  String get darkTheme => 'تیره';
+
+  @override
+  String get textSize => 'اندازهٔ متن';
+
+  @override
+  String get standardTextSize => 'معمولی';
+
+  @override
+  String get largeTextSize => 'بزرگ';
+
+  @override
+  String get largestTextSize => 'بزرگ‌ترین';
+
+  @override
   String get backupAndRestore => 'پشتیبان‌گیری و بازیابی';
 
   @override

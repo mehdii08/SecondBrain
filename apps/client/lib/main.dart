@@ -86,23 +86,43 @@ class SecondBrainApp extends StatelessWidget {
         ...GlobalMaterialLocalizations.delegates,
         FlutterQuillLocalizations.delegate,
       ],
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: brandBlue),
-        scaffoldBackgroundColor: pageColor,
-      ),
-      builder: (context, child) => AppSettingsScope(
-        settings: settings,
-        child: ColoredBox(
-          color: pageColor,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 430),
-              child: child,
+      theme: lightAppTheme,
+      darkTheme: darkAppTheme,
+      themeMode: switch (settings.themeMode) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      },
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        final dark =
+            settings.themeMode == 'dark' ||
+            (settings.themeMode == 'system' &&
+                media.platformBrightness == Brightness.dark);
+        return AppSettingsScope(
+          settings: settings,
+          child: MediaQuery(
+            data: media.copyWith(
+              textScaler: _MultipliedTextScaler(
+                media.textScaler,
+                settings.textScale,
+              ),
+            ),
+            child: FocusTraversalGroup(
+              policy: ReadingOrderTraversalPolicy(),
+              child: ColoredBox(
+                color: dark ? darkAppPalette.page : lightAppPalette.page,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 430),
+                    child: child,
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
       home: HomeShell(
         organization: organization,
         settings: settings,
@@ -111,4 +131,19 @@ class SecondBrainApp extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Adds the app's preferred size while preserving platform nonlinear scaling.
+class _MultipliedTextScaler extends TextScaler {
+  const _MultipliedTextScaler(this.base, this.factor);
+
+  final TextScaler base;
+  final double factor;
+
+  @override
+  double scale(double fontSize) => base.scale(fontSize) * factor;
+
+  @override
+  // Legacy estimate required by TextScaler; real scaling remains nonlinear.
+  double get textScaleFactor => base.scale(14) / 14 * factor;
 }

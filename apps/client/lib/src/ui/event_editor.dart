@@ -119,16 +119,16 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
   Future<void> chooseProject() async {
     final selected = await showModalBottomSheet<String?>(
       context: context,
-      backgroundColor: pageColor,
+      backgroundColor: appPageColor(context),
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
           children: [
             ListTile(title: Text(AppLocalizations.of(context).chooseProject)),
             ListTile(
-              leading: const Icon(Icons.inbox_outlined),
+              leading: Icon(Icons.inbox_outlined),
               title: Text(AppLocalizations.of(context).inbox),
-              trailing: projectId == null ? const Icon(Icons.check) : null,
+              trailing: projectId == null ? Icon(Icons.check) : null,
               onTap: () => Navigator.pop(context, ''),
             ),
             for (final area in widget.organization.areas)
@@ -146,7 +146,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                     ),
                     title: Text(project.name),
                     trailing: projectId == project.id
-                        ? const Icon(Icons.check, color: brandBlue)
+                        ? Icon(Icons.check, color: brandBlue)
                         : null,
                     onTap: () => Navigator.pop(context, project.id),
                   ),
@@ -166,7 +166,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                 ),
                 title: Text(project.name),
                 trailing: projectId == project.id
-                    ? const Icon(Icons.check, color: brandBlue)
+                    ? Icon(Icons.check, color: brandBlue)
                     : null,
                 onTap: () => Navigator.pop(context, project.id),
               ),
@@ -503,7 +503,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                 controller: titleController,
                 autofocus: true,
                 textCapitalization: TextCapitalization.sentences,
-                style: const TextStyle(fontSize: 23),
+                style: TextStyle(fontSize: 23),
                 decoration: InputDecoration(
                   hintText: strings.eventTitleHint,
                   errorText: titleError ? strings.nameRequired : null,
@@ -528,18 +528,18 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                   padding: const EdgeInsetsDirectional.only(bottom: 10),
                   child: Text(
                     strings.occurrenceDateTitleOnly,
-                    style: const TextStyle(color: mutedText),
+                    style: TextStyle(color: appMutedText(context)),
                   ),
                 ),
               const SizedBox(height: 12),
               _SectionLabel(strings.schedule),
               Card(
-                color: Colors.white,
+                color: appSurfaceColor(context),
                 child: Column(
                   children: [
                     if (widget.occurrence == null) ...[
                       SwitchListTile(
-                        secondary: const Icon(Icons.event_available_outlined),
+                        secondary: Icon(Icons.event_available_outlined),
                         title: Text(strings.allDay),
                         value: allDay,
                         onChanged: (value) => setState(() => allDay = value),
@@ -572,20 +572,20 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                     if (widget.occurrence == null) ...[
                       const Divider(height: 1),
                       ListTile(
-                        leading: const Icon(Icons.repeat),
+                        leading: Icon(Icons.repeat),
                         title: Text(strings.repeat),
                         trailing: Text(
                           recurrenceRule == null
                               ? strings.select
                               : repeatRuleLabel(strings, recurrenceRule),
-                          style: const TextStyle(color: brandBlue),
+                          style: TextStyle(color: brandBlue),
                         ),
                         onTap: chooseRepeat,
                       ),
                       if (widget.organization.reminders != null) ...[
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.alarm_outlined),
+                          leading: Icon(Icons.alarm_outlined),
                           title: Text(strings.reminders),
                           trailing: Text(
                             reminderOffsetsMinutes.isEmpty
@@ -593,7 +593,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                                 : strings.reminderCount(
                                     reminderOffsetsMinutes.length,
                                   ),
-                            style: const TextStyle(color: brandBlue),
+                            style: TextStyle(color: brandBlue),
                           ),
                           onTap: () async {
                             final value = await showReminderPicker(
@@ -615,9 +615,9 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                 const SizedBox(height: 16),
                 _SectionLabel(strings.project),
                 Card(
-                  color: Colors.white,
+                  color: appSurfaceColor(context),
                   child: ListTile(
-                    leading: const Icon(Icons.inbox_outlined),
+                    leading: Icon(Icons.inbox_outlined),
                     title: Text(strings.project),
                     trailing: TextButton(
                       onPressed: chooseProject,
@@ -629,9 +629,9 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                 if (projectId != null) ...[
                   const SizedBox(height: 8),
                   Card(
-                    color: Colors.white,
+                    color: appSurfaceColor(context),
                     child: ListTile(
-                      leading: const Icon(Icons.folder_outlined),
+                      leading: Icon(Icons.folder_outlined),
                       title: Text(strings.folder),
                       trailing: Text(
                         folderId == null
@@ -641,20 +641,20 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                                       .firstOrNull
                                       ?.name ??
                                   strings.projectRoot,
-                        style: const TextStyle(color: brandBlue),
+                        style: TextStyle(color: brandBlue),
                       ),
                       onTap: chooseFolder,
                     ),
                   ),
                 ],
                 Card(
-                  color: Colors.white,
+                  color: appSurfaceColor(context),
                   child: ListTile(
-                    leading: const Icon(Icons.sell_outlined),
+                    leading: Icon(Icons.sell_outlined),
                     title: Text(strings.tags),
                     trailing: Text(
                       tagIds.isEmpty ? strings.select : '${tagIds.length}',
-                      style: const TextStyle(color: brandBlue),
+                      style: TextStyle(color: brandBlue),
                     ),
                     onTap: () async {
                       final selected = await showProjectTagPicker(
@@ -672,7 +672,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                 const SizedBox(height: 16),
                 _SectionLabel(strings.appearance),
                 Card(
-                  color: Colors.white,
+                  color: appSurfaceColor(context),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Wrap(
@@ -702,7 +702,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                                     : null,
                               ),
                               child: colorValue == color
-                                  ? const Icon(Icons.check, color: Colors.white)
+                                  ? Icon(Icons.check, color: Colors.white)
                                   : null,
                             ),
                           ),
@@ -728,7 +728,11 @@ class _SectionLabel extends StatelessWidget {
     padding: const EdgeInsetsDirectional.only(start: 10, bottom: 8),
     child: Text(
       label.toUpperCase(),
-      style: const TextStyle(fontSize: 12, color: mutedText, letterSpacing: 1),
+      style: TextStyle(
+        fontSize: 12,
+        color: appMutedText(context),
+        letterSpacing: 1,
+      ),
     ),
   );
 }

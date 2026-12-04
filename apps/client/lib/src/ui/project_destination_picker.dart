@@ -19,7 +19,7 @@ Future<ProjectDestination?> showProjectDestinationPicker(
   context: context,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 430),
-  backgroundColor: pageColor,
+  backgroundColor: appPageColor(context),
   builder: (context) => _ProjectDestinationSheet(organization: organization),
 );
 
@@ -56,16 +56,14 @@ class _ProjectDestinationSheet extends StatelessWidget {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
+                  icon: Icon(Icons.close),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 ),
                 Expanded(
                   child: Text(
                     strings.moveToLocation,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
                   ),
                 ),
                 const SizedBox(width: 48),
@@ -112,7 +110,10 @@ class _ProjectDestinationSheet extends StatelessWidget {
                     ),
                     child: Text(
                       strings.unsortedProjects,
-                      style: const TextStyle(color: mutedText, fontSize: 16),
+                      style: TextStyle(
+                        color: appMutedText(context),
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                   for (final project in independent)
@@ -173,12 +174,12 @@ class _DestinationRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsetsDirectional.only(start: inset ? 14 : 0),
     child: Material(
-      color: Colors.white,
+      color: appSurfaceColor(context),
       borderRadius: BorderRadius.circular(18),
       child: ListTile(
         leading: Icon(icon, color: tint),
         title: Text(title),
-        trailing: const Icon(Icons.chevron_right, color: mutedText),
+        trailing: Icon(Icons.chevron_right, color: appMutedText(context)),
         onTap: onTap,
       ),
     ),

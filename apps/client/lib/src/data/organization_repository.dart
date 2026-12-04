@@ -47,6 +47,8 @@ abstract interface class ReplaceableOrganizationRepository {
     OrganizationSnapshot snapshot, {
     required String? languageCode,
     required String calendarSystem,
+    required String themeMode,
+    required double textScale,
     required DateTime? lastBackupAt,
   });
 }
@@ -103,6 +105,8 @@ class SembastOrganizationRepository
     OrganizationSnapshot snapshot, {
     required String? languageCode,
     required String calendarSystem,
+    required String themeMode,
+    required double textScale,
     required DateTime? lastBackupAt,
   }) async {
     await database.transaction((txn) async {
@@ -161,6 +165,8 @@ class SembastOrganizationRepository
       await _settings.record('preferences').put(txn, {
         'languageCode': languageCode,
         'calendarSystem': calendarSystem,
+        'themeMode': themeMode,
+        'textScale': textScale,
         'lastBackupAt': lastBackupAt?.toUtc().toIso8601String(),
       });
     });
