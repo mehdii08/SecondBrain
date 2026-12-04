@@ -9,6 +9,7 @@ import 'design.dart';
 import 'folders_page.dart';
 import 'recurrence_editor.dart';
 import 'reminder_picker.dart';
+import 'tags_page.dart';
 
 class ProjectTasksView extends StatelessWidget {
   const ProjectTasksView({
@@ -20,6 +21,7 @@ class ProjectTasksView extends StatelessWidget {
     required this.onToggle,
     required this.onOpen,
     this.folders = const [],
+    this.tags = const [],
   });
 
   final List<ProjectTask> tasks;
@@ -29,6 +31,7 @@ class ProjectTasksView extends StatelessWidget {
   final ValueChanged<ProjectTaskRow> onToggle;
   final ValueChanged<ProjectTaskRow> onOpen;
   final List<ProjectFolder> folders;
+  final List<ProjectTag> tags;
 
   @override
   Widget build(BuildContext context) {
@@ -158,6 +161,7 @@ class ProjectTasksView extends StatelessWidget {
                       ? _TaskMetadata(
                           task: row.displayTask,
                           folderName: _folderName(row.task.folderId),
+                          tagNames: _tagNames(row.task.tagIds),
                         )
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,6 +174,7 @@ class ProjectTasksView extends StatelessWidget {
                             _TaskMetadata(
                               task: row.displayTask,
                               folderName: _folderName(row.task.folderId),
+                              tagNames: _tagNames(row.task.tagIds),
                             ),
                           ],
                         ),
@@ -183,6 +188,11 @@ class ProjectTasksView extends StatelessWidget {
 
   String? _folderName(String? folderId) =>
       folders.where((folder) => folder.id == folderId).firstOrNull?.name;
+
+  List<String> _tagNames(List<String> tagIds) => [
+    for (final tag in tags)
+      if (tagIds.contains(tag.id)) tag.name,
+  ];
 }
 
 class ProjectTaskRow {
@@ -234,6 +244,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   String? dueDate;
   String? dueTime;
   String? folderId;
+  List<String> tagIds = const [];
   RecurrenceRule? recurrenceRule;
   List<int> reminderOffsetsMinutes = const [];
 
@@ -248,6 +259,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
     dueDate = widget.occurrence?.date ?? task?.dueDate;
     dueTime = task?.dueTime;
     folderId = task?.folderId ?? widget.initialFolderId;
+    tagIds = List.of(task?.tagIds ?? const []);
     recurrenceRule = task?.recurrenceRule;
     reminderOffsetsMinutes = List.of(task?.reminderOffsetsMinutes ?? const []);
   }
@@ -271,6 +283,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
         await widget.organization.createTask(
           projectId: widget.projectId,
           folderId: folderId,
+          tagIds: tagIds,
           title: titleController.text,
           description: descriptionController.text,
           status: status,
@@ -295,6 +308,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
             status: status,
             priority: priority,
             folderId: folderId,
+            tagIds: tagIds,
             dueDate: dueDate,
             dueTime: dueTime,
             recurrenceRule: recurrenceRule,
@@ -505,6 +519,25 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                         }
                       },
                     ),
+                  ActionChip(
+                    avatar: const Icon(Icons.sell_outlined, size: 18),
+                    label: Text(
+                      tagIds.isEmpty
+                          ? strings.tags
+                          : '${strings.tags} · ${tagIds.length}',
+                    ),
+                    onPressed: () async {
+                      final selected = await showProjectTagPicker(
+                        context,
+                        widget.organization,
+                        projectId: widget.projectId ?? widget.task?.projectId,
+                        selectedTagIds: tagIds,
+                      );
+                      if (selected != null && mounted) {
+                        setState(() => tagIds = selected);
+                      }
+                    },
+                  ),
                   if (widget.occurrence == null) ...[
                     ActionChip(
                       avatar: const Icon(Icons.circle_outlined, size: 18),
@@ -771,9 +804,14 @@ String priorityLabel(AppLocalizations strings, TaskPriority priority) =>
     };
 
 class _TaskMetadata extends StatelessWidget {
-  const _TaskMetadata({required this.task, this.folderName});
+  const _TaskMetadata({
+    required this.task,
+    this.folderName,
+    this.tagNames = const [],
+  });
   final ProjectTask task;
   final String? folderName;
+  final List<String> tagNames;
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
@@ -786,6 +824,7 @@ class _TaskMetadata extends StatelessWidget {
           task.status == TaskStatus.skipped)
         statusLabel(strings, task.status),
       ?folderName,
+      ...tagNames,
     ];
     if (values.isEmpty) return const SizedBox.shrink();
     return Padding(

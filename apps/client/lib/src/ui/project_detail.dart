@@ -257,6 +257,12 @@ class _ProjectDetailState extends State<ProjectDetail> {
                 folders: widget.organization.folders
                     .where((folder) => folder.projectId == project.id)
                     .toList(),
+                tags: widget.organization.tags
+                    .where(
+                      (tag) =>
+                          tag.projectId == null || tag.projectId == project.id,
+                    )
+                    .toList(),
                 recurringOccurrences: nextRecurringOccurrences,
                 newestFirst: newestTasksFirst,
                 onAdd: showTaskCapture,
@@ -330,6 +336,12 @@ class _ProjectDetailState extends State<ProjectDetail> {
                     .toList(),
                 folders: widget.organization.folders
                     .where((folder) => folder.projectId == project.id)
+                    .toList(),
+                tags: widget.organization.tags
+                    .where(
+                      (tag) =>
+                          tag.projectId == null || tag.projectId == project.id,
+                    )
                     .toList(),
                 onCreate: showNoteCapture,
                 onOpenNote: (note) => showNoteCapture(note: note),

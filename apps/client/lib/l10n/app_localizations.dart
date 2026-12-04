@@ -591,6 +591,102 @@ abstract class AppLocalizations {
   /// **'{count} tasks'**
   String folderTaskCount(int count);
 
+  /// No description provided for @selectTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Tags'**
+  String get selectTags;
+
+  /// No description provided for @tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tags;
+
+  /// No description provided for @projectTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Project Tags'**
+  String get projectTags;
+
+  /// No description provided for @globalTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Global Tags'**
+  String get globalTags;
+
+  /// No description provided for @createProjectTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Create project tag'**
+  String get createProjectTag;
+
+  /// No description provided for @createGlobalTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Create global tag'**
+  String get createGlobalTag;
+
+  /// No description provided for @tagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get tagName;
+
+  /// No description provided for @renameTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename tag'**
+  String get renameTag;
+
+  /// No description provided for @mergeTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge tag'**
+  String get mergeTag;
+
+  /// No description provided for @deleteTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tag'**
+  String get deleteTag;
+
+  /// No description provided for @chooseTagToMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a tag to merge into'**
+  String get chooseTagToMerge;
+
+  /// No description provided for @projectTagMoveExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This item has tags from its current project. Choose what to do with them for the new project.'**
+  String get projectTagMoveExplanation;
+
+  /// No description provided for @convertProjectTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to global tags'**
+  String get convertProjectTags;
+
+  /// No description provided for @removeProjectTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove project tags'**
+  String get removeProjectTags;
+
+  /// No description provided for @tagSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save that tag. Check its name and try again.'**
+  String get tagSaveFailed;
+
+  /// No description provided for @deleteTagConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? Tagged items will keep their content and lose only this tag.'**
+  String deleteTagConfirmation(String name);
+
   /// No description provided for @fileRenamed.
   ///
   /// In en, this message translates to:

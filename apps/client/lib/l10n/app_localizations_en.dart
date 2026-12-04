@@ -273,6 +273,58 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get selectTags => 'Select Tags';
+
+  @override
+  String get tags => 'Tags';
+
+  @override
+  String get projectTags => 'Project Tags';
+
+  @override
+  String get globalTags => 'Global Tags';
+
+  @override
+  String get createProjectTag => 'Create project tag';
+
+  @override
+  String get createGlobalTag => 'Create global tag';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get mergeTag => 'Merge tag';
+
+  @override
+  String get deleteTag => 'Delete tag';
+
+  @override
+  String get chooseTagToMerge => 'Choose a tag to merge into';
+
+  @override
+  String get projectTagMoveExplanation =>
+      'This item has tags from its current project. Choose what to do with them for the new project.';
+
+  @override
+  String get convertProjectTags => 'Convert to global tags';
+
+  @override
+  String get removeProjectTags => 'Remove project tags';
+
+  @override
+  String get tagSaveFailed =>
+      'Couldn\'t save that tag. Check its name and try again.';
+
+  @override
+  String deleteTagConfirmation(String name) {
+    return 'Delete $name? Tagged items will keep their content and lose only this tag.';
+  }
+
+  @override
   String get fileRenamed => 'File renamed';
 
   @override

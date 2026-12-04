@@ -12,6 +12,7 @@ import '../domain/organization.dart';
 import 'project_destination_picker.dart';
 import 'design.dart';
 import 'folders_page.dart';
+import 'tags_page.dart';
 
 Future<void> showFileCaptureSheet(
   BuildContext context,
@@ -20,6 +21,7 @@ Future<void> showFileCaptureSheet(
 }) async {
   final strings = AppLocalizations.of(context);
   String? selectedFolderId;
+  List<String> selectedTagIds = const [];
   final option = await showModalBottomSheet<String>(
     context: context,
     constraints: const BoxConstraints(maxWidth: 430),
@@ -85,6 +87,33 @@ Future<void> showFileCaptureSheet(
                 ),
               ),
             Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 10),
+              child: Card(
+                color: Colors.white,
+                child: ListTile(
+                  leading: const Icon(Icons.sell_outlined),
+                  title: Text(strings.tags),
+                  trailing: Text(
+                    selectedTagIds.isEmpty
+                        ? strings.select
+                        : '${selectedTagIds.length}',
+                    style: const TextStyle(color: brandBlue),
+                  ),
+                  onTap: () async {
+                    final selected = await showProjectTagPicker(
+                      sheetContext,
+                      organization,
+                      projectId: projectId,
+                      selectedTagIds: selectedTagIds,
+                    );
+                    if (selected != null) {
+                      setSheetState(() => selectedTagIds = selected);
+                    }
+                  },
+                ),
+              ),
+            ),
+            Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 18),
               child: Material(
                 color: Colors.white,
@@ -149,6 +178,7 @@ Future<void> showFileCaptureSheet(
       bytes: bytes,
       projectId: projectId,
       folderId: selectedFolderId,
+      tagIds: selectedTagIds,
     );
   } catch (_) {
     if (context.mounted) {
@@ -324,6 +354,16 @@ class _AttachmentCard extends StatelessWidget {
                       case final folderName?)
                     Text(
                       folderName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 10,
+                      ),
+                    ),
+                  if (attachment.tagIds.isNotEmpty)
+                    Text(
+                      _tagNames(organization, attachment.tagIds),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -565,6 +605,7 @@ List<PopupMenuEntry<String>> _attachmentActions(
     PopupMenuItem(value: 'rename', child: Text(strings.renameFile)),
     if (attachment.projectId != null)
       PopupMenuItem(value: 'folder', child: Text(strings.folder)),
+    PopupMenuItem(value: 'tags', child: Text(strings.tags)),
     PopupMenuItem(value: 'move', child: Text(strings.moveToLocation)),
     PopupMenuItem(value: 'save', child: Text(strings.saveACopy)),
     PopupMenuItem(value: 'delete', child: Text(strings.delete)),
@@ -589,6 +630,7 @@ Future<void> _showAttachmentActions(
           for (final item in [
             'rename',
             if (attachment.projectId != null) 'folder',
+            'tags',
             'move',
             'save',
             'delete',
@@ -613,6 +655,7 @@ String _attachmentActionTitle(BuildContext context, String action) {
   return switch (action) {
     'rename' => strings.renameFile,
     'folder' => strings.folder,
+    'tags' => strings.tags,
     'move' => strings.moveToLocation,
     'save' => strings.saveACopy,
     _ => strings.delete,
@@ -622,6 +665,7 @@ String _attachmentActionTitle(BuildContext context, String action) {
 IconData _attachmentActionIcon(String action) => switch (action) {
   'rename' => Icons.drive_file_rename_outline,
   'folder' => Icons.folder_outlined,
+  'tags' => Icons.sell_outlined,
   'move' => Icons.drive_file_move_outline,
   'save' => Icons.download_outlined,
   _ => Icons.delete_outline,
@@ -671,12 +715,35 @@ Future<void> _handleAttachmentAction(
       await _moveAttachment(context, attachment, organization);
     case 'folder':
       await _moveAttachmentToFolder(context, attachment, organization);
+    case 'tags':
+      await _editAttachmentTags(context, attachment, organization);
     case 'save':
       final storage = organization.attachmentStorage;
       if (storage != null) await _saveCopy(context, attachment, storage);
     case 'delete':
       await _deleteAttachment(context, attachment, organization);
   }
+}
+
+String _tagNames(OrganizationController organization, List<String> tagIds) =>
+    organization.tags
+        .where((tag) => tagIds.contains(tag.id))
+        .map((tag) => tag.name)
+        .join(' · ');
+
+Future<void> _editAttachmentTags(
+  BuildContext context,
+  StoredAttachment attachment,
+  OrganizationController organization,
+) async {
+  final selected = await showProjectTagPicker(
+    context,
+    organization,
+    projectId: attachment.projectId,
+    selectedTagIds: attachment.tagIds,
+  );
+  if (selected == null) return;
+  await organization.updateAttachment(attachment.copyWith(tagIds: selected));
 }
 
 Future<void> _moveAttachmentToFolder(
@@ -734,11 +801,21 @@ Future<void> _moveAttachment(
       ],
     ),
   );
-  if (confirmed == true) {
-    await organization.updateAttachment(
-      attachment.copyWith(projectId: destination.projectId),
-    );
-  }
+  if (confirmed != true || !context.mounted) return;
+  final nextTagIds = await showProjectTagMoveOptions(
+    context,
+    organization,
+    tagIds: attachment.tagIds,
+    destinationProjectId: destination.projectId,
+  );
+  if (nextTagIds == null || !context.mounted) return;
+  await organization.updateAttachment(
+    attachment.copyWith(
+      projectId: destination.projectId,
+      folderId: null,
+      tagIds: nextTagIds,
+    ),
+  );
 }
 
 Future<void> _deleteAttachment(

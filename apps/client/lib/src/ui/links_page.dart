@@ -11,6 +11,7 @@ import '../services/link_metadata_service.dart';
 import 'design.dart';
 import 'project_destination_picker.dart';
 import 'folders_page.dart';
+import 'tags_page.dart';
 
 Future<void> showLinkEditor(
   BuildContext context,
@@ -152,6 +153,16 @@ class _SavedLinkCard extends StatelessWidget {
                             ),
                           ),
                         ),
+                    if (link.tagIds.isNotEmpty)
+                      Text(
+                        organization.tags
+                            .where((tag) => link.tagIds.contains(tag.id))
+                            .map((tag) => tag.name)
+                            .join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: mutedText, fontSize: 12),
+                      ),
                     if (link.displayDescription case final description?) ...[
                       const SizedBox(height: 4),
                       Text(
@@ -250,6 +261,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
   bool _saving = false;
   bool _fetchingPreview = false;
   String? folderId;
+  List<String> tagIds = const [];
 
   @override
   void initState() {
@@ -259,6 +271,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
     _title.text = link?.title ?? '';
     _description.text = link?.description ?? '';
     folderId = link?.folderId;
+    tagIds = List.of(link?.tagIds ?? const []);
     if (link != null) {
       _preview = LinkPreviewMetadata(
         title: link.previewTitle,
@@ -344,6 +357,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
         existing: widget.link,
         projectId: widget.link?.projectId ?? widget.projectId,
         folderId: folderId,
+        tagIds: tagIds,
         url: uri.toString(),
         title: _title.text,
         description: _description.text,
@@ -532,6 +546,28 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
                         ),
                       ),
                     ),
+                  Card(
+                    color: Colors.white,
+                    child: ListTile(
+                      leading: const Icon(Icons.sell_outlined),
+                      title: Text(strings.tags),
+                      trailing: Text(
+                        tagIds.isEmpty ? strings.select : '${tagIds.length}',
+                        style: const TextStyle(color: brandBlue),
+                      ),
+                      onTap: () async {
+                        final selected = await showProjectTagPicker(
+                          context,
+                          widget.organization,
+                          projectId: widget.link?.projectId ?? widget.projectId,
+                          selectedTagIds: tagIds,
+                        );
+                        if (selected != null && mounted) {
+                          setState(() => tagIds = selected);
+                        }
+                      },
+                    ),
+                  ),
                   if (_normalizedHttpUri(_url.text) != null)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(
@@ -736,23 +772,33 @@ Future<void> _moveSavedLink(
       ],
     ),
   );
-  if (confirmed == true) {
-    await organization.updateLink(
-      link.copyWith(projectId: destination.projectId),
-    );
-    if (context.mounted) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(strings.itemMoved),
-            action: SnackBarAction(
-              label: strings.undo,
-              onPressed: () => organization.updateLink(link),
-            ),
+  if (confirmed != true || !context.mounted) return;
+  final nextTagIds = await showProjectTagMoveOptions(
+    context,
+    organization,
+    tagIds: link.tagIds,
+    destinationProjectId: destination.projectId,
+  );
+  if (nextTagIds == null || !context.mounted) return;
+  await organization.updateLink(
+    link.copyWith(
+      projectId: destination.projectId,
+      folderId: null,
+      tagIds: nextTagIds,
+    ),
+  );
+  if (context.mounted) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(strings.itemMoved),
+          action: SnackBarAction(
+            label: strings.undo,
+            onPressed: () => organization.updateLink(link),
           ),
-        );
-    }
+        ),
+      );
   }
 }
 

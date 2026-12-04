@@ -669,6 +669,9 @@ class _InboxPageState extends State<InboxPage> {
                   emptyMessage: strings.noInboxNotes,
                   notes: inboxNotes,
                   drafts: inboxNoteDrafts,
+                  tags: widget.organization.tags
+                      .where((tag) => tag.isGlobal)
+                      .toList(),
                   onCreate: () => openNoteEditor(),
                   onOpenNote: (note) => openNoteEditor(note: note),
                   onOpenDraft: (draft) => openNoteEditor(draft: draft),

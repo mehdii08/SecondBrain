@@ -11,6 +11,9 @@ abstract class OrganizationRepository {
   Future<void> deleteArea(String areaId);
   Future<void> saveProject(Project project);
   Future<void> saveFolder(ProjectFolder folder);
+  Future<void> saveTag(ProjectTag tag);
+  Future<void> deleteTag(String tagId);
+  Future<void> mergeTags(String sourceTagId, String destinationTagId);
   Future<void> deleteFolder(
     String folderId, {
     required String? destinationFolderId,
@@ -42,6 +45,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
   final _areas = stringMapStoreFactory.store('areas');
   final _projects = stringMapStoreFactory.store('projects');
   final _folders = stringMapStoreFactory.store('project_folders');
+  final _tags = stringMapStoreFactory.store('tags');
   final _notes = stringMapStoreFactory.store('notes');
   final _noteDrafts = stringMapStoreFactory.store('note_drafts');
   final _attachments = stringMapStoreFactory.store('attachments');
@@ -55,6 +59,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
     final areaRecords = await _areas.find(database);
     final projectRecords = await _projects.find(database);
     final folderRecords = await _folders.find(database);
+    final tagRecords = await _tags.find(database);
     final noteRecords = await _notes.find(database);
     final noteDraftRecords = await _noteDrafts.find(database);
     final attachmentRecords = await _attachments.find(database);
@@ -82,6 +87,18 @@ class SembastOrganizationRepository implements OrganizationRepository {
             );
             return parentCompare != 0
                 ? parentCompare
+                : a.order.compareTo(b.order);
+          });
+    final tags =
+        tagRecords
+            .map((record) => ProjectTag.fromMap(record.key, record.value))
+            .toList()
+          ..sort((a, b) {
+            final scopeCompare = (a.projectId ?? '').compareTo(
+              b.projectId ?? '',
+            );
+            return scopeCompare != 0
+                ? scopeCompare
                 : a.order.compareTo(b.order);
           });
     final notes =
@@ -121,6 +138,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       areas: areas,
       projects: projects,
       folders: folders,
+      tags: tags,
       tasks: tasks,
       notes: notes,
       noteDrafts: noteDrafts,
@@ -205,6 +223,106 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw ArgumentError('A folder with that name already exists here.');
     }
     await _folders.record(folder.id).put(database, folder.toMap());
+  }
+
+  @override
+  Future<void> saveTag(ProjectTag tag) async {
+    final name = tag.name.trim();
+    if (name.isEmpty) throw ArgumentError('A tag name is required.');
+    if (tag.projectId != null &&
+        await _projects.record(tag.projectId!).get(database) == null) {
+      throw StateError('The selected project no longer exists.');
+    }
+    final siblings = await _tags.find(
+      database,
+      finder: Finder(filter: Filter.equals('projectId', tag.projectId)),
+    );
+    if (siblings.any(
+      (record) =>
+          record.key != tag.id &&
+          (record.value['name'] as String).trim().toLowerCase() ==
+              name.toLowerCase(),
+    )) {
+      throw ArgumentError('A tag with that name already exists in this scope.');
+    }
+    await _tags.record(tag.id).put(database, tag.copyWith(name: name).toMap());
+  }
+
+  @override
+  Future<void> deleteTag(String tagId) async {
+    await database.transaction((txn) async {
+      for (final store in [
+        _tasks,
+        _notes,
+        _noteDrafts,
+        _attachments,
+        _links,
+        _events,
+      ]) {
+        final records = await store.find(txn);
+        for (final record in records) {
+          final ids = (record.value['tagIds'] as List<Object?>? ?? const [])
+              .whereType<String>()
+              .where((id) => id != tagId)
+              .toList();
+          if (ids.length !=
+              (record.value['tagIds'] as List<Object?>? ?? const []).length) {
+            await store.record(record.key).update(txn, {'tagIds': ids});
+          }
+        }
+      }
+      await _tags.record(tagId).delete(txn);
+    });
+  }
+
+  @override
+  Future<void> mergeTags(String sourceTagId, String destinationTagId) async {
+    if (sourceTagId == destinationTagId) return;
+    await database.transaction((txn) async {
+      final source = await _tags.record(sourceTagId).get(txn);
+      final destination = await _tags.record(destinationTagId).get(txn);
+      if (source == null || destination == null) {
+        throw StateError('Both tags must exist before merging.');
+      }
+      if (source['projectId'] != destination['projectId']) {
+        throw ArgumentError('Tags can only be merged within the same scope.');
+      }
+      for (final store in [
+        _tasks,
+        _notes,
+        _noteDrafts,
+        _attachments,
+        _links,
+        _events,
+      ]) {
+        final records = await store.find(txn);
+        for (final record in records) {
+          final ids = (record.value['tagIds'] as List<Object?>? ?? const [])
+              .whereType<String>()
+              .toList();
+          if (!ids.contains(sourceTagId)) continue;
+          final merged = <String>{
+            for (final id in ids)
+              if (id == sourceTagId) destinationTagId else id,
+          }.toList();
+          await store.record(record.key).update(txn, {'tagIds': merged});
+        }
+      }
+      await _tags.record(sourceTagId).delete(txn);
+    });
+  }
+
+  Future<void> _validateTagAssignments(
+    String? projectId,
+    List<String> tagIds,
+  ) async {
+    for (final tagId in tagIds.toSet()) {
+      final tag = await _tags.record(tagId).get(database);
+      if (tag == null ||
+          (tag['projectId'] != null && tag['projectId'] != projectId)) {
+        throw ArgumentError('A tag must be global or belong to its project.');
+      }
+    }
   }
 
   @override
@@ -321,6 +439,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw StateError('The selected project no longer exists.');
     }
     await _validateFolderPlacement(note.projectId, note.folderId);
+    await _validateTagAssignments(note.projectId, note.tagIds);
     await database.transaction((txn) async {
       await _notes.record(note.id).put(txn, note.toMap());
       await _noteDrafts.record(note.id).delete(txn);
@@ -334,6 +453,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw StateError('The selected project no longer exists.');
     }
     await _validateFolderPlacement(draft.projectId, draft.folderId);
+    await _validateTagAssignments(draft.projectId, draft.tagIds);
     await _noteDrafts.record(draft.id).put(database, draft.toMap());
   }
 
@@ -344,6 +464,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw StateError('The selected project no longer exists.');
     }
     await _validateFolderPlacement(attachment.projectId, attachment.folderId);
+    await _validateTagAssignments(attachment.projectId, attachment.tagIds);
     await _attachments.record(attachment.id).put(database, attachment.toMap());
   }
 
@@ -361,6 +482,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw StateError('The selected project no longer exists.');
     }
     await _validateFolderPlacement(link.projectId, link.folderId);
+    await _validateTagAssignments(link.projectId, link.tagIds);
     await _links.record(link.id).put(database, link.toMap());
   }
 
@@ -470,6 +592,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
         throw ArgumentError('A task folder must belong to its project.');
       }
     }
+    await _validateTagAssignments(task.projectId, task.tagIds);
     if (task.parentTaskId != null) {
       final parent = await _tasks.record(task.parentTaskId!).get(database);
       if (parent == null || parent['parentTaskId'] != null) {
@@ -557,6 +680,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw StateError('The selected project no longer exists.');
     }
     await _validateFolderPlacement(event.projectId, event.folderId);
+    await _validateTagAssignments(event.projectId, event.tagIds);
     bool validDate(String value) {
       if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) return false;
       final parsed = DateTime.tryParse(value);

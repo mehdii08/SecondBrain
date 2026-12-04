@@ -9,6 +9,7 @@ import 'design.dart';
 import 'recurrence_editor.dart';
 import 'reminder_picker.dart';
 import 'folders_page.dart';
+import 'tags_page.dart';
 
 class EventEditorSheet extends StatefulWidget {
   const EventEditorSheet({
@@ -43,6 +44,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
   List<int> reminderOffsetsMinutes = const [];
   String? projectId;
   String? folderId;
+  List<String> tagIds = const [];
   bool saving = false;
   bool titleError = false;
 
@@ -71,6 +73,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     descriptionController.text = event?.description ?? '';
     projectId = event?.projectId ?? widget.initialProjectId;
     folderId = event?.folderId;
+    tagIds = List.of(event?.tagIds ?? const []);
     allDay = event?.allDay ?? false;
     startDate =
         _parseDate(widget.occurrence?.startDate ?? event?.startDate) ??
@@ -173,9 +176,19 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     if (selected != null && mounted) {
       final nextProjectId = selected.isEmpty ? null : selected;
       final currentProjectId = projectId;
+      final nextTagIds = currentProjectId == nextProjectId
+          ? tagIds
+          : await showProjectTagMoveOptions(
+              context,
+              widget.organization,
+              tagIds: tagIds,
+              destinationProjectId: nextProjectId,
+            );
+      if (nextTagIds == null || !mounted) return;
       setState(() {
         projectId = nextProjectId;
         if (nextProjectId != currentProjectId) folderId = null;
+        tagIds = nextTagIds;
       });
     }
   }
@@ -312,6 +325,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
         await widget.organization.createEvent(
           projectId: projectId,
           folderId: folderId,
+          tagIds: tagIds,
           title: titleController.text,
           description: descriptionController.text,
           allDay: allDay,
@@ -341,6 +355,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
           event.copyWith(
             projectId: projectId,
             folderId: folderId,
+            tagIds: tagIds,
             title: titleController.text.trim(),
             description: descriptionController.text.trim(),
             allDay: allDay,
@@ -630,6 +645,28 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                     ),
                   ),
                 ],
+                Card(
+                  color: Colors.white,
+                  child: ListTile(
+                    leading: const Icon(Icons.sell_outlined),
+                    title: Text(strings.tags),
+                    trailing: Text(
+                      tagIds.isEmpty ? strings.select : '${tagIds.length}',
+                      style: const TextStyle(color: brandBlue),
+                    ),
+                    onTap: () async {
+                      final selected = await showProjectTagPicker(
+                        context,
+                        widget.organization,
+                        projectId: projectId,
+                        selectedTagIds: tagIds,
+                      );
+                      if (selected != null && mounted) {
+                        setState(() => tagIds = selected);
+                      }
+                    },
+                  ),
+                ),
                 const SizedBox(height: 16),
                 _SectionLabel(strings.appearance),
                 Card(

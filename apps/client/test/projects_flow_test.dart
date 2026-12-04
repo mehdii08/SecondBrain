@@ -11,6 +11,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   final areas = <Area>[];
   final projects = <Project>[];
   final folders = <ProjectFolder>[];
+  final tags = <ProjectTag>[];
   final notes = <Note>[];
   final noteDrafts = <NoteDraft>[];
   final attachments = <StoredAttachment>[];
@@ -24,6 +25,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
     areas: List.of(areas),
     projects: List.of(projects),
     folders: List.of(folders),
+    tags: List.of(tags),
     notes: List.of(notes),
     noteDrafts: List.of(noteDrafts),
     attachments: List.of(attachments),
@@ -59,6 +61,80 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   Future<void> saveFolder(ProjectFolder folder) async {
     folders.removeWhere((value) => value.id == folder.id);
     folders.add(folder);
+  }
+
+  @override
+  Future<void> saveTag(ProjectTag tag) async {
+    tags.removeWhere((value) => value.id == tag.id);
+    tags.add(tag);
+  }
+
+  @override
+  Future<void> deleteTag(String tagId) async {
+    tags.removeWhere((value) => value.id == tagId);
+    for (var index = 0; index < tasks.length; index++) {
+      tasks[index] = tasks[index].copyWith(
+        tagIds: tasks[index].tagIds.where((id) => id != tagId).toList(),
+      );
+    }
+    for (var index = 0; index < notes.length; index++) {
+      notes[index] = notes[index].copyWith(
+        tagIds: notes[index].tagIds.where((id) => id != tagId).toList(),
+      );
+    }
+    for (var index = 0; index < noteDrafts.length; index++) {
+      noteDrafts[index] = noteDrafts[index].copyWith(
+        tagIds: noteDrafts[index].tagIds.where((id) => id != tagId).toList(),
+      );
+    }
+    for (var index = 0; index < attachments.length; index++) {
+      attachments[index] = attachments[index].copyWith(
+        tagIds: attachments[index].tagIds.where((id) => id != tagId).toList(),
+      );
+    }
+    for (var index = 0; index < links.length; index++) {
+      links[index] = links[index].copyWith(
+        tagIds: links[index].tagIds.where((id) => id != tagId).toList(),
+      );
+    }
+    for (var index = 0; index < events.length; index++) {
+      events[index] = events[index].copyWith(
+        tagIds: events[index].tagIds.where((id) => id != tagId).toList(),
+      );
+    }
+  }
+
+  @override
+  Future<void> mergeTags(String sourceTagId, String destinationTagId) async {
+    List<String> merged(List<String> ids) => {
+      for (final id in ids)
+        if (id == sourceTagId) destinationTagId else id,
+    }.toList();
+    tags.removeWhere((value) => value.id == sourceTagId);
+    for (var index = 0; index < tasks.length; index++) {
+      tasks[index] = tasks[index].copyWith(tagIds: merged(tasks[index].tagIds));
+    }
+    for (var index = 0; index < notes.length; index++) {
+      notes[index] = notes[index].copyWith(tagIds: merged(notes[index].tagIds));
+    }
+    for (var index = 0; index < noteDrafts.length; index++) {
+      noteDrafts[index] = noteDrafts[index].copyWith(
+        tagIds: merged(noteDrafts[index].tagIds),
+      );
+    }
+    for (var index = 0; index < attachments.length; index++) {
+      attachments[index] = attachments[index].copyWith(
+        tagIds: merged(attachments[index].tagIds),
+      );
+    }
+    for (var index = 0; index < links.length; index++) {
+      links[index] = links[index].copyWith(tagIds: merged(links[index].tagIds));
+    }
+    for (var index = 0; index < events.length; index++) {
+      events[index] = events[index].copyWith(
+        tagIds: merged(events[index].tagIds),
+      );
+    }
   }
 
   @override

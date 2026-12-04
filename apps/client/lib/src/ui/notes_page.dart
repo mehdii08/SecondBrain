@@ -12,6 +12,7 @@ import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import 'design.dart';
 import 'folders_page.dart';
+import 'tags_page.dart';
 
 Future<void> showNoteEditor(
   BuildContext context,
@@ -50,6 +51,7 @@ class NotesListView extends StatelessWidget {
     required this.onOpenNote,
     required this.onOpenDraft,
     this.folders = const [],
+    this.tags = const [],
     this.onLongPressNote,
   });
 
@@ -61,6 +63,7 @@ class NotesListView extends StatelessWidget {
   final ValueChanged<Note> onOpenNote;
   final ValueChanged<NoteDraft> onOpenDraft;
   final List<ProjectFolder> folders;
+  final List<ProjectTag> tags;
   final ValueChanged<Note>? onLongPressNote;
 
   @override
@@ -75,6 +78,7 @@ class NotesListView extends StatelessWidget {
               .where((folder) => folder.id == note.folderId)
               .firstOrNull
               ?.name,
+          tagNames: _selectedTagNames(tags, note.tagIds),
         ),
       for (final draft in drafts)
         if (!savedIds.contains(draft.id))
@@ -84,6 +88,7 @@ class NotesListView extends StatelessWidget {
                 .where((folder) => folder.id == draft.folderId)
                 .firstOrNull
                 ?.name,
+            tagNames: _selectedTagNames(tags, draft.tagIds),
           ),
     ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
@@ -178,11 +183,17 @@ class NotesListView extends StatelessWidget {
 }
 
 class _NoteEntry {
-  const _NoteEntry({this.note, this.draft, this.folderName});
+  const _NoteEntry({
+    this.note,
+    this.draft,
+    this.folderName,
+    this.tagNames = const [],
+  });
 
   final Note? note;
   final NoteDraft? draft;
   final String? folderName;
+  final List<String> tagNames;
 
   DateTime get updatedAt => note?.updatedAt ?? draft!.updatedAt;
   String get content => note?.content ?? draft!.content;
@@ -268,6 +279,14 @@ class _NoteRow extends StatelessWidget {
                   ],
                 ),
               ),
+            if (entry.tagNames.isNotEmpty)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 5),
+                child: Text(
+                  entry.tagNames.join('  ·  '),
+                  style: const TextStyle(color: mutedText, fontSize: 12),
+                ),
+              ),
           ],
         ),
       ),
@@ -302,11 +321,13 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
   bool closing = false;
   bool allowPop = false;
   bool choosingFolder = false;
+  List<String> tagIds = const [];
 
   @override
   void initState() {
     super.initState();
     currentDraft = widget.draft;
+    tagIds = List.of(currentDraft.tagIds);
     documentController = quill.QuillController(
       document: _documentFor(
         richContent: currentDraft.richContent,
@@ -393,13 +414,15 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
     pendingWrites = pendingWrites.then((_) async {
       if (content == currentDraft.content &&
           richContent == currentDraft.richContent &&
-          _sameIds(attachmentIds, currentDraft.attachmentIds)) {
+          _sameIds(attachmentIds, currentDraft.attachmentIds) &&
+          _sameIds(tagIds, currentDraft.tagIds)) {
         return;
       }
       final next = currentDraft.copyWith(
         content: content,
         richContent: richContent,
         attachmentIds: attachmentIds,
+        tagIds: tagIds,
         updatedAt: DateTime.now().toUtc(),
       );
       await widget.organization.saveNoteDraft(next);
@@ -433,6 +456,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
           content: content,
           richContent: _encodeDocument(documentController.document),
           attachmentIds: attachmentIds,
+          tagIds: tagIds,
           updatedAt: DateTime.now().toUtc(),
         ),
       );
@@ -452,7 +476,8 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
     final changed =
         _encodeDocument(documentController.document) != savedBaseline ||
         currentDraft.folderId !=
-            (widget.note?.folderId ?? widget.draft.folderId);
+            (widget.note?.folderId ?? widget.draft.folderId) ||
+        !_sameIds(tagIds, widget.note?.tagIds ?? widget.draft.tagIds);
     if (!changed) {
       saveTimer?.cancel();
       await pendingWrites;
@@ -514,6 +539,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
         bytes: bytes,
         projectId: currentDraft.projectId,
         folderId: currentDraft.folderId,
+        tagIds: currentDraft.tagIds,
       );
       if (!mounted) return;
       final selection = documentController.selection;
@@ -550,6 +576,35 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
     try {
       await widget.organization.saveNoteDraft(next);
       if (mounted) setState(() => currentDraft = next);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
+        );
+      }
+    }
+  }
+
+  Future<void> _chooseTags() async {
+    final selected = await showProjectTagPicker(
+      context,
+      widget.organization,
+      projectId: currentDraft.projectId,
+      selectedTagIds: tagIds,
+    );
+    if (selected == null || !mounted) return;
+    final next = currentDraft.copyWith(
+      tagIds: selected,
+      updatedAt: DateTime.now().toUtc(),
+    );
+    try {
+      await widget.organization.saveNoteDraft(next);
+      if (mounted) {
+        setState(() {
+          tagIds = selected;
+          currentDraft = next;
+        });
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -689,6 +744,11 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
                             onPressed: _chooseFolder,
                             icon: const Icon(Icons.folder_outlined),
                           ),
+                        IconButton(
+                          tooltip: strings.tags,
+                          onPressed: _chooseTags,
+                          icon: const Icon(Icons.sell_outlined),
+                        ),
                       ],
                     ),
                   ),
@@ -703,6 +763,11 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
 }
 
 String _cleanPlainText(String content) => content.replaceAll('\uFFFC', '');
+
+List<String> _selectedTagNames(List<ProjectTag> tags, List<String> tagIds) => [
+  for (final tag in tags)
+    if (tagIds.contains(tag.id)) tag.name,
+];
 
 class _LocalAttachmentEmbedBuilder extends quill.EmbedBuilder {
   _LocalAttachmentEmbedBuilder(this.storage);

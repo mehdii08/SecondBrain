@@ -272,6 +272,58 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String get selectTags => 'انتخاب برچسب‌ها';
+
+  @override
+  String get tags => 'برچسب‌ها';
+
+  @override
+  String get projectTags => 'برچسب‌های پروژه';
+
+  @override
+  String get globalTags => 'برچسب‌های عمومی';
+
+  @override
+  String get createProjectTag => 'ایجاد برچسب پروژه';
+
+  @override
+  String get createGlobalTag => 'ایجاد برچسب عمومی';
+
+  @override
+  String get tagName => 'نام برچسب';
+
+  @override
+  String get renameTag => 'تغییر نام برچسب';
+
+  @override
+  String get mergeTag => 'ادغام برچسب';
+
+  @override
+  String get deleteTag => 'حذف برچسب';
+
+  @override
+  String get chooseTagToMerge => 'برچسب مقصد برای ادغام را انتخاب کنید';
+
+  @override
+  String get projectTagMoveExplanation =>
+      'این مورد برچسب‌هایی از پروژهٔ فعلی دارد. برای پروژهٔ جدید مشخص کنید با آن‌ها چه شود.';
+
+  @override
+  String get convertProjectTags => 'تبدیل به برچسب عمومی';
+
+  @override
+  String get removeProjectTags => 'حذف برچسب‌های پروژه';
+
+  @override
+  String get tagSaveFailed =>
+      'ذخیرهٔ برچسب انجام نشد. نام آن را بررسی و دوباره تلاش کنید.';
+
+  @override
+  String deleteTagConfirmation(String name) {
+    return 'برچسب «$name» حذف شود؟ محتوا حفظ می‌شود و فقط این برچسب برداشته خواهد شد.';
+  }
+
+  @override
   String get fileRenamed => 'نام فایل تغییر کرد';
 
   @override

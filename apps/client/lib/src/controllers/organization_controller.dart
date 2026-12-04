@@ -25,6 +25,7 @@ class OrganizationController extends ChangeNotifier {
   List<Area> areas = const [];
   List<Project> projects = const [];
   List<ProjectFolder> folders = const [];
+  List<ProjectTag> tags = const [];
   List<ProjectTask> tasks = const [];
   List<Note> notes = const [];
   List<NoteDraft> noteDrafts = const [];
@@ -50,6 +51,7 @@ class OrganizationController extends ChangeNotifier {
     areas = snapshot.areas;
     projects = snapshot.projects;
     folders = snapshot.folders;
+    tags = snapshot.tags;
     tasks = snapshot.tasks;
     notes = snapshot.notes;
     noteDrafts = snapshot.noteDrafts;
@@ -146,6 +148,48 @@ class OrganizationController extends ChangeNotifier {
     await repository.saveProject(
       project.copyWith(updatedAt: DateTime.now().toUtc()),
     );
+    await refresh();
+  }
+
+  Future<ProjectTag> saveTag({
+    ProjectTag? existing,
+    required String? projectId,
+    required String name,
+    int colorValue = 0xFFA855F7,
+  }) async {
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) throw ArgumentError('A tag name is required.');
+    if (existing != null && existing.projectId != projectId) {
+      throw ArgumentError('A tag cannot change its scope.');
+    }
+    final now = DateTime.now().toUtc();
+    final tag = existing == null
+        ? ProjectTag(
+            id: _uuid.v4(),
+            projectId: projectId,
+            name: trimmedName,
+            colorValue: colorValue,
+            order: tags.where((item) => item.projectId == projectId).length,
+            createdAt: now,
+            updatedAt: now,
+          )
+        : existing.copyWith(
+            name: trimmedName,
+            colorValue: colorValue,
+            updatedAt: now,
+          );
+    await repository.saveTag(tag);
+    await refresh();
+    return tag;
+  }
+
+  Future<void> deleteTag(ProjectTag tag) async {
+    await repository.deleteTag(tag.id);
+    await refresh();
+  }
+
+  Future<void> mergeTags(ProjectTag source, ProjectTag destination) async {
+    await repository.mergeTags(source.id, destination.id);
     await refresh();
   }
 
@@ -271,6 +315,7 @@ class OrganizationController extends ChangeNotifier {
       id: noteId ?? _uuid.v4(),
       projectId: note?.projectId ?? projectId,
       folderId: note?.folderId,
+      tagIds: note?.tagIds ?? const [],
       content: note?.content ?? '',
       richContent: note?.richContent,
       attachmentIds: note?.attachmentIds ?? const [],
@@ -321,6 +366,7 @@ class OrganizationController extends ChangeNotifier {
         id: normalizedDraft.id,
         projectId: normalizedDraft.projectId,
         folderId: normalizedDraft.folderId,
+        tagIds: normalizedDraft.tagIds,
         content: normalizedDraft.content,
         richContent: normalizedDraft.richContent,
         attachmentIds: normalizedDraft.attachmentIds,
@@ -368,12 +414,14 @@ class OrganizationController extends ChangeNotifier {
     required Uint8List bytes,
     required String? projectId,
     String? folderId,
+    List<String> tagIds = const [],
   }) => addAttachment(
     fileName: fileName,
     mimeType: mimeType,
     bytes: bytes,
     projectId: projectId,
     folderId: folderId,
+    tagIds: tagIds,
   );
 
   Future<StoredAttachment> addAttachment({
@@ -382,6 +430,7 @@ class OrganizationController extends ChangeNotifier {
     required Uint8List bytes,
     required String? projectId,
     String? folderId,
+    List<String> tagIds = const [],
   }) async {
     final storage = attachmentStorage;
     if (storage == null) {
@@ -396,6 +445,7 @@ class OrganizationController extends ChangeNotifier {
       id: _uuid.v4(),
       projectId: projectId,
       folderId: folderId,
+      tagIds: tagIds,
       fileName: fileName,
       mimeType: mimeType,
       sizeBytes: bytes.length,
@@ -441,6 +491,7 @@ class OrganizationController extends ChangeNotifier {
     required String? title,
     required String? description,
     required String? folderId,
+    List<String> tagIds = const [],
     String? previewTitle,
     String? previewDescription,
     String? previewImageUrl,
@@ -454,6 +505,7 @@ class OrganizationController extends ChangeNotifier {
       id: existing?.id ?? _uuid.v4(),
       projectId: projectId,
       folderId: folderId,
+      tagIds: tagIds,
       url: url.trim(),
       title: _trimToNull(title),
       description: _trimToNull(description),
@@ -585,6 +637,7 @@ class OrganizationController extends ChangeNotifier {
   Future<void> createTask({
     String? projectId,
     String? folderId,
+    List<String> tagIds = const [],
     String? parentTaskId,
     required String title,
     String description = '',
@@ -617,6 +670,7 @@ class OrganizationController extends ChangeNotifier {
         id: _uuid.v4(),
         projectId: projectId,
         folderId: folderId,
+        tagIds: tagIds,
         parentTaskId: parentTaskId,
         title: trimmedTitle,
         description: description.trim(),
@@ -696,6 +750,7 @@ class OrganizationController extends ChangeNotifier {
   Future<void> createEvent({
     String? projectId,
     String? folderId,
+    List<String> tagIds = const [],
     required String title,
     String description = '',
     required bool allDay,
@@ -718,6 +773,7 @@ class OrganizationController extends ChangeNotifier {
         id: _uuid.v4(),
         projectId: projectId,
         folderId: folderId,
+        tagIds: tagIds,
         title: title.trim(),
         description: description.trim(),
         allDay: allDay,

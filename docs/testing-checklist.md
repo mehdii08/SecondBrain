@@ -52,6 +52,26 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Undo that folder deletion and confirm every content type returns to the deleted folder
 - [ ] Move a folder-assigned file or link to another project and confirm the warning and folder clearing
 
+## Tags
+
+- [ ] Create a project tag and confirm it is available only in that project
+- [ ] Create a global tag and confirm it is available in Inbox and every project
+- [ ] Add multiple tags to a task, reopen it, and confirm assignments persist
+- [ ] Add tags to a note and recoverable draft, save/reopen, and confirm assignments persist
+- [ ] Add tags to a file during capture and edit tags from its actions
+- [ ] Add tags to a link and event, save/reopen, and confirm assignments persist
+- [ ] Confirm selected tags are visible on content rows/cards
+- [ ] Rename a tag and confirm assigned content displays the new name
+- [ ] Merge two project tags and confirm every assigned item uses the destination tag
+- [ ] Merge two global tags and confirm every assigned item uses the destination tag
+- [ ] Reject a duplicate tag name in the same scope while allowing it in another scope
+- [ ] Delete a tag and confirm tagged records and content remain
+- [ ] Move a project-tagged event, file, or link and convert its project tags to global tags
+- [ ] Move a project-tagged event, file, or link and remove its project-tag assignments
+- [ ] Cancel project-tag conversion/removal and confirm the item stays in its current project
+- [ ] Confirm Inbox items cannot select project-scoped tags
+- [ ] Review tag picker and move choices in English and Persian
+
 ## Tasks and task details
 
 - [ ] Create a task in a Project
@@ -215,7 +235,7 @@ This checklist is for hands-on review of the features implemented in the local c
 - Remove a note image embed without deleting its independent file record
 - Saved links and metadata previews
 - App-wide Library and cross-project search
-- Folders, tags, and related-content links
+- Cross-content related-item links
 - Backup and restore
 - Optional Jalali date display
 - Accessibility settings and theme options

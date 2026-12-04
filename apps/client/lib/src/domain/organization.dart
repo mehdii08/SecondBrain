@@ -171,6 +171,7 @@ class OrganizationSnapshot {
     required this.areas,
     required this.projects,
     this.folders = const [],
+    this.tags = const [],
     this.tasks = const [],
     this.notes = const [],
     this.noteDrafts = const [],
@@ -183,6 +184,7 @@ class OrganizationSnapshot {
   final List<Area> areas;
   final List<Project> projects;
   final List<ProjectFolder> folders;
+  final List<ProjectTag> tags;
   final List<ProjectTask> tasks;
   final List<Note> notes;
   final List<NoteDraft> noteDrafts;
@@ -254,6 +256,63 @@ class ProjectFolder {
       );
 }
 
+/// A project-scoped tag belongs to one project; a global tag has no project ID.
+class ProjectTag {
+  const ProjectTag({
+    required this.id,
+    required this.projectId,
+    required this.name,
+    required this.colorValue,
+    required this.order,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String? projectId;
+  final String name;
+  final int colorValue;
+  final int order;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  bool get isGlobal => projectId == null;
+
+  ProjectTag copyWith({
+    String? name,
+    int? colorValue,
+    int? order,
+    DateTime? updatedAt,
+  }) => ProjectTag(
+    id: id,
+    projectId: projectId,
+    name: name ?? this.name,
+    colorValue: colorValue ?? this.colorValue,
+    order: order ?? this.order,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'projectId': projectId,
+    'name': name,
+    'colorValue': colorValue,
+    'order': order,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+
+  factory ProjectTag.fromMap(String id, Map<String, Object?> map) => ProjectTag(
+    id: id,
+    projectId: map['projectId'] as String?,
+    name: map['name'] as String,
+    colorValue: map['colorValue'] as int? ?? 0xFFA855F7,
+    order: map['order'] as int? ?? 0,
+    createdAt: DateTime.parse(map['createdAt'] as String),
+    updatedAt: DateTime.parse(map['updatedAt'] as String),
+  );
+}
+
 class ProjectFolderDeletion {
   const ProjectFolderDeletion({
     required this.folder,
@@ -284,6 +343,7 @@ class Note {
     required this.id,
     required this.projectId,
     this.folderId,
+    this.tagIds = const [],
     required this.content,
     this.richContent,
     this.attachmentIds = const [],
@@ -294,6 +354,7 @@ class Note {
   final String id;
   final String? projectId;
   final String? folderId;
+  final List<String> tagIds;
   final String content;
   final String? richContent;
   final List<String> attachmentIds;
@@ -310,6 +371,7 @@ class Note {
   Note copyWith({
     Object? projectId = _unchanged,
     Object? folderId = _unchanged,
+    List<String>? tagIds,
     String? content,
     Object? richContent = _unchanged,
     List<String>? attachmentIds,
@@ -322,6 +384,7 @@ class Note {
     folderId: identical(folderId, _unchanged)
         ? this.folderId
         : folderId as String?,
+    tagIds: tagIds ?? this.tagIds,
     content: content ?? this.content,
     richContent: identical(richContent, _unchanged)
         ? this.richContent
@@ -334,6 +397,7 @@ class Note {
   Map<String, Object?> toMap() => {
     'projectId': projectId,
     'folderId': folderId,
+    'tagIds': tagIds,
     'content': content,
     'richContent': richContent,
     'attachmentIds': attachmentIds,
@@ -345,6 +409,9 @@ class Note {
     id: id,
     projectId: map['projectId'] as String?,
     folderId: map['folderId'] as String?,
+    tagIds: (map['tagIds'] as List<Object?>? ?? const [])
+        .whereType<String>()
+        .toList(),
     content: map['content'] as String? ?? '',
     richContent: map['richContent'] as String?,
     attachmentIds: (map['attachmentIds'] as List<Object?>? ?? const [])
@@ -361,6 +428,7 @@ class NoteDraft {
     required this.id,
     required this.projectId,
     this.folderId,
+    this.tagIds = const [],
     required this.content,
     this.richContent,
     this.attachmentIds = const [],
@@ -371,6 +439,7 @@ class NoteDraft {
   final String id;
   final String? projectId;
   final String? folderId;
+  final List<String> tagIds;
   final String content;
   final String? richContent;
   final List<String> attachmentIds;
@@ -379,6 +448,7 @@ class NoteDraft {
 
   NoteDraft copyWith({
     Object? folderId = _unchanged,
+    List<String>? tagIds,
     String? content,
     Object? richContent = _unchanged,
     List<String>? attachmentIds,
@@ -389,6 +459,7 @@ class NoteDraft {
     folderId: identical(folderId, _unchanged)
         ? this.folderId
         : folderId as String?,
+    tagIds: tagIds ?? this.tagIds,
     content: content ?? this.content,
     richContent: identical(richContent, _unchanged)
         ? this.richContent
@@ -401,6 +472,7 @@ class NoteDraft {
   Map<String, Object?> toMap() => {
     'projectId': projectId,
     'folderId': folderId,
+    'tagIds': tagIds,
     'content': content,
     'richContent': richContent,
     'attachmentIds': attachmentIds,
@@ -412,6 +484,9 @@ class NoteDraft {
     id: id,
     projectId: map['projectId'] as String?,
     folderId: map['folderId'] as String?,
+    tagIds: (map['tagIds'] as List<Object?>? ?? const [])
+        .whereType<String>()
+        .toList(),
     content: map['content'] as String? ?? '',
     richContent: map['richContent'] as String?,
     attachmentIds: (map['attachmentIds'] as List<Object?>? ?? const [])
@@ -428,6 +503,7 @@ class StoredAttachment {
     required this.id,
     required this.projectId,
     this.folderId,
+    this.tagIds = const [],
     required this.fileName,
     required this.mimeType,
     required this.sizeBytes,
@@ -438,6 +514,7 @@ class StoredAttachment {
   final String id;
   final String? projectId;
   final String? folderId;
+  final List<String> tagIds;
   final String fileName;
   final String mimeType;
   final int sizeBytes;
@@ -447,6 +524,7 @@ class StoredAttachment {
   StoredAttachment copyWith({
     Object? projectId = _unchanged,
     Object? folderId = _unchanged,
+    List<String>? tagIds,
     String? fileName,
     DateTime? updatedAt,
   }) => StoredAttachment(
@@ -457,6 +535,7 @@ class StoredAttachment {
     folderId: identical(folderId, _unchanged)
         ? this.folderId
         : folderId as String?,
+    tagIds: tagIds ?? this.tagIds,
     fileName: fileName ?? this.fileName,
     mimeType: mimeType,
     sizeBytes: sizeBytes,
@@ -467,6 +546,7 @@ class StoredAttachment {
   Map<String, Object?> toMap() => {
     'projectId': projectId,
     'folderId': folderId,
+    'tagIds': tagIds,
     'fileName': fileName,
     'mimeType': mimeType,
     'sizeBytes': sizeBytes,
@@ -479,6 +559,9 @@ class StoredAttachment {
         id: id,
         projectId: map['projectId'] as String?,
         folderId: map['folderId'] as String?,
+        tagIds: (map['tagIds'] as List<Object?>? ?? const [])
+            .whereType<String>()
+            .toList(),
         fileName: map['fileName'] as String? ?? 'image',
         mimeType: map['mimeType'] as String? ?? 'application/octet-stream',
         sizeBytes: map['sizeBytes'] as int? ?? 0,
@@ -494,6 +577,7 @@ class SavedLink {
     required this.id,
     required this.projectId,
     this.folderId,
+    this.tagIds = const [],
     required this.url,
     this.title,
     this.description,
@@ -508,6 +592,7 @@ class SavedLink {
   final String id;
   final String? projectId;
   final String? folderId;
+  final List<String> tagIds;
   final String url;
   final String? title;
   final String? description;
@@ -528,6 +613,7 @@ class SavedLink {
   SavedLink copyWith({
     Object? projectId = _unchanged,
     Object? folderId = _unchanged,
+    List<String>? tagIds,
     String? url,
     Object? title = _unchanged,
     Object? description = _unchanged,
@@ -544,6 +630,7 @@ class SavedLink {
     folderId: identical(folderId, _unchanged)
         ? this.folderId
         : folderId as String?,
+    tagIds: tagIds ?? this.tagIds,
     url: url ?? this.url,
     title: identical(title, _unchanged) ? this.title : title as String?,
     description: identical(description, _unchanged)
@@ -568,6 +655,7 @@ class SavedLink {
   Map<String, Object?> toMap() => {
     'projectId': projectId,
     'folderId': folderId,
+    'tagIds': tagIds,
     'url': url,
     'title': title,
     'description': description,
@@ -583,6 +671,9 @@ class SavedLink {
     id: id,
     projectId: map['projectId'] as String?,
     folderId: map['folderId'] as String?,
+    tagIds: (map['tagIds'] as List<Object?>? ?? const [])
+        .whereType<String>()
+        .toList(),
     url: map['url'] as String,
     title: map['title'] as String?,
     description: map['description'] as String?,
@@ -612,6 +703,7 @@ class ProjectTask {
     required this.id,
     required this.projectId,
     this.folderId,
+    this.tagIds = const [],
     this.parentTaskId,
     required this.title,
     required this.description,
@@ -631,6 +723,7 @@ class ProjectTask {
   final String id;
   final String? projectId;
   final String? folderId;
+  final List<String> tagIds;
   final String? parentTaskId;
   final String title;
   final String description;
@@ -657,6 +750,7 @@ class ProjectTask {
   ProjectTask copyWith({
     Object? projectId = _unchanged,
     Object? folderId = _unchanged,
+    List<String>? tagIds,
     Object? parentTaskId = _unchanged,
     String? title,
     String? description,
@@ -678,6 +772,7 @@ class ProjectTask {
     folderId: identical(folderId, _unchanged)
         ? this.folderId
         : folderId as String?,
+    tagIds: tagIds ?? this.tagIds,
     parentTaskId: identical(parentTaskId, _unchanged)
         ? this.parentTaskId
         : parentTaskId as String?,
@@ -706,6 +801,7 @@ class ProjectTask {
   Map<String, Object?> toMap() => {
     'projectId': projectId,
     'folderId': folderId,
+    'tagIds': tagIds,
     'parentTaskId': parentTaskId,
     'title': title,
     'description': description,
@@ -727,6 +823,9 @@ class ProjectTask {
         id: id,
         projectId: map['projectId'] as String?,
         folderId: map['folderId'] as String?,
+        tagIds: (map['tagIds'] as List<Object?>? ?? const [])
+            .whereType<String>()
+            .toList(),
         parentTaskId: map['parentTaskId'] as String?,
         title: map['title'] as String,
         description: map['description'] as String? ?? '',
@@ -766,6 +865,7 @@ class CalendarEvent {
     required this.id,
     required this.projectId,
     this.folderId,
+    this.tagIds = const [],
     required this.title,
     required this.description,
     required this.allDay,
@@ -785,6 +885,7 @@ class CalendarEvent {
   final String id;
   final String? projectId;
   final String? folderId;
+  final List<String> tagIds;
   final String title;
   final String description;
   final bool allDay;
@@ -805,6 +906,7 @@ class CalendarEvent {
   CalendarEvent copyWith({
     Object? projectId = _unchanged,
     Object? folderId = _unchanged,
+    List<String>? tagIds,
     String? title,
     String? description,
     bool? allDay,
@@ -826,6 +928,7 @@ class CalendarEvent {
     folderId: identical(folderId, _unchanged)
         ? this.folderId
         : folderId as String?,
+    tagIds: tagIds ?? this.tagIds,
     title: title ?? this.title,
     description: description ?? this.description,
     allDay: allDay ?? this.allDay,
@@ -850,6 +953,7 @@ class CalendarEvent {
   Map<String, Object?> toMap() => {
     'projectId': projectId,
     'folderId': folderId,
+    'tagIds': tagIds,
     'title': title,
     'description': description,
     'allDay': allDay,
@@ -871,6 +975,9 @@ class CalendarEvent {
         id: id,
         projectId: map['projectId'] as String?,
         folderId: map['folderId'] as String?,
+        tagIds: (map['tagIds'] as List<Object?>? ?? const [])
+            .whereType<String>()
+            .toList(),
         title: map['title'] as String,
         description: map['description'] as String? ?? '',
         allDay: map['allDay'] as bool? ?? false,
