@@ -10,6 +10,11 @@ abstract class OrganizationRepository {
   Future<void> saveArea(Area area);
   Future<void> deleteArea(String areaId);
   Future<void> saveProject(Project project);
+  Future<void> saveFolder(ProjectFolder folder);
+  Future<void> deleteFolder(
+    String folderId, {
+    required String? destinationFolderId,
+  });
   Future<void> saveNote(Note note);
   Future<void> saveNoteDraft(NoteDraft draft);
   Future<void> saveAttachment(StoredAttachment attachment);
@@ -36,6 +41,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
   final Database database;
   final _areas = stringMapStoreFactory.store('areas');
   final _projects = stringMapStoreFactory.store('projects');
+  final _folders = stringMapStoreFactory.store('project_folders');
   final _notes = stringMapStoreFactory.store('notes');
   final _noteDrafts = stringMapStoreFactory.store('note_drafts');
   final _attachments = stringMapStoreFactory.store('attachments');
@@ -48,6 +54,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
   Future<OrganizationSnapshot> load() async {
     final areaRecords = await _areas.find(database);
     final projectRecords = await _projects.find(database);
+    final folderRecords = await _folders.find(database);
     final noteRecords = await _notes.find(database);
     final noteDraftRecords = await _noteDrafts.find(database);
     final attachmentRecords = await _attachments.find(database);
@@ -65,6 +72,18 @@ class SembastOrganizationRepository implements OrganizationRepository {
             .map((record) => Project.fromMap(record.key, record.value))
             .toList()
           ..sort((a, b) => a.order.compareTo(b.order));
+    final folders =
+        folderRecords
+            .map((record) => ProjectFolder.fromMap(record.key, record.value))
+            .toList()
+          ..sort((a, b) {
+            final parentCompare = (a.parentFolderId ?? '').compareTo(
+              b.parentFolderId ?? '',
+            );
+            return parentCompare != 0
+                ? parentCompare
+                : a.order.compareTo(b.order);
+          });
     final notes =
         noteRecords
             .map((record) => Note.fromMap(record.key, record.value))
@@ -101,6 +120,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
     return OrganizationSnapshot(
       areas: areas,
       projects: projects,
+      folders: folders,
       tasks: tasks,
       notes: notes,
       noteDrafts: noteDrafts,
@@ -141,6 +161,122 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw StateError('The selected area no longer exists.');
     }
     await _projects.record(project.id).put(database, project.toMap());
+  }
+
+  @override
+  Future<void> saveFolder(ProjectFolder folder) async {
+    if (folder.name.trim().isEmpty) {
+      throw ArgumentError('A folder name is required.');
+    }
+    if (await _projects.record(folder.projectId).get(database) == null) {
+      throw StateError('The selected project no longer exists.');
+    }
+    if (folder.parentFolderId != null) {
+      final parent = await _folders
+          .record(folder.parentFolderId!)
+          .get(database);
+      if (parent == null || parent['projectId'] != folder.projectId) {
+        throw ArgumentError('A folder parent must belong to the same project.');
+      }
+      var ancestorId = folder.parentFolderId;
+      while (ancestorId != null) {
+        if (ancestorId == folder.id) {
+          throw ArgumentError('A folder cannot be nested inside itself.');
+        }
+        final ancestor = await _folders.record(ancestorId).get(database);
+        ancestorId = ancestor?['parentFolderId'] as String?;
+      }
+    }
+    final siblings = await _folders.find(
+      database,
+      finder: Finder(
+        filter: Filter.and([
+          Filter.equals('projectId', folder.projectId),
+          Filter.equals('parentFolderId', folder.parentFolderId),
+        ]),
+      ),
+    );
+    if (siblings.any(
+      (record) =>
+          record.key != folder.id &&
+          (record.value['name'] as String).trim().toLowerCase() ==
+              folder.name.trim().toLowerCase(),
+    )) {
+      throw ArgumentError('A folder with that name already exists here.');
+    }
+    await _folders.record(folder.id).put(database, folder.toMap());
+  }
+
+  @override
+  Future<void> deleteFolder(
+    String folderId, {
+    required String? destinationFolderId,
+  }) async {
+    await database.transaction((txn) async {
+      final record = await _folders.record(folderId).get(txn);
+      if (record == null) return;
+      final current = ProjectFolder.fromMap(folderId, record);
+      if (destinationFolderId != null) {
+        final destination = await _folders.record(destinationFolderId).get(txn);
+        if (destination == null ||
+            destination['projectId'] != current.projectId ||
+            destinationFolderId == folderId) {
+          throw ArgumentError('Choose a valid destination folder.');
+        }
+        var ancestorId = destination['parentFolderId'] as String?;
+        while (ancestorId != null) {
+          if (ancestorId == folderId) {
+            throw ArgumentError(
+              'Folder contents cannot be moved into a child.',
+            );
+          }
+          final ancestor = await _folders.record(ancestorId).get(txn);
+          ancestorId = ancestor?['parentFolderId'] as String?;
+        }
+      }
+      final children = await _folders.find(
+        txn,
+        finder: Finder(filter: Filter.equals('parentFolderId', folderId)),
+      );
+      final destinationSiblings = await _folders.find(
+        txn,
+        finder: Finder(
+          filter: Filter.and([
+            Filter.equals('projectId', current.projectId),
+            Filter.equals('parentFolderId', destinationFolderId),
+          ]),
+        ),
+      );
+      final destinationNames = destinationSiblings
+          .where((candidate) => candidate.key != folderId)
+          .map((candidate) => (candidate.value['name'] as String).toLowerCase())
+          .toSet();
+      if (children.any(
+        (child) => destinationNames.contains(
+          (child.value['name'] as String).toLowerCase(),
+        ),
+      )) {
+        throw StateError('The destination has a folder with the same name.');
+      }
+      final now = DateTime.now().toUtc().toIso8601String();
+      for (final child in children) {
+        await _folders.record(child.key).update(txn, {
+          'parentFolderId': destinationFolderId,
+          'updatedAt': now,
+        });
+      }
+      final tasks = await _tasks.find(
+        txn,
+        finder: Finder(filter: Filter.equals('folderId', folderId)),
+      );
+      for (final task in tasks) {
+        await _tasks.record(task.key).update(txn, {
+          'folderId': destinationFolderId,
+          'updatedAt': now,
+        });
+      }
+      await _folders.record(folderId).delete(txn);
+    });
   }
 
   @override
@@ -292,6 +428,12 @@ class SembastOrganizationRepository implements OrganizationRepository {
         await _projects.record(task.projectId!).get(database) == null) {
       throw StateError('The selected project no longer exists.');
     }
+    if (task.folderId != null) {
+      final folder = await _folders.record(task.folderId!).get(database);
+      if (folder == null || folder['projectId'] != task.projectId) {
+        throw ArgumentError('A task folder must belong to its project.');
+      }
+    }
     if (task.parentTaskId != null) {
       final parent = await _tasks.record(task.parentTaskId!).get(database);
       if (parent == null || parent['parentTaskId'] != null) {
@@ -299,6 +441,9 @@ class SembastOrganizationRepository implements OrganizationRepository {
       }
       if (parent['projectId'] != task.projectId) {
         throw ArgumentError('A subtask must stay with its parent.');
+      }
+      if (parent['folderId'] != task.folderId) {
+        throw ArgumentError('A subtask must stay in its parent folder.');
       }
     }
     final date = task.dueDate;

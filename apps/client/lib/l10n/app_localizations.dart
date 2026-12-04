@@ -465,6 +465,126 @@ abstract class AppLocalizations {
   /// **'File name'**
   String get fileName;
 
+  /// No description provided for @folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get folder;
+
+  /// No description provided for @selectFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Folder'**
+  String get selectFolder;
+
+  /// No description provided for @projectRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Project root'**
+  String get projectRoot;
+
+  /// No description provided for @unsorted.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsorted'**
+  String get unsorted;
+
+  /// No description provided for @straightIntoProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight into the project'**
+  String get straightIntoProject;
+
+  /// No description provided for @newFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get newFolder;
+
+  /// No description provided for @manageFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage folders'**
+  String get manageFolders;
+
+  /// No description provided for @noProjectFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders yet'**
+  String get noProjectFolders;
+
+  /// No description provided for @folderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get folderName;
+
+  /// No description provided for @renameFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get renameFolder;
+
+  /// No description provided for @folderNameConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name that is unique in this folder level.'**
+  String get folderNameConflict;
+
+  /// No description provided for @addSubfolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subfolder'**
+  String get addSubfolder;
+
+  /// No description provided for @moveFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move folder'**
+  String get moveFolder;
+
+  /// No description provided for @deleteFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get deleteFolder;
+
+  /// No description provided for @deleteFolderMoveContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? Its tasks and child folders will be moved.'**
+  String deleteFolderMoveContents(String name);
+
+  /// No description provided for @moveToParentFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move contents to parent folder'**
+  String get moveToParentFolder;
+
+  /// No description provided for @moveToProjectRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Move contents to project root'**
+  String get moveToProjectRoot;
+
+  /// No description provided for @folderDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder deleted; its contents were moved.'**
+  String get folderDeleted;
+
+  /// No description provided for @folderMoveConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'That destination has a folder with the same name.'**
+  String get folderMoveConflict;
+
+  /// No description provided for @folderTaskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tasks'**
+  String folderTaskCount(int count);
+
   /// No description provided for @fileRenamed.
   ///
   /// In en, this message translates to:

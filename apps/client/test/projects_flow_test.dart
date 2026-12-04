@@ -10,6 +10,7 @@ import 'package:second_brain/src/domain/organization.dart';
 class _MemoryOrganizationRepository implements OrganizationRepository {
   final areas = <Area>[];
   final projects = <Project>[];
+  final folders = <ProjectFolder>[];
   final notes = <Note>[];
   final noteDrafts = <NoteDraft>[];
   final attachments = <StoredAttachment>[];
@@ -22,6 +23,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   Future<OrganizationSnapshot> load() async => OrganizationSnapshot(
     areas: List.of(areas),
     projects: List.of(projects),
+    folders: List.of(folders),
     notes: List.of(notes),
     noteDrafts: List.of(noteDrafts),
     attachments: List.of(attachments),
@@ -51,6 +53,32 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   Future<void> saveProject(Project project) async {
     projects.removeWhere((value) => value.id == project.id);
     projects.add(project);
+  }
+
+  @override
+  Future<void> saveFolder(ProjectFolder folder) async {
+    folders.removeWhere((value) => value.id == folder.id);
+    folders.add(folder);
+  }
+
+  @override
+  Future<void> deleteFolder(
+    String folderId, {
+    required String? destinationFolderId,
+  }) async {
+    for (var index = 0; index < folders.length; index++) {
+      if (folders[index].parentFolderId == folderId) {
+        folders[index] = folders[index].copyWith(
+          parentFolderId: destinationFolderId,
+        );
+      }
+    }
+    for (var index = 0; index < tasks.length; index++) {
+      if (tasks[index].folderId == folderId) {
+        tasks[index] = tasks[index].copyWith(folderId: destinationFolderId);
+      }
+    }
+    folders.removeWhere((value) => value.id == folderId);
   }
 
   @override

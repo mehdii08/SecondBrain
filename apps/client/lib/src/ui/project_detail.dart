@@ -7,6 +7,7 @@ import '../domain/recurrence_projection.dart';
 import 'calendar_page.dart';
 import 'design.dart';
 import 'files_page.dart';
+import 'folders_page.dart';
 import 'notes_page.dart';
 import 'links_page.dart';
 import 'organization_forms.dart';
@@ -184,14 +185,34 @@ class _ProjectDetailState extends State<ProjectDetail> {
                       onPressed: () =>
                           setState(() => newestTasksFirst = !newestTasksFirst),
                     ),
-                  IconButton(
+                  PopupMenuButton<String>(
                     icon: const Icon(Icons.more_horiz),
-                    tooltip: strings.edit,
-                    onPressed: () => showProjectEditor(
-                      context,
-                      widget.organization,
-                      project: project,
-                    ),
+                    tooltip: strings.moreActions,
+                    onSelected: (action) {
+                      if (action == 'edit') {
+                        showProjectEditor(
+                          context,
+                          widget.organization,
+                          project: project,
+                        );
+                      } else {
+                        showProjectFolderManager(
+                          context,
+                          widget.organization,
+                          projectId: project.id,
+                        );
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: 'folders',
+                        child: Text(strings.manageFolders),
+                      ),
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Text(strings.editProject),
+                      ),
+                    ],
                   ),
                   if (selectedTab == 0 ||
                       selectedTab == 1 ||
@@ -233,6 +254,9 @@ class _ProjectDetailState extends State<ProjectDetail> {
             : selectedTab == 0
             ? ProjectTasksView(
                 tasks: projectTasks,
+                folders: widget.organization.folders
+                    .where((folder) => folder.projectId == project.id)
+                    .toList(),
                 recurringOccurrences: nextRecurringOccurrences,
                 newestFirst: newestTasksFirst,
                 onAdd: showTaskCapture,

@@ -24,6 +24,7 @@ class OrganizationController extends ChangeNotifier {
 
   List<Area> areas = const [];
   List<Project> projects = const [];
+  List<ProjectFolder> folders = const [];
   List<ProjectTask> tasks = const [];
   List<Note> notes = const [];
   List<NoteDraft> noteDrafts = const [];
@@ -48,6 +49,7 @@ class OrganizationController extends ChangeNotifier {
     final snapshot = await repository.load();
     areas = snapshot.areas;
     projects = snapshot.projects;
+    folders = snapshot.folders;
     tasks = snapshot.tasks;
     notes = snapshot.notes;
     noteDrafts = snapshot.noteDrafts;
@@ -144,6 +146,87 @@ class OrganizationController extends ChangeNotifier {
     await repository.saveProject(
       project.copyWith(updatedAt: DateTime.now().toUtc()),
     );
+    await refresh();
+  }
+
+  Future<ProjectFolder> saveFolder({
+    ProjectFolder? existing,
+    required String projectId,
+    required String? parentFolderId,
+    required String name,
+  }) async {
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) throw ArgumentError('A folder name is required.');
+    final parentChanged = existing?.parentFolderId != parentFolderId;
+    final siblingCount = folders
+        .where(
+          (folder) =>
+              folder.projectId == projectId &&
+              folder.parentFolderId == parentFolderId &&
+              folder.id != existing?.id,
+        )
+        .length;
+    final now = DateTime.now().toUtc();
+    final folder = existing == null
+        ? ProjectFolder(
+            id: _uuid.v4(),
+            projectId: projectId,
+            parentFolderId: parentFolderId,
+            name: trimmedName,
+            order: siblingCount,
+            createdAt: now,
+            updatedAt: now,
+          )
+        : existing.copyWith(
+            name: trimmedName,
+            parentFolderId: parentFolderId,
+            order: parentChanged ? siblingCount : existing.order,
+            updatedAt: now,
+          );
+    await repository.saveFolder(folder);
+    await refresh();
+    return folder;
+  }
+
+  Future<void> reorderFolders(List<ProjectFolder> reordered) async {
+    for (var index = 0; index < reordered.length; index++) {
+      await repository.saveFolder(
+        reordered[index].copyWith(
+          order: index,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+      );
+    }
+    await refresh();
+  }
+
+  Future<ProjectFolderDeletion> deleteFolder(
+    ProjectFolder folder, {
+    required String? destinationFolderId,
+  }) async {
+    final deletion = ProjectFolderDeletion(
+      folder: folder,
+      children: folders
+          .where((candidate) => candidate.parentFolderId == folder.id)
+          .toList(),
+      tasks: tasks.where((task) => task.folderId == folder.id).toList(),
+    );
+    await repository.deleteFolder(
+      folder.id,
+      destinationFolderId: destinationFolderId,
+    );
+    await refresh();
+    return deletion;
+  }
+
+  Future<void> restoreFolderDeletion(ProjectFolderDeletion deletion) async {
+    await repository.saveFolder(deletion.folder);
+    for (final child in deletion.children) {
+      await repository.saveFolder(child);
+    }
+    for (final task in deletion.tasks) {
+      await repository.saveTask(task);
+    }
     await refresh();
   }
 
@@ -415,6 +498,7 @@ class OrganizationController extends ChangeNotifier {
 
   Future<void> createTask({
     String? projectId,
+    String? folderId,
     String? parentTaskId,
     required String title,
     String description = '',
@@ -439,12 +523,14 @@ class OrganizationController extends ChangeNotifier {
         throw ArgumentError('Subtasks can only be one level deep.');
       }
       projectId = parent.projectId;
+      folderId = parent.folderId;
     }
     final now = DateTime.now().toUtc();
     await repository.saveTask(
       ProjectTask(
         id: _uuid.v4(),
         projectId: projectId,
+        folderId: folderId,
         parentTaskId: parentTaskId,
         title: trimmedTitle,
         description: description.trim(),
@@ -471,6 +557,12 @@ class OrganizationController extends ChangeNotifier {
   }
 
   Future<void> updateTask(ProjectTask task) async {
+    final selectedFolder = task.folderId == null
+        ? null
+        : folders.where((folder) => folder.id == task.folderId).firstOrNull;
+    if (task.folderId != null && selectedFolder?.projectId != task.projectId) {
+      task = task.copyWith(folderId: null);
+    }
     final previous = tasks.where((value) => value.id == task.id).firstOrNull;
     if (previous != null &&
         previous.recurrenceRule != null &&

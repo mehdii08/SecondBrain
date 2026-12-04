@@ -195,11 +195,13 @@ class SheetHeading extends StatelessWidget {
     required this.onClose,
     this.onSave,
     this.onDelete,
+    this.saveIcon,
   });
   final String title;
   final VoidCallback onClose;
   final VoidCallback? onSave;
   final VoidCallback? onDelete;
+  final IconData? saveIcon;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -241,7 +243,7 @@ class SheetHeading extends StatelessWidget {
               if (onSave != null)
                 IconButton.filled(
                   onPressed: onSave,
-                  icon: const Icon(Icons.check),
+                  icon: Icon(saveIcon ?? Icons.check),
                   style: IconButton.styleFrom(backgroundColor: brandBlue),
                 ),
             ],

@@ -203,6 +203,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileName => 'File name';
 
   @override
+  String get folder => 'Folder';
+
+  @override
+  String get selectFolder => 'Select Folder';
+
+  @override
+  String get projectRoot => 'Project root';
+
+  @override
+  String get unsorted => 'Unsorted';
+
+  @override
+  String get straightIntoProject => 'Straight into the project';
+
+  @override
+  String get newFolder => 'New folder';
+
+  @override
+  String get manageFolders => 'Manage folders';
+
+  @override
+  String get noProjectFolders => 'No folders yet';
+
+  @override
+  String get folderName => 'Folder name';
+
+  @override
+  String get renameFolder => 'Rename folder';
+
+  @override
+  String get folderNameConflict =>
+      'Enter a name that is unique in this folder level.';
+
+  @override
+  String get addSubfolder => 'Add subfolder';
+
+  @override
+  String get moveFolder => 'Move folder';
+
+  @override
+  String get deleteFolder => 'Delete folder';
+
+  @override
+  String deleteFolderMoveContents(String name) {
+    return 'Delete $name? Its tasks and child folders will be moved.';
+  }
+
+  @override
+  String get moveToParentFolder => 'Move contents to parent folder';
+
+  @override
+  String get moveToProjectRoot => 'Move contents to project root';
+
+  @override
+  String get folderDeleted => 'Folder deleted; its contents were moved.';
+
+  @override
+  String get folderMoveConflict =>
+      'That destination has a folder with the same name.';
+
+  @override
+  String folderTaskCount(int count) {
+    return '$count tasks';
+  }
+
+  @override
   String get fileRenamed => 'File renamed';
 
   @override

@@ -6,6 +6,7 @@ import '../domain/organization.dart';
 import '../domain/recurrence.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
+import 'folders_page.dart';
 import 'recurrence_editor.dart';
 import 'reminder_picker.dart';
 
@@ -18,6 +19,7 @@ class ProjectTasksView extends StatelessWidget {
     required this.onAdd,
     required this.onToggle,
     required this.onOpen,
+    this.folders = const [],
   });
 
   final List<ProjectTask> tasks;
@@ -26,6 +28,7 @@ class ProjectTasksView extends StatelessWidget {
   final VoidCallback onAdd;
   final ValueChanged<ProjectTaskRow> onToggle;
   final ValueChanged<ProjectTaskRow> onOpen;
+  final List<ProjectFolder> folders;
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +155,10 @@ class ProjectTasksView extends StatelessWidget {
                     ),
                   ),
                   subtitle: row.task.description.isEmpty
-                      ? _TaskMetadata(task: row.displayTask)
+                      ? _TaskMetadata(
+                          task: row.displayTask,
+                          folderName: _folderName(row.task.folderId),
+                        )
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -161,7 +167,10 @@ class ProjectTasksView extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            _TaskMetadata(task: row.displayTask),
+                            _TaskMetadata(
+                              task: row.displayTask,
+                              folderName: _folderName(row.task.folderId),
+                            ),
                           ],
                         ),
                 ),
@@ -171,6 +180,9 @@ class ProjectTasksView extends StatelessWidget {
       ),
     );
   }
+
+  String? _folderName(String? folderId) =>
+      folders.where((folder) => folder.id == folderId).firstOrNull?.name;
 }
 
 class ProjectTaskRow {
@@ -198,6 +210,7 @@ class TaskCaptureSheet extends StatefulWidget {
     this.task,
     this.occurrence,
     this.parentTaskId,
+    this.initialFolderId,
   });
 
   final String? projectId;
@@ -205,6 +218,7 @@ class TaskCaptureSheet extends StatefulWidget {
   final ProjectTask? task;
   final TaskOccurrenceProjection? occurrence;
   final String? parentTaskId;
+  final String? initialFolderId;
 
   @override
   State<TaskCaptureSheet> createState() => _TaskCaptureSheetState();
@@ -219,6 +233,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   late TaskPriority priority;
   String? dueDate;
   String? dueTime;
+  String? folderId;
   RecurrenceRule? recurrenceRule;
   List<int> reminderOffsetsMinutes = const [];
 
@@ -232,6 +247,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
     priority = task?.priority ?? TaskPriority.none;
     dueDate = widget.occurrence?.date ?? task?.dueDate;
     dueTime = task?.dueTime;
+    folderId = task?.folderId ?? widget.initialFolderId;
     recurrenceRule = task?.recurrenceRule;
     reminderOffsetsMinutes = List.of(task?.reminderOffsetsMinutes ?? const []);
   }
@@ -254,6 +270,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
       if (current == null) {
         await widget.organization.createTask(
           projectId: widget.projectId,
+          folderId: folderId,
           title: titleController.text,
           description: descriptionController.text,
           status: status,
@@ -277,6 +294,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
             description: descriptionController.text.trim(),
             status: status,
             priority: priority,
+            folderId: folderId,
             dueDate: dueDate,
             dueTime: dueTime,
             recurrenceRule: recurrenceRule,
@@ -294,6 +312,9 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
       }
     }
   }
+
+  String? get folderPickerProjectId =>
+      widget.task?.projectId ?? widget.projectId;
 
   Future<void> deleteCurrentTask() async {
     final task = widget.task;
@@ -460,6 +481,30 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
+                  if (folderPickerProjectId != null &&
+                      widget.parentTaskId == null &&
+                      widget.task?.parentTaskId == null)
+                    ActionChip(
+                      avatar: const Icon(Icons.folder_outlined, size: 18),
+                      label: Text(
+                        widget.organization.folders
+                                .where((folder) => folder.id == folderId)
+                                .firstOrNull
+                                ?.name ??
+                            strings.unsorted,
+                      ),
+                      onPressed: () async {
+                        final choice = await showProjectFolderPicker(
+                          context,
+                          widget.organization,
+                          projectId: folderPickerProjectId!,
+                          selectedFolderId: folderId,
+                        );
+                        if (choice != null && mounted) {
+                          setState(() => folderId = choice.folderId);
+                        }
+                      },
+                    ),
                   if (widget.occurrence == null) ...[
                     ActionChip(
                       avatar: const Icon(Icons.circle_outlined, size: 18),
@@ -726,8 +771,9 @@ String priorityLabel(AppLocalizations strings, TaskPriority priority) =>
     };
 
 class _TaskMetadata extends StatelessWidget {
-  const _TaskMetadata({required this.task});
+  const _TaskMetadata({required this.task, this.folderName});
   final ProjectTask task;
+  final String? folderName;
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
@@ -739,6 +785,7 @@ class _TaskMetadata extends StatelessWidget {
       if (task.status == TaskStatus.inProgress ||
           task.status == TaskStatus.skipped)
         statusLabel(strings, task.status),
+      ?folderName,
     ];
     if (values.isEmpty) return const SizedBox.shrink();
     return Padding(

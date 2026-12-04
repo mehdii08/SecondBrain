@@ -204,6 +204,70 @@ class AppLocalizationsFa extends AppLocalizations {
   String get fileName => 'نام فایل';
 
   @override
+  String get folder => 'پوشه';
+
+  @override
+  String get selectFolder => 'انتخاب پوشه';
+
+  @override
+  String get projectRoot => 'ریشهٔ پروژه';
+
+  @override
+  String get unsorted => 'دسته‌بندی‌نشده';
+
+  @override
+  String get straightIntoProject => 'مستقیماً در پروژه';
+
+  @override
+  String get newFolder => 'پوشهٔ جدید';
+
+  @override
+  String get manageFolders => 'مدیریت پوشه‌ها';
+
+  @override
+  String get noProjectFolders => 'هنوز پوشه‌ای نیست';
+
+  @override
+  String get folderName => 'نام پوشه';
+
+  @override
+  String get renameFolder => 'تغییر نام پوشه';
+
+  @override
+  String get folderNameConflict => 'نامی وارد کنید که در این سطح تکراری نباشد.';
+
+  @override
+  String get addSubfolder => 'افزودن زیرپوشه';
+
+  @override
+  String get moveFolder => 'انتقال پوشه';
+
+  @override
+  String get deleteFolder => 'حذف پوشه';
+
+  @override
+  String deleteFolderMoveContents(String name) {
+    return 'پوشهٔ «$name» حذف شود؟ کارها و زیرپوشه‌های آن منتقل می‌شوند.';
+  }
+
+  @override
+  String get moveToParentFolder => 'انتقال محتوا به پوشهٔ والد';
+
+  @override
+  String get moveToProjectRoot => 'انتقال محتوا به ریشهٔ پروژه';
+
+  @override
+  String get folderDeleted => 'پوشه حذف شد و محتوای آن منتقل شد.';
+
+  @override
+  String get folderMoveConflict => 'در مقصد پوشه‌ای با همین نام وجود دارد.';
+
+  @override
+  String folderTaskCount(int count) {
+    return '$count کار';
+  }
+
+  @override
   String get fileRenamed => 'نام فایل تغییر کرد';
 
   @override

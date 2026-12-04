@@ -37,7 +37,7 @@ An optional Project relationship on Task, Note, File, Link, or Event represents 
 | --- | --- |
 | Area | Stable ID, name, icon/color, display order; groups zero or more projects. |
 | Project | Stable ID, name, optional area ID, type (General/Trip/Journal), status, optional due date, icon, color/shade, display order. |
-| Folder | Stable ID, project ID, optional parent folder ID, name, display order. Reference descriptions say folders can nest and hold the five content types. |
+| Folder | Stable ID, project ID, optional parent folder ID, name unique among sibling folders without regard to letter case, sibling display order, and timestamps. Folders can nest within one project and hold the five content types. |
 | Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, icon/color/shade appearance, tags, repeat setting, and zero or more reminder offsets in minutes before the due time. SecondBrain uses no separate task start date. |
 | Task occurrence | A projected instance keyed by series task ID and original scheduled local date. It carries effective status/date/title values, combining the task series with any occurrence exception. |
 | Note | Stable ID, optional project ID, optional folder ID, plain-text projection for title/preview, rich editor document, embedded attachment IDs, and created/updated timestamps. Existing plain-text notes continue to open and are upgraded when saved through the rich editor. |
@@ -59,7 +59,7 @@ An optional Project relationship on Task, Note, File, Link, or Event represents 
 ## Relationship rules
 
 - A project belongs to zero or one area. Moving it between areas changes its grouping without replacing the project or its content.
-- A folder belongs to one project. Its parent folder, when present, belongs to the same project.
+- A folder belongs to one project. Its parent folder, when present, belongs to the same project. Sibling names are unique without regard to letter case; order is scoped to the parent folder.
 - Tasks, notes, files, links, and events may have no project while in Inbox. The user confirmed that Calendar creation defaults to Inbox and can target an existing project. SecondBrain will allow an unassigned event to remain in Inbox and expose it through an Events card.
 - Assigning an Inbox item to a project preserves its identity, content, dates, attachments, and relationships. This is an accepted SecondBrain rule, whether or not Brainee implements it exactly.
 - Each content item has one home location. Related-item connections are many-to-many and may cross projects; a link between items does not move or duplicate either item.

@@ -27,6 +27,25 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Archive and restore a Project
 - [ ] Empty Project Tasks screen and New Task action
 
+## Project folders
+
+- [ ] Open Manage folders from a Project
+- [ ] Create a root folder and a nested subfolder
+- [ ] Reject a duplicate folder name at the same level
+- [ ] Rename a folder
+- [ ] Move a folder under another folder
+- [ ] Prevent moving a folder into itself or one of its descendants
+- [ ] Reorder folders among siblings
+- [ ] Assign a task to a folder from task capture
+- [ ] Change a task back to Unsorted within its Project
+- [ ] See the folder name on a task row
+- [ ] Delete a folder and move tasks/child folders to its parent
+- [ ] Delete a folder and move tasks/child folders to the Project root
+- [ ] Undo folder deletion and restore its contents
+- [ ] Confirm folder assignment persists after web reload
+- [ ] Confirm Inbox tasks cannot be placed in Project folders
+- [ ] Review the folder picker against `35709.jpg`
+
 ## Tasks and task details
 
 - [ ] Create a task in a Project

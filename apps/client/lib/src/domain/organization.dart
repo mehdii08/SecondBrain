@@ -170,6 +170,7 @@ class OrganizationSnapshot {
   const OrganizationSnapshot({
     required this.areas,
     required this.projects,
+    this.folders = const [],
     this.tasks = const [],
     this.notes = const [],
     this.noteDrafts = const [],
@@ -181,6 +182,7 @@ class OrganizationSnapshot {
 
   final List<Area> areas;
   final List<Project> projects;
+  final List<ProjectFolder> folders;
   final List<ProjectTask> tasks;
   final List<Note> notes;
   final List<NoteDraft> noteDrafts;
@@ -193,6 +195,76 @@ class OrganizationSnapshot {
 enum TaskStatus { toDo, inProgress, done, skipped }
 
 enum TaskPriority { none, low, medium, high }
+
+/// A named, nestable group within one project.
+class ProjectFolder {
+  const ProjectFolder({
+    required this.id,
+    required this.projectId,
+    required this.parentFolderId,
+    required this.name,
+    required this.order,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String projectId;
+  final String? parentFolderId;
+  final String name;
+  final int order;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  ProjectFolder copyWith({
+    String? name,
+    Object? parentFolderId = _unchanged,
+    int? order,
+    DateTime? updatedAt,
+  }) => ProjectFolder(
+    id: id,
+    projectId: projectId,
+    parentFolderId: identical(parentFolderId, _unchanged)
+        ? this.parentFolderId
+        : parentFolderId as String?,
+    name: name ?? this.name,
+    order: order ?? this.order,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'projectId': projectId,
+    'parentFolderId': parentFolderId,
+    'name': name,
+    'order': order,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+
+  factory ProjectFolder.fromMap(String id, Map<String, Object?> map) =>
+      ProjectFolder(
+        id: id,
+        projectId: map['projectId'] as String,
+        parentFolderId: map['parentFolderId'] as String?,
+        name: map['name'] as String,
+        order: map['order'] as int? ?? 0,
+        createdAt: DateTime.parse(map['createdAt'] as String),
+        updatedAt: DateTime.parse(map['updatedAt'] as String),
+      );
+}
+
+class ProjectFolderDeletion {
+  const ProjectFolderDeletion({
+    required this.folder,
+    required this.children,
+    required this.tasks,
+  });
+
+  final ProjectFolder folder;
+  final List<ProjectFolder> children;
+  final List<ProjectTask> tasks;
+}
 
 /// A note belongs to one project or to Inbox when [projectId] is null.
 /// [content] remains a plain-text projection for previews and search, while
@@ -497,6 +569,7 @@ class ProjectTask {
   const ProjectTask({
     required this.id,
     required this.projectId,
+    this.folderId,
     this.parentTaskId,
     required this.title,
     required this.description,
@@ -515,6 +588,7 @@ class ProjectTask {
 
   final String id;
   final String? projectId;
+  final String? folderId;
   final String? parentTaskId;
   final String title;
   final String description;
@@ -540,6 +614,7 @@ class ProjectTask {
 
   ProjectTask copyWith({
     Object? projectId = _unchanged,
+    Object? folderId = _unchanged,
     Object? parentTaskId = _unchanged,
     String? title,
     String? description,
@@ -558,6 +633,9 @@ class ProjectTask {
     projectId: identical(projectId, _unchanged)
         ? this.projectId
         : projectId as String?,
+    folderId: identical(folderId, _unchanged)
+        ? this.folderId
+        : folderId as String?,
     parentTaskId: identical(parentTaskId, _unchanged)
         ? this.parentTaskId
         : parentTaskId as String?,
@@ -585,6 +663,7 @@ class ProjectTask {
 
   Map<String, Object?> toMap() => {
     'projectId': projectId,
+    'folderId': folderId,
     'parentTaskId': parentTaskId,
     'title': title,
     'description': description,
@@ -605,6 +684,7 @@ class ProjectTask {
       ProjectTask(
         id: id,
         projectId: map['projectId'] as String?,
+        folderId: map['folderId'] as String?,
         parentTaskId: map['parentTaskId'] as String?,
         title: map['title'] as String,
         description: map['description'] as String? ?? '',
