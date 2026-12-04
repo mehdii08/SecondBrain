@@ -59,7 +59,23 @@ class _TripPlacesSectionState extends State<TripPlacesSection> {
     );
     if (confirmed != true) return;
     try {
-      await widget.organization.deleteTripPlace(place);
+      final references = await widget.organization.deleteTripPlace(place);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(strings.itemDeleted),
+              action: SnackBarAction(
+                label: strings.undo,
+                onPressed: () => widget.organization.restoreTripPlace(
+                  place,
+                  references: references,
+                ),
+              ),
+            ),
+          );
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)

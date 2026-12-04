@@ -236,12 +236,33 @@ class OrganizationController extends ChangeNotifier {
     return place;
   }
 
-  Future<void> deleteTripPlace(TripPlace place) async {
+  Future<DeletedContentReferences> deleteTripPlace(TripPlace place) async {
+    if (repository is! TripPlaceRepository) {
+      throw StateError('Trip places are unavailable in this data source.');
+    }
+    final itineraryEntries = tripItineraryEntries
+        .where(
+          (entry) =>
+              entry.contentType == TripItineraryContentType.place &&
+              entry.contentId == place.id,
+        )
+        .toList();
+    final placeRepository = repository as TripPlaceRepository;
+    await placeRepository.deleteTripPlace(place.id);
+    await refresh();
+    return DeletedContentReferences(tripItineraryEntries: itineraryEntries);
+  }
+
+  Future<void> restoreTripPlace(
+    TripPlace place, {
+    DeletedContentReferences references = const DeletedContentReferences(),
+  }) async {
     if (repository is! TripPlaceRepository) {
       throw StateError('Trip places are unavailable in this data source.');
     }
     final placeRepository = repository as TripPlaceRepository;
-    await placeRepository.deleteTripPlace(place.id);
+    await placeRepository.saveTripPlace(place);
+    await _restoreTripItineraryEntries(references.tripItineraryEntries);
     await refresh();
   }
 

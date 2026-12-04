@@ -72,6 +72,7 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Confirm the date picker follows Gregorian/Jalali display and respects optional Trip date bounds
 - [ ] Remove an itinerary reference and confirm the original item remains in the Trip
 - [ ] Delete a referenced item and undo; confirm its itinerary entries are removed and restored with it
+- [ ] Delete a place referenced by the itinerary and undo; confirm the place and its day links return
 - [ ] Reopen the app and confirm itinerary entries persist
 - [ ] Export/restore a backup and confirm itinerary references are preserved
 - [ ] Restore a backup without itinerary records and confirm it imports with an empty itinerary
