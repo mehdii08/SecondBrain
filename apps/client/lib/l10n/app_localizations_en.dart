@@ -482,6 +482,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripDatesNotSet => 'Add trip dates in Edit Project.';
 
   @override
+  String get places => 'Places';
+
+  @override
+  String get addPlace => 'Add place';
+
+  @override
+  String get placeName => 'Place name';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get mapUrl => 'Map URL';
+
+  @override
+  String get latitude => 'Latitude';
+
+  @override
+  String get longitude => 'Longitude';
+
+  @override
+  String get placeNotes => 'Notes';
+
+  @override
+  String get noPlacesYet => 'No places yet. Add a place for this trip.';
+
+  @override
+  String get invalidMapUrl => 'Enter a valid HTTP or HTTPS map URL.';
+
+  @override
+  String get invalidCoordinates =>
+      'Enter both valid latitude and longitude values.';
+
+  @override
+  String get expandSection => 'Expand section';
+
+  @override
+  String get collapseSection => 'Collapse section';
+
+  @override
   String get journalDescription => 'Write about the days that happened';
 
   @override

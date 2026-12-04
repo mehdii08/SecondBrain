@@ -481,6 +481,48 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tripDatesNotSet => 'تاریخ‌های سفر را در ویرایش پروژه وارد کنید.';
 
   @override
+  String get places => 'مکان‌ها';
+
+  @override
+  String get addPlace => 'افزودن مکان';
+
+  @override
+  String get placeName => 'نام مکان';
+
+  @override
+  String get address => 'نشانی';
+
+  @override
+  String get mapUrl => 'پیوند نقشه';
+
+  @override
+  String get latitude => 'عرض جغرافیایی';
+
+  @override
+  String get longitude => 'طول جغرافیایی';
+
+  @override
+  String get placeNotes => 'یادداشت‌ها';
+
+  @override
+  String get noPlacesYet =>
+      'هنوز مکانی اضافه نشده است. یک مکان به این سفر اضافه کنید.';
+
+  @override
+  String get invalidMapUrl =>
+      'یک پیوند معتبر HTTP یا HTTPS برای نقشه وارد کنید.';
+
+  @override
+  String get invalidCoordinates =>
+      'عرض و طول جغرافیایی معتبر را با هم وارد کنید.';
+
+  @override
+  String get expandSection => 'باز کردن بخش';
+
+  @override
+  String get collapseSection => 'بستن بخش';
+
+  @override
   String get journalDescription => 'ثبت روزهای گذشته';
 
   @override

@@ -11,7 +11,7 @@ import '../data/organization_repository.dart';
 import '../domain/organization.dart';
 
 const backupFormat = 'secondbrain-local-backup';
-const backupFormatVersion = 4;
+const backupFormatVersion = 5;
 
 class BackupArchive {
   const BackupArchive({
@@ -65,6 +65,7 @@ class BackupService {
       events: organization.events,
       occurrences: organization.occurrences,
       relationships: organization.relationships,
+      tripPlaces: organization.tripPlaces,
     );
     final attachmentBytes = <String, Uint8List>{};
     if (snapshot.attachments.isNotEmpty &&
@@ -185,6 +186,9 @@ class BackupService {
       final rawRecords = _asMap(root['records'], 'records');
       final areas = _readRecords(rawRecords, 'areas', Area.fromMap);
       final projects = _readRecords(rawRecords, 'projects', Project.fromMap);
+      final tripPlaces = version >= 5
+          ? _readRecords(rawRecords, 'tripPlaces', TripPlace.fromMap)
+          : <TripPlace>[];
       final folders = _readRecords(
         rawRecords,
         'folders',
@@ -258,9 +262,11 @@ class BackupService {
         events: events,
         occurrences: occurrences,
         relationships: relationships,
+        tripPlaces: tripPlaces,
       );
       _validateSnapshot(snapshot);
       final counts = _counts(snapshot);
+      if (version < 5) counts.remove('tripPlaces');
       final storedCounts = _asMap(root['counts'], 'record counts');
       for (final entry in counts.entries) {
         if (storedCounts[entry.key] != entry.value) {
@@ -429,6 +435,9 @@ class BackupService {
         'projects': snapshot.projects
             .map((item) => _record(item.id, item.toMap()))
             .toList(),
+        'tripPlaces': snapshot.tripPlaces
+            .map((item) => _record(item.id, item.toMap()))
+            .toList(),
         'folders': snapshot.folders
             .map((item) => _record(item.id, item.toMap()))
             .toList(),
@@ -499,6 +508,7 @@ class BackupService {
   static Map<String, int> _counts(OrganizationSnapshot snapshot) => {
     'areas': snapshot.areas.length,
     'projects': snapshot.projects.length,
+    'tripPlaces': snapshot.tripPlaces.length,
     'folders': snapshot.folders.length,
     'tags': snapshot.tags.length,
     'tasks': snapshot.tasks.length,
@@ -556,6 +566,7 @@ class BackupService {
   static void _validateSnapshot(OrganizationSnapshot snapshot) {
     final areas = {for (final item in snapshot.areas) item.id: item};
     final projects = {for (final item in snapshot.projects) item.id: item};
+    final tripPlaces = {for (final item in snapshot.tripPlaces) item.id: item};
     final folders = {for (final item in snapshot.folders) item.id: item};
     final tags = {for (final item in snapshot.tags) item.id: item};
     final tasks = {for (final item in snapshot.tasks) item.id: item};
@@ -565,6 +576,7 @@ class BackupService {
     final events = {for (final item in snapshot.events) item.id: item};
     if (areas.length != snapshot.areas.length ||
         projects.length != snapshot.projects.length ||
+        tripPlaces.length != snapshot.tripPlaces.length ||
         folders.length != snapshot.folders.length ||
         tags.length != snapshot.tags.length ||
         tasks.length != snapshot.tasks.length ||
@@ -589,6 +601,30 @@ class BackupService {
         throw const BackupFormatException(
           'A project points to a missing area.',
         );
+      }
+    }
+    for (final place in snapshot.tripPlaces) {
+      if (!projects.containsKey(place.projectId) || place.name.trim().isEmpty) {
+        throw const BackupFormatException(
+          'A Trip place has no valid project or name.',
+        );
+      }
+      if ((place.latitude == null) != (place.longitude == null) ||
+          (place.latitude != null &&
+              (place.latitude! < -90 || place.latitude! > 90)) ||
+          (place.longitude != null &&
+              (place.longitude! < -180 || place.longitude! > 180))) {
+        throw const BackupFormatException(
+          'A Trip place coordinate is invalid.',
+        );
+      }
+      if (place.mapUrl != null) {
+        final uri = Uri.tryParse(place.mapUrl!);
+        if (uri == null ||
+            !uri.hasAuthority ||
+            (uri.scheme != 'https' && uri.scheme != 'http')) {
+          throw const BackupFormatException('A Trip place map URL is invalid.');
+        }
       }
     }
     for (final folder in snapshot.folders) {

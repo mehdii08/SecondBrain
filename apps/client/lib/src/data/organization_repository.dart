@@ -42,6 +42,11 @@ abstract class OrganizationRepository {
   Future<void> deleteOccurrence(RecurrenceOccurrence occurrence);
 }
 
+abstract interface class TripPlaceRepository {
+  Future<void> saveTripPlace(TripPlace place);
+  Future<void> deleteTripPlace(String placeId);
+}
+
 abstract interface class ReplaceableOrganizationRepository {
   Future<void> replaceAll(
     OrganizationSnapshot snapshot, {
@@ -63,12 +68,14 @@ class SembastOrganizationRepository
     implements
         OrganizationRepository,
         ReplaceableOrganizationRepository,
-        RestoreJournalRepository {
+        RestoreJournalRepository,
+        TripPlaceRepository {
   SembastOrganizationRepository(this.database);
 
   final Database database;
   final _areas = stringMapStoreFactory.store('areas');
   final _projects = stringMapStoreFactory.store('projects');
+  final _tripPlaces = stringMapStoreFactory.store('trip_places');
   final _folders = stringMapStoreFactory.store('project_folders');
   final _tags = stringMapStoreFactory.store('tags');
   final _relationships = stringMapStoreFactory.store('item_relationships');
@@ -113,6 +120,7 @@ class SembastOrganizationRepository
       for (final store in [
         _areas,
         _projects,
+        _tripPlaces,
         _folders,
         _tags,
         _relationships,
@@ -131,6 +139,9 @@ class SembastOrganizationRepository
       }
       for (final item in snapshot.projects) {
         await _projects.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.tripPlaces) {
+        await _tripPlaces.record(item.id).put(txn, item.toMap());
       }
       for (final item in snapshot.folders) {
         await _folders.record(item.id).put(txn, item.toMap());
@@ -176,6 +187,7 @@ class SembastOrganizationRepository
   Future<OrganizationSnapshot> load() async {
     final areaRecords = await _areas.find(database);
     final projectRecords = await _projects.find(database);
+    final tripPlaceRecords = await _tripPlaces.find(database);
     final folderRecords = await _folders.find(database);
     final tagRecords = await _tags.find(database);
     final relationshipRecords = await _relationships.find(database);
@@ -196,6 +208,16 @@ class SembastOrganizationRepository
             .map((record) => Project.fromMap(record.key, record.value))
             .toList()
           ..sort((a, b) => a.order.compareTo(b.order));
+    final tripPlaces =
+        tripPlaceRecords
+            .map((record) => TripPlace.fromMap(record.key, record.value))
+            .toList()
+          ..sort((a, b) {
+            final projectCompare = a.projectId.compareTo(b.projectId);
+            return projectCompare != 0
+                ? projectCompare
+                : a.order.compareTo(b.order);
+          });
     final folders =
         folderRecords
             .map((record) => ProjectFolder.fromMap(record.key, record.value))
@@ -261,6 +283,7 @@ class SembastOrganizationRepository
     return OrganizationSnapshot(
       areas: areas,
       projects: projects,
+      tripPlaces: tripPlaces,
       folders: folders,
       tags: tags,
       relationships: relationships,
@@ -304,6 +327,22 @@ class SembastOrganizationRepository
       throw StateError('The selected area no longer exists.');
     }
     await _projects.record(project.id).put(database, project.toMap());
+  }
+
+  @override
+  Future<void> saveTripPlace(TripPlace place) async {
+    if (place.name.trim().isEmpty) {
+      throw ArgumentError('A place name is required.');
+    }
+    if (await _projects.record(place.projectId).get(database) == null) {
+      throw StateError('The selected project no longer exists.');
+    }
+    await _tripPlaces.record(place.id).put(database, place.toMap());
+  }
+
+  @override
+  Future<void> deleteTripPlace(String placeId) async {
+    await _tripPlaces.record(placeId).delete(database);
   }
 
   @override

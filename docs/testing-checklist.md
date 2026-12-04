@@ -56,6 +56,16 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Switch a Trip to General and back, confirming metadata is retained
 - [ ] Export/restore a backup and confirm Trip metadata is preserved
 - [ ] Restore an older backup and confirm missing Trip metadata defaults to empty
+- [ ] Create a Trip place with an address and notes
+- [ ] Add a valid map URL and open it from the Places section
+- [ ] Save both coordinates and reject incomplete or out-of-range values
+- [ ] Reject a map URL that is not HTTP or HTTPS
+- [ ] Edit a place and confirm it remains in the same Trip
+- [ ] Delete a place after confirmation
+- [ ] Collapse and expand the Places section
+- [ ] Switch the Trip to General and back, confirming its places remain stored
+- [ ] Export/restore a backup and confirm Trip places are preserved
+- [ ] Restore a backup without Trip places and confirm it imports as an empty list
 
 ## Project folders
 

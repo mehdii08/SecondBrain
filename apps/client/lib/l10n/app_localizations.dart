@@ -981,6 +981,84 @@ abstract class AppLocalizations {
   /// **'Add trip dates in Edit Project.'**
   String get tripDatesNotSet;
 
+  /// No description provided for @places.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get places;
+
+  /// No description provided for @addPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Add place'**
+  String get addPlace;
+
+  /// No description provided for @placeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Place name'**
+  String get placeName;
+
+  /// No description provided for @address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get address;
+
+  /// No description provided for @mapUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Map URL'**
+  String get mapUrl;
+
+  /// No description provided for @latitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get latitude;
+
+  /// No description provided for @longitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get longitude;
+
+  /// No description provided for @placeNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get placeNotes;
+
+  /// No description provided for @noPlacesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No places yet. Add a place for this trip.'**
+  String get noPlacesYet;
+
+  /// No description provided for @invalidMapUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid HTTP or HTTPS map URL.'**
+  String get invalidMapUrl;
+
+  /// No description provided for @invalidCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both valid latitude and longitude values.'**
+  String get invalidCoordinates;
+
+  /// No description provided for @expandSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand section'**
+  String get expandSection;
+
+  /// No description provided for @collapseSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse section'**
+  String get collapseSection;
+
   /// No description provided for @journalDescription.
   ///
   /// In en, this message translates to:

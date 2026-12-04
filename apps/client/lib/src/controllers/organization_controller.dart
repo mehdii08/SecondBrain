@@ -24,6 +24,7 @@ class OrganizationController extends ChangeNotifier {
 
   List<Area> areas = const [];
   List<Project> projects = const [];
+  List<TripPlace> tripPlaces = const [];
   List<ProjectFolder> folders = const [];
   List<ProjectTag> tags = const [];
   List<ProjectTask> tasks = const [];
@@ -51,6 +52,7 @@ class OrganizationController extends ChangeNotifier {
     final snapshot = await repository.load();
     areas = snapshot.areas;
     projects = snapshot.projects;
+    tripPlaces = snapshot.tripPlaces;
     folders = snapshot.folders;
     tags = snapshot.tags;
     tasks = snapshot.tasks;
@@ -164,6 +166,80 @@ class OrganizationController extends ChangeNotifier {
     await repository.saveProject(
       project.copyWith(updatedAt: DateTime.now().toUtc()),
     );
+    await refresh();
+  }
+
+  Future<TripPlace> saveTripPlace({
+    TripPlace? existing,
+    required String projectId,
+    required String name,
+    required String? address,
+    required String? mapUrl,
+    required double? latitude,
+    required double? longitude,
+    required String notes,
+  }) async {
+    if (existing != null && existing.projectId != projectId) {
+      throw ArgumentError('A Trip place cannot change projects.');
+    }
+    if (!projects.any(
+      (project) => project.id == projectId && project.kind == ProjectKind.trip,
+    )) {
+      throw ArgumentError('Places can only be saved in a Trip project.');
+    }
+    if ((latitude == null) != (longitude == null) ||
+        (latitude != null && (latitude < -90 || latitude > 90)) ||
+        (longitude != null && (longitude < -180 || longitude > 180))) {
+      throw ArgumentError('The place coordinates are invalid.');
+    }
+    final normalizedUrl = mapUrl?.trim();
+    if (normalizedUrl != null && normalizedUrl.isNotEmpty) {
+      final uri = Uri.tryParse(normalizedUrl);
+      if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
+        throw ArgumentError('The map URL must use HTTP or HTTPS.');
+      }
+    }
+    final now = DateTime.now().toUtc();
+    final place = existing == null
+        ? TripPlace(
+            id: _uuid.v4(),
+            projectId: projectId,
+            name: name.trim(),
+            address: address?.trim().isEmpty == true ? null : address?.trim(),
+            mapUrl: normalizedUrl?.isEmpty == true ? null : normalizedUrl,
+            latitude: latitude,
+            longitude: longitude,
+            notes: notes.trim(),
+            order: tripPlaces
+                .where((item) => item.projectId == projectId)
+                .length,
+            createdAt: now,
+            updatedAt: now,
+          )
+        : existing.copyWith(
+            name: name.trim(),
+            address: address?.trim().isEmpty == true ? null : address?.trim(),
+            mapUrl: normalizedUrl?.isEmpty == true ? null : normalizedUrl,
+            latitude: latitude,
+            longitude: longitude,
+            notes: notes.trim(),
+            updatedAt: now,
+          );
+    if (repository is! TripPlaceRepository) {
+      throw StateError('Trip places are unavailable in this data source.');
+    }
+    final placeRepository = repository as TripPlaceRepository;
+    await placeRepository.saveTripPlace(place);
+    await refresh();
+    return place;
+  }
+
+  Future<void> deleteTripPlace(TripPlace place) async {
+    if (repository is! TripPlaceRepository) {
+      throw StateError('Trip places are unavailable in this data source.');
+    }
+    final placeRepository = repository as TripPlaceRepository;
+    await placeRepository.deleteTripPlace(place.id);
     await refresh();
   }
 

@@ -206,6 +206,7 @@ class OrganizationSnapshot {
     this.events = const [],
     this.occurrences = const [],
     this.relationships = const [],
+    this.tripPlaces = const [],
   });
 
   final List<Area> areas;
@@ -220,6 +221,89 @@ class OrganizationSnapshot {
   final List<CalendarEvent> events;
   final List<RecurrenceOccurrence> occurrences;
   final List<ItemRelationship> relationships;
+  final List<TripPlace> tripPlaces;
+}
+
+class TripPlace {
+  const TripPlace({
+    required this.id,
+    required this.projectId,
+    required this.name,
+    required this.address,
+    required this.mapUrl,
+    required this.latitude,
+    required this.longitude,
+    required this.notes,
+    required this.order,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String projectId;
+  final String name;
+  final String? address;
+  final String? mapUrl;
+  final double? latitude;
+  final double? longitude;
+  final String notes;
+  final int order;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  TripPlace copyWith({
+    String? name,
+    Object? address = _unchanged,
+    Object? mapUrl = _unchanged,
+    Object? latitude = _unchanged,
+    Object? longitude = _unchanged,
+    String? notes,
+    int? order,
+    DateTime? updatedAt,
+  }) => TripPlace(
+    id: id,
+    projectId: projectId,
+    name: name ?? this.name,
+    address: identical(address, _unchanged) ? this.address : address as String?,
+    mapUrl: identical(mapUrl, _unchanged) ? this.mapUrl : mapUrl as String?,
+    latitude: identical(latitude, _unchanged)
+        ? this.latitude
+        : latitude as double?,
+    longitude: identical(longitude, _unchanged)
+        ? this.longitude
+        : longitude as double?,
+    notes: notes ?? this.notes,
+    order: order ?? this.order,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'projectId': projectId,
+    'name': name,
+    'address': address,
+    'mapUrl': mapUrl,
+    'latitude': latitude,
+    'longitude': longitude,
+    'notes': notes,
+    'order': order,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+
+  factory TripPlace.fromMap(String id, Map<String, Object?> map) => TripPlace(
+    id: id,
+    projectId: map['projectId'] as String,
+    name: map['name'] as String,
+    address: map['address'] as String?,
+    mapUrl: map['mapUrl'] as String?,
+    latitude: (map['latitude'] as num?)?.toDouble(),
+    longitude: (map['longitude'] as num?)?.toDouble(),
+    notes: map['notes'] as String? ?? '',
+    order: map['order'] as int? ?? 0,
+    createdAt: DateTime.parse(map['createdAt'] as String),
+    updatedAt: DateTime.parse(map['updatedAt'] as String),
+  );
 }
 
 enum ContentReferenceType { task, note, file, link, event }

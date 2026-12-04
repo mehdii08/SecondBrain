@@ -53,7 +53,7 @@ An optional Project relationship on Task, Note, File, Link, or Event represents 
 | Reminder | An alert offset tied to a task or event. Zero means at the due/start time; positive whole minutes mean that many minutes before. Duplicate offsets on one item are removed. |
 | Repeat rule | A recurring schedule for a task or event. Task recurrence may be based on due date or completion date. |
 | Journal entry | Stable ID, project ID, local date, rich content, optional mood and photos; many entries may share a date. |
-| Trip place | Stable ID, project ID, name, optional address/map URL and coordinates, notes, and related content. |
+| Trip place | Stable ID, Trip project ID, name, optional address/map URL and paired latitude/longitude coordinates, notes, display order, and timestamps. Related files/links will use the common relationship model in a later Trip slice. |
 | Packing item | Stable ID, project ID, title, optional quantity/category, checked state, and display order. |
 | Backup manifest | Version, created timestamp, record counts, file manifest, and integrity information for portable export/import. This is a transfer artifact, not an ordinary project item. |
 

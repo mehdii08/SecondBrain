@@ -14,6 +14,7 @@ import 'links_page.dart';
 import 'organization_forms.dart';
 import 'project_tasks.dart';
 import 'recurrence_editor.dart';
+import 'trip_places.dart';
 
 class ProjectDetail extends StatefulWidget {
   const ProjectDetail({
@@ -259,6 +260,17 @@ class _ProjectDetailState extends State<ProjectDetail> {
                     _TripSummaryCard(project: project),
                   Expanded(
                     child: ProjectTasksView(
+                      header: project.kind == ProjectKind.trip
+                          ? TripPlacesSection(
+                              organization: widget.organization,
+                              projectId: project.id,
+                              places: widget.organization.tripPlaces
+                                  .where(
+                                    (place) => place.projectId == project.id,
+                                  )
+                                  .toList(),
+                            )
+                          : null,
                       tasks: projectTasks,
                       folders: widget.organization.folders
                           .where((folder) => folder.projectId == project.id)
