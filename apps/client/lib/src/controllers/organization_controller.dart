@@ -28,6 +28,7 @@ class OrganizationController extends ChangeNotifier {
   List<Note> notes = const [];
   List<NoteDraft> noteDrafts = const [];
   List<StoredAttachment> attachments = const [];
+  List<SavedLink> links = const [];
   List<CalendarEvent> events = const [];
   List<RecurrenceOccurrence> occurrences = const [];
   bool loading = true;
@@ -51,6 +52,7 @@ class OrganizationController extends ChangeNotifier {
     notes = snapshot.notes;
     noteDrafts = snapshot.noteDrafts;
     attachments = snapshot.attachments;
+    links = snapshot.links;
     events = snapshot.events;
     occurrences = snapshot.occurrences;
     error = null;
@@ -274,6 +276,58 @@ class OrganizationController extends ChangeNotifier {
     await refresh();
   }
 
+  Future<SavedLink> saveLink({
+    SavedLink? existing,
+    required String? projectId,
+    required String url,
+    required String? title,
+    required String? description,
+    String? previewTitle,
+    String? previewDescription,
+    String? previewImageUrl,
+    String? faviconUrl,
+  }) async {
+    if (projectId != null && !projects.any((item) => item.id == projectId)) {
+      throw StateError('The selected project no longer exists.');
+    }
+    final now = DateTime.now().toUtc();
+    final link = SavedLink(
+      id: existing?.id ?? _uuid.v4(),
+      projectId: projectId,
+      url: url.trim(),
+      title: _trimToNull(title),
+      description: _trimToNull(description),
+      previewTitle: _trimToNull(previewTitle),
+      previewDescription: _trimToNull(previewDescription),
+      previewImageUrl: _trimToNull(previewImageUrl),
+      faviconUrl: _trimToNull(faviconUrl),
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+    );
+    await repository.saveLink(link);
+    await refresh();
+    return link;
+  }
+
+  Future<void> updateLink(SavedLink link) async {
+    if (link.projectId != null &&
+        !projects.any((item) => item.id == link.projectId)) {
+      throw StateError('The selected project no longer exists.');
+    }
+    await repository.saveLink(link.copyWith(updatedAt: DateTime.now().toUtc()));
+    await refresh();
+  }
+
+  Future<void> deleteLink(SavedLink link) async {
+    await repository.deleteLink(link.id);
+    await refresh();
+  }
+
+  Future<void> restoreLink(SavedLink link) async {
+    await repository.saveLink(link);
+    await refresh();
+  }
+
   Future<AttachmentDeletion> deleteAttachment(
     StoredAttachment attachment,
   ) async {
@@ -316,6 +370,9 @@ class OrganizationController extends ChangeNotifier {
     }
     await refresh();
   }
+
+  String? _trimToNull(String? value) =>
+      value == null || value.trim().isEmpty ? null : value.trim();
 
   Future<void> discardNoteDraft(NoteDraft draft) async {
     await repository.deleteNoteDraft(draft.id);

@@ -174,6 +174,7 @@ class OrganizationSnapshot {
     this.notes = const [],
     this.noteDrafts = const [],
     this.attachments = const [],
+    this.links = const [],
     this.events = const [],
     this.occurrences = const [],
   });
@@ -184,6 +185,7 @@ class OrganizationSnapshot {
   final List<Note> notes;
   final List<NoteDraft> noteDrafts;
   final List<StoredAttachment> attachments;
+  final List<SavedLink> links;
   final List<CalendarEvent> events;
   final List<RecurrenceOccurrence> occurrences;
 }
@@ -377,6 +379,109 @@ class StoredAttachment {
         createdAt: DateTime.parse(map['createdAt'] as String),
         updatedAt: DateTime.parse(map['updatedAt'] as String),
       );
+}
+
+/// A saved web address belongs to one project or to Inbox when [projectId] is null.
+/// User-entered fields are kept separate from best-effort remote preview data.
+class SavedLink {
+  const SavedLink({
+    required this.id,
+    required this.projectId,
+    required this.url,
+    this.title,
+    this.description,
+    this.previewTitle,
+    this.previewDescription,
+    this.previewImageUrl,
+    this.faviconUrl,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String? projectId;
+  final String url;
+  final String? title;
+  final String? description;
+  final String? previewTitle;
+  final String? previewDescription;
+  final String? previewImageUrl;
+  final String? faviconUrl;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  Uri get uri => Uri.parse(url);
+  String get host => uri.host;
+  String get displayTitle =>
+      _nonEmpty(title) ?? _nonEmpty(previewTitle) ?? host;
+  String? get displayDescription =>
+      _nonEmpty(description) ?? _nonEmpty(previewDescription);
+
+  SavedLink copyWith({
+    Object? projectId = _unchanged,
+    String? url,
+    Object? title = _unchanged,
+    Object? description = _unchanged,
+    Object? previewTitle = _unchanged,
+    Object? previewDescription = _unchanged,
+    Object? previewImageUrl = _unchanged,
+    Object? faviconUrl = _unchanged,
+    DateTime? updatedAt,
+  }) => SavedLink(
+    id: id,
+    projectId: identical(projectId, _unchanged)
+        ? this.projectId
+        : projectId as String?,
+    url: url ?? this.url,
+    title: identical(title, _unchanged) ? this.title : title as String?,
+    description: identical(description, _unchanged)
+        ? this.description
+        : description as String?,
+    previewTitle: identical(previewTitle, _unchanged)
+        ? this.previewTitle
+        : previewTitle as String?,
+    previewDescription: identical(previewDescription, _unchanged)
+        ? this.previewDescription
+        : previewDescription as String?,
+    previewImageUrl: identical(previewImageUrl, _unchanged)
+        ? this.previewImageUrl
+        : previewImageUrl as String?,
+    faviconUrl: identical(faviconUrl, _unchanged)
+        ? this.faviconUrl
+        : faviconUrl as String?,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'projectId': projectId,
+    'url': url,
+    'title': title,
+    'description': description,
+    'previewTitle': previewTitle,
+    'previewDescription': previewDescription,
+    'previewImageUrl': previewImageUrl,
+    'faviconUrl': faviconUrl,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+
+  factory SavedLink.fromMap(String id, Map<String, Object?> map) => SavedLink(
+    id: id,
+    projectId: map['projectId'] as String?,
+    url: map['url'] as String,
+    title: map['title'] as String?,
+    description: map['description'] as String?,
+    previewTitle: map['previewTitle'] as String?,
+    previewDescription: map['previewDescription'] as String?,
+    previewImageUrl: map['previewImageUrl'] as String?,
+    faviconUrl: map['faviconUrl'] as String?,
+    createdAt: DateTime.parse(map['createdAt'] as String),
+    updatedAt: DateTime.parse(map['updatedAt'] as String),
+  );
+
+  static String? _nonEmpty(String? value) =>
+      value == null || value.trim().isEmpty ? null : value.trim();
 }
 
 /// Note and draft records whose embed relationships were removed with a file.

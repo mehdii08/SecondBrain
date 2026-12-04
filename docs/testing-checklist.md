@@ -88,6 +88,26 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Review the Project Files layout against `35637.jpg`
 - [ ] Review the Inbox Files card and list against `35672.jpg`
 
+## Links
+
+- [ ] Open the Project Links tab and view the empty state
+- [ ] Open Inbox Links from its capture card
+- [ ] Add a valid URL from a Project
+- [ ] Add a valid URL to Inbox using Paste
+- [ ] Reject malformed URLs and unsupported schemes
+- [ ] Fetch title/description/image/favicon metadata when the site permits it
+- [ ] Save a link without preview metadata while offline or when browser CORS blocks the fetch
+- [ ] Edit user title and description independently of preview details
+- [ ] Retry fetching preview metadata
+- [ ] Open a saved URL externally
+- [ ] Copy a saved URL
+- [ ] Move a link from Inbox to a Project and undo the move
+- [ ] Move a link from a Project to Inbox
+- [ ] Delete a link and undo the deletion
+- [ ] Confirm link records persist after web reload
+- [ ] Review the Add Link sheet against `35633.jpg`
+- [ ] Review the Project Links card against `35638.jpg`
+
 ## Inbox and moving items
 
 - [ ] Inbox landing cards and empty state
@@ -100,6 +120,8 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Keep an Inbox task out of Projects until it is moved
 - [ ] Inbox Events card and event list
 - [ ] Move an Inbox event to a Project
+- [ ] Inbox Links card and saved-link list
+- [ ] Move an Inbox link to a Project and preserve its ID and URL
 
 ## Upcoming
 

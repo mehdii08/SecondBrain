@@ -135,6 +135,63 @@ class AppLocalizationsFa extends AppLocalizations {
   String get newFile => 'فایل جدید';
 
   @override
+  String get addLink => 'افزودن پیوند';
+
+  @override
+  String get editLink => 'ویرایش پیوند';
+
+  @override
+  String get linkUrl => 'نشانی اینترنتی';
+
+  @override
+  String get pasteUrlHere => 'نشانی اینترنتی را جای‌گذاری کنید';
+
+  @override
+  String get paste => 'جای‌گذاری';
+
+  @override
+  String get titleOptional => 'عنوان (اختیاری)';
+
+  @override
+  String get descriptionOptional => 'توضیحات (اختیاری)';
+
+  @override
+  String get linkPreviewOptional =>
+      'پیش‌نمایش اختیاری است و به وب‌سایت بستگی دارد.';
+
+  @override
+  String get linkPreviewReady => 'اطلاعات پیش‌نمایش وب‌سایت در دسترس است.';
+
+  @override
+  String get retryPreview => 'تلاش دوباره برای پیش‌نمایش';
+
+  @override
+  String get loading => 'در حال بارگذاری…';
+
+  @override
+  String get itemMoved => 'منتقل شد';
+
+  @override
+  String get invalidLinkUrl => 'یک نشانی معتبر با http یا https وارد کنید.';
+
+  @override
+  String get copyUrl => 'کپی نشانی';
+
+  @override
+  String get linkCopied => 'نشانی کپی شد';
+
+  @override
+  String get linkOpenFailed => 'باز کردن این پیوند انجام نشد.';
+
+  @override
+  String get linkDeleted => 'پیوند حذف شد';
+
+  @override
+  String deleteLinkConfirmation(String title) {
+    return 'پیوند «$title» حذف شود؟';
+  }
+
+  @override
   String get fileUnavailable => 'این فایل در این دستگاه در دسترس نیست.';
 
   @override
@@ -167,6 +224,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noInboxFiles => 'هنوز فایلی در صندوق ورودی نیست.';
+
+  @override
+  String get noInboxLinks => 'هنوز پیوندی در صندوق ورودی نیست.';
 
   @override
   String get moveToLocation => 'انتقال به...';

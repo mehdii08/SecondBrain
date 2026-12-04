@@ -13,6 +13,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   final notes = <Note>[];
   final noteDrafts = <NoteDraft>[];
   final attachments = <StoredAttachment>[];
+  final links = <SavedLink>[];
   final tasks = <ProjectTask>[];
   final events = <CalendarEvent>[];
   final occurrences = <RecurrenceOccurrence>[];
@@ -24,6 +25,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
     notes: List.of(notes),
     noteDrafts: List.of(noteDrafts),
     attachments: List.of(attachments),
+    links: List.of(links),
     tasks: List.of(tasks),
     events: List.of(events),
     occurrences: List.of(occurrences),
@@ -68,6 +70,17 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   Future<void> saveAttachment(StoredAttachment attachment) async {
     attachments.removeWhere((value) => value.id == attachment.id);
     attachments.add(attachment);
+  }
+
+  @override
+  Future<void> saveLink(SavedLink link) async {
+    links.removeWhere((value) => value.id == link.id);
+    links.add(link);
+  }
+
+  @override
+  Future<void> deleteLink(String linkId) async {
+    links.removeWhere((value) => value.id == linkId);
   }
 
   @override

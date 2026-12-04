@@ -9,7 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../data/attachment_storage_contract.dart';
 import '../domain/organization.dart';
-import 'attachment_destination_picker.dart';
+import 'project_destination_picker.dart';
 import 'design.dart';
 
 Future<void> showFileCaptureSheet(
@@ -610,10 +610,7 @@ Future<void> _moveAttachment(
   OrganizationController organization,
 ) async {
   final strings = AppLocalizations.of(context);
-  final destination = await showAttachmentDestinationPicker(
-    context,
-    organization,
-  );
+  final destination = await showProjectDestinationPicker(context, organization);
   if (destination == null || !context.mounted) return;
   if (destination.projectId == attachment.projectId) return;
   final projectName = destination.projectId == null

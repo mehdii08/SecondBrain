@@ -8,10 +8,11 @@ import 'design.dart';
 import 'event_editor.dart';
 import 'files_page.dart';
 import 'notes_page.dart';
+import 'links_page.dart';
 import 'project_tasks.dart';
 import 'recurrence_editor.dart';
 
-enum _InboxCategory { tasks, notes, files, events }
+enum _InboxCategory { tasks, notes, files, links, events }
 
 enum _InboxNoteAction { move, delete }
 
@@ -346,6 +347,9 @@ class _InboxPageState extends State<InboxPage> {
       final inboxFiles = widget.organization.attachments
           .where((file) => file.projectId == null)
           .toList();
+      final inboxLinks = widget.organization.links
+          .where((link) => link.projectId == null)
+          .toList();
       final inboxNoteDrafts = widget.organization.noteDrafts
           .where((draft) => draft.projectId == null)
           .toList();
@@ -605,6 +609,42 @@ class _InboxPageState extends State<InboxPage> {
           ),
         );
       }
+      if (openCategory == _InboxCategory.links) {
+        return SafeArea(
+          child: Column(
+            children: [
+              SizedBox(
+                height: 58,
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => setState(() => openCategory = null),
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                    const Icon(Icons.link_outlined),
+                    const SizedBox(width: 10),
+                    Text(strings.links, style: const TextStyle(fontSize: 18)),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: LinksListView(
+                  organization: widget.organization,
+                  links: inboxLinks,
+                  heading: strings.links,
+                  emptyMessage: strings.noInboxLinks,
+                  projectId: null,
+                  onAdd: () => showLinkEditor(
+                    context,
+                    widget.organization,
+                    projectId: null,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
       if (openCategory == _InboxCategory.notes) {
         return SafeArea(
           child: Column(
@@ -712,7 +752,8 @@ class _InboxPageState extends State<InboxPage> {
                         icon: Icons.link,
                         color: const Color(0xFFD0C2ED),
                         ink: const Color(0xFF7556A9),
-                        onTap: () {},
+                        onTap: () =>
+                            setState(() => openCategory = _InboxCategory.links),
                       ),
                       _InboxCard(
                         title: strings.events,
@@ -730,7 +771,8 @@ class _InboxPageState extends State<InboxPage> {
                       inboxEvents.isEmpty &&
                       inboxNotes.isEmpty &&
                       inboxNoteDrafts.isEmpty &&
-                      inboxFiles.isEmpty) ...[
+                      inboxFiles.isEmpty &&
+                      inboxLinks.isEmpty) ...[
                     const SizedBox(height: 55),
                     const Icon(
                       Icons.inbox_outlined,

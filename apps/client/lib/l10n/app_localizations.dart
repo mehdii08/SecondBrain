@@ -333,6 +333,114 @@ abstract class AppLocalizations {
   /// **'New File'**
   String get newFile;
 
+  /// No description provided for @addLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Link'**
+  String get addLink;
+
+  /// No description provided for @editLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Link'**
+  String get editLink;
+
+  /// No description provided for @linkUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'URL'**
+  String get linkUrl;
+
+  /// No description provided for @pasteUrlHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste URL here'**
+  String get pasteUrlHere;
+
+  /// No description provided for @paste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get paste;
+
+  /// No description provided for @titleOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (optional)'**
+  String get titleOptional;
+
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get descriptionOptional;
+
+  /// No description provided for @linkPreviewOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview details are optional and depend on the website.'**
+  String get linkPreviewOptional;
+
+  /// No description provided for @linkPreviewReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Website preview details are available.'**
+  String get linkPreviewReady;
+
+  /// No description provided for @retryPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry preview'**
+  String get retryPreview;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loading;
+
+  /// No description provided for @itemMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved'**
+  String get itemMoved;
+
+  /// No description provided for @invalidLinkUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid http or https URL.'**
+  String get invalidLinkUrl;
+
+  /// No description provided for @copyUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy URL'**
+  String get copyUrl;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'URL copied'**
+  String get linkCopied;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this link.'**
+  String get linkOpenFailed;
+
+  /// No description provided for @linkDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Link deleted'**
+  String get linkDeleted;
+
+  /// No description provided for @deleteLinkConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {title}?'**
+  String deleteLinkConfirmation(String title);
+
   /// No description provided for @fileUnavailable.
   ///
   /// In en, this message translates to:
@@ -392,6 +500,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No files in your Inbox yet.'**
   String get noInboxFiles;
+
+  /// No description provided for @noInboxLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'No links in your Inbox yet.'**
+  String get noInboxLinks;
 
   /// No description provided for @moveToLocation.
   ///

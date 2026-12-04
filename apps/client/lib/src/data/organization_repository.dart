@@ -13,6 +13,8 @@ abstract class OrganizationRepository {
   Future<void> saveNote(Note note);
   Future<void> saveNoteDraft(NoteDraft draft);
   Future<void> saveAttachment(StoredAttachment attachment);
+  Future<void> saveLink(SavedLink link);
+  Future<void> deleteLink(String linkId);
   Future<AttachmentReferences> deleteAttachment(String attachmentId);
   Future<void> restoreAttachment(
     StoredAttachment attachment,
@@ -37,6 +39,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
   final _notes = stringMapStoreFactory.store('notes');
   final _noteDrafts = stringMapStoreFactory.store('note_drafts');
   final _attachments = stringMapStoreFactory.store('attachments');
+  final _links = stringMapStoreFactory.store('links');
   final _tasks = stringMapStoreFactory.store('tasks');
   final _events = stringMapStoreFactory.store('events');
   final _occurrences = stringMapStoreFactory.store('recurrence_occurrences');
@@ -48,6 +51,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
     final noteRecords = await _notes.find(database);
     final noteDraftRecords = await _noteDrafts.find(database);
     final attachmentRecords = await _attachments.find(database);
+    final linkRecords = await _links.find(database);
     final taskRecords = await _tasks.find(database);
     final eventRecords = await _events.find(database);
     final occurrenceRecords = await _occurrences.find(database);
@@ -76,6 +80,11 @@ class SembastOrganizationRepository implements OrganizationRepository {
             .map((record) => StoredAttachment.fromMap(record.key, record.value))
             .toList()
           ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final links =
+        linkRecords
+            .map((record) => SavedLink.fromMap(record.key, record.value))
+            .toList()
+          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final tasks =
         taskRecords
             .map((record) => ProjectTask.fromMap(record.key, record.value))
@@ -96,6 +105,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       notes: notes,
       noteDrafts: noteDrafts,
       attachments: attachments,
+      links: links,
       events: events,
       occurrences: occurrences,
     );
@@ -164,6 +174,27 @@ class SembastOrganizationRepository implements OrganizationRepository {
       throw StateError('The selected project no longer exists.');
     }
     await _attachments.record(attachment.id).put(database, attachment.toMap());
+  }
+
+  @override
+  Future<void> saveLink(SavedLink link) async {
+    final uri = Uri.tryParse(link.url);
+    if (uri == null ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        (uri.scheme != 'http' && uri.scheme != 'https')) {
+      throw ArgumentError('A link needs a valid http or https URL.');
+    }
+    if (link.projectId != null &&
+        await _projects.record(link.projectId!).get(database) == null) {
+      throw StateError('The selected project no longer exists.');
+    }
+    await _links.record(link.id).put(database, link.toMap());
+  }
+
+  @override
+  Future<void> deleteLink(String linkId) async {
+    await _links.record(linkId).delete(database);
   }
 
   @override

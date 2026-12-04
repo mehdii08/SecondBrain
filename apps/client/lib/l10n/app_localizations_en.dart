@@ -134,6 +134,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newFile => 'New File';
 
   @override
+  String get addLink => 'Add Link';
+
+  @override
+  String get editLink => 'Edit Link';
+
+  @override
+  String get linkUrl => 'URL';
+
+  @override
+  String get pasteUrlHere => 'Paste URL here';
+
+  @override
+  String get paste => 'Paste';
+
+  @override
+  String get titleOptional => 'Title (optional)';
+
+  @override
+  String get descriptionOptional => 'Description (optional)';
+
+  @override
+  String get linkPreviewOptional =>
+      'Preview details are optional and depend on the website.';
+
+  @override
+  String get linkPreviewReady => 'Website preview details are available.';
+
+  @override
+  String get retryPreview => 'Retry preview';
+
+  @override
+  String get loading => 'Loading…';
+
+  @override
+  String get itemMoved => 'Moved';
+
+  @override
+  String get invalidLinkUrl => 'Enter a valid http or https URL.';
+
+  @override
+  String get copyUrl => 'Copy URL';
+
+  @override
+  String get linkCopied => 'URL copied';
+
+  @override
+  String get linkOpenFailed => 'Could not open this link.';
+
+  @override
+  String get linkDeleted => 'Link deleted';
+
+  @override
+  String deleteLinkConfirmation(String title) {
+    return 'Delete $title?';
+  }
+
+  @override
   String get fileUnavailable => 'This file is unavailable on this device.';
 
   @override
@@ -166,6 +223,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noInboxFiles => 'No files in your Inbox yet.';
+
+  @override
+  String get noInboxLinks => 'No links in your Inbox yet.';
 
   @override
   String get moveToLocation => 'Move to...';

@@ -8,6 +8,7 @@ import 'calendar_page.dart';
 import 'design.dart';
 import 'files_page.dart';
 import 'notes_page.dart';
+import 'links_page.dart';
 import 'organization_forms.dart';
 import 'project_tasks.dart';
 import 'recurrence_editor.dart';
@@ -192,19 +193,30 @@ class _ProjectDetailState extends State<ProjectDetail> {
                       project: project,
                     ),
                   ),
-                  if (selectedTab == 0 || selectedTab == 1 || selectedTab == 2)
+                  if (selectedTab == 0 ||
+                      selectedTab == 1 ||
+                      selectedTab == 2 ||
+                      selectedTab == 3)
                     IconButton(
                       icon: const Icon(Icons.add, size: 29),
                       tooltip: selectedTab == 0
                           ? strings.newTask
                           : selectedTab == 1
                           ? strings.newNote
-                          : strings.newFile,
+                          : selectedTab == 2
+                          ? strings.newFile
+                          : strings.addLink,
                       onPressed: selectedTab == 0
                           ? showTaskCapture
                           : selectedTab == 1
                           ? showNoteCapture
-                          : () => showFileCaptureSheet(
+                          : selectedTab == 2
+                          ? () => showFileCaptureSheet(
+                              context,
+                              widget.organization,
+                              projectId: project.id,
+                            )
+                          : () => showLinkEditor(
                               context,
                               widget.organization,
                               projectId: project.id,
@@ -306,6 +318,21 @@ class _ProjectDetailState extends State<ProjectDetail> {
                 heading: strings.files,
                 emptyMessage: strings.noFiles,
                 onAdd: () => showFileCaptureSheet(
+                  context,
+                  widget.organization,
+                  projectId: project.id,
+                ),
+              )
+            : selectedTab == 3
+            ? LinksListView(
+                organization: widget.organization,
+                links: widget.organization.links
+                    .where((link) => link.projectId == project.id)
+                    .toList(),
+                heading: strings.links,
+                emptyMessage: strings.noLinks,
+                projectId: project.id,
+                onAdd: () => showLinkEditor(
                   context,
                   widget.organization,
                   projectId: project.id,

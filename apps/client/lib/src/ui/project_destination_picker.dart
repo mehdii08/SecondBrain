@@ -5,26 +5,26 @@ import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import 'design.dart';
 
-class AttachmentDestination {
-  const AttachmentDestination.inbox() : projectId = null;
-  const AttachmentDestination.project(this.projectId);
+class ProjectDestination {
+  const ProjectDestination.inbox() : projectId = null;
+  const ProjectDestination.project(this.projectId);
 
   final String? projectId;
 }
 
-Future<AttachmentDestination?> showAttachmentDestinationPicker(
+Future<ProjectDestination?> showProjectDestinationPicker(
   BuildContext context,
   OrganizationController organization,
-) => showModalBottomSheet<AttachmentDestination>(
+) => showModalBottomSheet<ProjectDestination>(
   context: context,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 430),
   backgroundColor: pageColor,
-  builder: (context) => _AttachmentDestinationSheet(organization: organization),
+  builder: (context) => _ProjectDestinationSheet(organization: organization),
 );
 
-class _AttachmentDestinationSheet extends StatelessWidget {
-  const _AttachmentDestinationSheet({required this.organization});
+class _ProjectDestinationSheet extends StatelessWidget {
+  const _ProjectDestinationSheet({required this.organization});
 
   final OrganizationController organization;
 
@@ -81,10 +81,8 @@ class _AttachmentDestinationSheet extends StatelessWidget {
                   title: strings.inboxLocation,
                   icon: Icons.inbox_outlined,
                   tint: brandBlue,
-                  onTap: () => Navigator.pop(
-                    context,
-                    const AttachmentDestination.inbox(),
-                  ),
+                  onTap: () =>
+                      Navigator.pop(context, const ProjectDestination.inbox()),
                 ),
                 const SizedBox(height: 10),
                 for (final area in areas) ...[
@@ -99,7 +97,7 @@ class _AttachmentDestinationSheet extends StatelessWidget {
                       inset: true,
                       onTap: () => Navigator.pop(
                         context,
-                        AttachmentDestination.project(project.id),
+                        ProjectDestination.project(project.id),
                       ),
                     ),
                   const SizedBox(height: 8),
@@ -124,7 +122,7 @@ class _AttachmentDestinationSheet extends StatelessWidget {
                       tint: Color(project.colorValue),
                       onTap: () => Navigator.pop(
                         context,
-                        AttachmentDestination.project(project.id),
+                        ProjectDestination.project(project.id),
                       ),
                     ),
                 ],
