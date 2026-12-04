@@ -1059,6 +1059,60 @@ abstract class AppLocalizations {
   /// **'Collapse section'**
   String get collapseSection;
 
+  /// No description provided for @itinerary.
+  ///
+  /// In en, this message translates to:
+  /// **'Itinerary'**
+  String get itinerary;
+
+  /// No description provided for @addToItinerary.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to itinerary'**
+  String get addToItinerary;
+
+  /// No description provided for @noItineraryItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No itinerary items yet. Add tasks, events, places, or notes by travel day.'**
+  String get noItineraryItems;
+
+  /// No description provided for @chooseItineraryItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an item'**
+  String get chooseItineraryItem;
+
+  /// No description provided for @itineraryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel day'**
+  String get itineraryDate;
+
+  /// No description provided for @noItineraryCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'This Trip has no tasks, events, places, or notes to add yet.'**
+  String get noItineraryCandidates;
+
+  /// No description provided for @removeFromItinerary.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from itinerary'**
+  String get removeFromItinerary;
+
+  /// No description provided for @removeItineraryItemConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {item} from this travel day? The original item will stay in the Trip.'**
+  String removeItineraryItemConfirmation(String item);
+
+  /// No description provided for @itineraryAlreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is already on that travel day.'**
+  String get itineraryAlreadyAdded;
+
   /// No description provided for @journalDescription.
   ///
   /// In en, this message translates to:

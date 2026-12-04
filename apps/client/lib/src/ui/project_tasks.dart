@@ -469,7 +469,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                   item.seriesId == task.id,
             )
             .toList();
-        final relationships = await organization.deleteTaskSeries(task);
+        final references = await organization.deleteTaskSeries(task);
         if (mounted) Navigator.pop(context);
         messenger.showSnackBar(
           SnackBar(
@@ -480,7 +480,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                 task: task,
                 subtasks: subtasks,
                 exceptions: exceptions,
-                relationships: relationships,
+                references: references,
               ),
             ),
           ),

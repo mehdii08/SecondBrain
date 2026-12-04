@@ -522,6 +522,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get collapseSection => 'Collapse section';
 
   @override
+  String get itinerary => 'Itinerary';
+
+  @override
+  String get addToItinerary => 'Add to itinerary';
+
+  @override
+  String get noItineraryItems =>
+      'No itinerary items yet. Add tasks, events, places, or notes by travel day.';
+
+  @override
+  String get chooseItineraryItem => 'Choose an item';
+
+  @override
+  String get itineraryDate => 'Travel day';
+
+  @override
+  String get noItineraryCandidates =>
+      'This Trip has no tasks, events, places, or notes to add yet.';
+
+  @override
+  String get removeFromItinerary => 'Remove from itinerary';
+
+  @override
+  String removeItineraryItemConfirmation(String item) {
+    return 'Remove $item from this travel day? The original item will stay in the Trip.';
+  }
+
+  @override
+  String get itineraryAlreadyAdded =>
+      'This item is already on that travel day.';
+
+  @override
   String get journalDescription => 'Write about the days that happened';
 
   @override

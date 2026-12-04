@@ -66,6 +66,16 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Switch the Trip to General and back, confirming its places remain stored
 - [ ] Export/restore a backup and confirm Trip places are preserved
 - [ ] Restore a backup without Trip places and confirm it imports as an empty list
+- [ ] Add an existing Trip task to an itinerary day and open it from the itinerary
+- [ ] Add an existing Trip event, place, and note to itinerary days
+- [ ] Confirm an item cannot be added twice to the same day but can appear on another day
+- [ ] Confirm the date picker follows Gregorian/Jalali display and respects optional Trip date bounds
+- [ ] Remove an itinerary reference and confirm the original item remains in the Trip
+- [ ] Delete a referenced item and undo; confirm its itinerary entries are removed and restored with it
+- [ ] Reopen the app and confirm itinerary entries persist
+- [ ] Export/restore a backup and confirm itinerary references are preserved
+- [ ] Restore a backup without itinerary records and confirm it imports with an empty itinerary
+- [ ] Switch a Trip to General and back, confirming itinerary entries remain stored
 
 ## Project folders
 

@@ -25,6 +25,7 @@ class OrganizationController extends ChangeNotifier {
   List<Area> areas = const [];
   List<Project> projects = const [];
   List<TripPlace> tripPlaces = const [];
+  List<TripItineraryEntry> tripItineraryEntries = const [];
   List<ProjectFolder> folders = const [];
   List<ProjectTag> tags = const [];
   List<ProjectTask> tasks = const [];
@@ -53,6 +54,7 @@ class OrganizationController extends ChangeNotifier {
     areas = snapshot.areas;
     projects = snapshot.projects;
     tripPlaces = snapshot.tripPlaces;
+    tripItineraryEntries = snapshot.tripItineraryEntries;
     folders = snapshot.folders;
     tags = snapshot.tags;
     tasks = snapshot.tasks;
@@ -240,6 +242,44 @@ class OrganizationController extends ChangeNotifier {
     }
     final placeRepository = repository as TripPlaceRepository;
     await placeRepository.deleteTripPlace(place.id);
+    await refresh();
+  }
+
+  Future<TripItineraryEntry> addTripItineraryEntry({
+    required String projectId,
+    required String travelDate,
+    required TripItineraryContentType contentType,
+    required String contentId,
+  }) async {
+    if (repository is! TripItineraryRepository) {
+      throw StateError('Trip itinerary is unavailable in this data source.');
+    }
+    final entry = TripItineraryEntry(
+      id: _uuid.v4(),
+      projectId: projectId,
+      travelDate: travelDate,
+      contentType: contentType,
+      contentId: contentId,
+      order: tripItineraryEntries
+          .where(
+            (item) =>
+                item.projectId == projectId && item.travelDate == travelDate,
+          )
+          .length,
+      createdAt: DateTime.now().toUtc(),
+    );
+    final itineraryRepository = repository as TripItineraryRepository;
+    await itineraryRepository.saveTripItineraryEntry(entry);
+    await refresh();
+    return entry;
+  }
+
+  Future<void> removeTripItineraryEntry(TripItineraryEntry entry) async {
+    if (repository is! TripItineraryRepository) {
+      throw StateError('Trip itinerary is unavailable in this data source.');
+    }
+    final itineraryRepository = repository as TripItineraryRepository;
+    await itineraryRepository.deleteTripItineraryEntry(entry.id);
     await refresh();
   }
 
@@ -725,21 +765,42 @@ class OrganizationController extends ChangeNotifier {
     await refresh();
   }
 
-  Future<List<ItemRelationship>> deleteNote(Note note) async {
+  Future<DeletedContentReferences> deleteNote(Note note) async {
+    final itineraryEntries = tripItineraryEntries
+        .where(
+          (entry) =>
+              entry.contentType == TripItineraryContentType.note &&
+              entry.contentId == note.id,
+        )
+        .toList();
     final relationships = await repository.deleteNote(note.id);
     await refresh();
-    return relationships;
+    return DeletedContentReferences(
+      relationships: relationships,
+      tripItineraryEntries: itineraryEntries,
+    );
   }
 
   Future<void> restoreNote(
     Note note, {
-    List<ItemRelationship> relationships = const [],
+    DeletedContentReferences references = const DeletedContentReferences(),
   }) async {
     await repository.saveNote(note);
-    for (final relationship in relationships) {
+    for (final relationship in references.relationships) {
       await repository.saveRelationship(relationship);
     }
+    await _restoreTripItineraryEntries(references.tripItineraryEntries);
     await refresh();
+  }
+
+  Future<void> _restoreTripItineraryEntries(
+    List<TripItineraryEntry> entries,
+  ) async {
+    if (repository is! TripItineraryRepository) return;
+    final repo = repository as TripItineraryRepository;
+    for (final entry in entries) {
+      await repo.saveTripItineraryEntry(entry);
+    }
   }
 
   Future<void> reorderAreas(List<Area> reordered) async {
@@ -859,17 +920,27 @@ class OrganizationController extends ChangeNotifier {
     await refresh();
   }
 
-  Future<List<ItemRelationship>> deleteTaskSeries(ProjectTask task) async {
+  Future<DeletedContentReferences> deleteTaskSeries(ProjectTask task) async {
+    final itineraryEntries = tripItineraryEntries
+        .where(
+          (entry) =>
+              entry.contentType == TripItineraryContentType.task &&
+              entry.contentId == task.id,
+        )
+        .toList();
     final relationships = await repository.deleteTask(task.id);
     await refresh();
-    return relationships;
+    return DeletedContentReferences(
+      relationships: relationships,
+      tripItineraryEntries: itineraryEntries,
+    );
   }
 
   Future<void> restoreTaskSeries({
     required ProjectTask task,
     List<ProjectTask> subtasks = const [],
     List<RecurrenceOccurrence> exceptions = const [],
-    List<ItemRelationship> relationships = const [],
+    DeletedContentReferences references = const DeletedContentReferences(),
   }) async {
     await repository.saveTask(task);
     for (final subtask in subtasks) {
@@ -878,9 +949,10 @@ class OrganizationController extends ChangeNotifier {
     for (final exception in exceptions) {
       await repository.saveOccurrence(exception);
     }
-    for (final relationship in relationships) {
+    for (final relationship in references.relationships) {
       await repository.saveRelationship(relationship);
     }
+    await _restoreTripItineraryEntries(references.tripItineraryEntries);
     await refresh();
   }
 
@@ -946,24 +1018,37 @@ class OrganizationController extends ChangeNotifier {
     await refresh();
   }
 
-  Future<List<ItemRelationship>> deleteEventSeries(CalendarEvent event) async {
+  Future<DeletedContentReferences> deleteEventSeries(
+    CalendarEvent event,
+  ) async {
+    final itineraryEntries = tripItineraryEntries
+        .where(
+          (entry) =>
+              entry.contentType == TripItineraryContentType.event &&
+              entry.contentId == event.id,
+        )
+        .toList();
     final relationships = await repository.deleteEvent(event.id);
     await refresh();
-    return relationships;
+    return DeletedContentReferences(
+      relationships: relationships,
+      tripItineraryEntries: itineraryEntries,
+    );
   }
 
   Future<void> restoreEventSeries({
     required CalendarEvent event,
     List<RecurrenceOccurrence> exceptions = const [],
-    List<ItemRelationship> relationships = const [],
+    DeletedContentReferences references = const DeletedContentReferences(),
   }) async {
     await repository.saveEvent(event);
     for (final exception in exceptions) {
       await repository.saveOccurrence(exception);
     }
-    for (final relationship in relationships) {
+    for (final relationship in references.relationships) {
       await repository.saveRelationship(relationship);
     }
+    await _restoreTripItineraryEntries(references.tripItineraryEntries);
     await refresh();
   }
 

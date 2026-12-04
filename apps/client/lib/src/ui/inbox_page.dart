@@ -286,7 +286,7 @@ class _InboxPageState extends State<InboxPage> {
         ),
       );
       if (confirmed == true) {
-        final relationships = await widget.organization.deleteNote(note);
+        final references = await widget.organization.deleteNote(note);
         if (mounted) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
@@ -297,7 +297,7 @@ class _InboxPageState extends State<InboxPage> {
                   label: strings.undo,
                   onPressed: () => widget.organization.restoreNote(
                     note,
-                    relationships: relationships,
+                    references: references,
                   ),
                 ),
               ),

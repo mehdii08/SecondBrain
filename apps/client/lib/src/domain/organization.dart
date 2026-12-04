@@ -207,6 +207,7 @@ class OrganizationSnapshot {
     this.occurrences = const [],
     this.relationships = const [],
     this.tripPlaces = const [],
+    this.tripItineraryEntries = const [],
   });
 
   final List<Area> areas;
@@ -222,6 +223,7 @@ class OrganizationSnapshot {
   final List<RecurrenceOccurrence> occurrences;
   final List<ItemRelationship> relationships;
   final List<TripPlace> tripPlaces;
+  final List<TripItineraryEntry> tripItineraryEntries;
 }
 
 class TripPlace {
@@ -304,6 +306,61 @@ class TripPlace {
     createdAt: DateTime.parse(map['createdAt'] as String),
     updatedAt: DateTime.parse(map['updatedAt'] as String),
   );
+}
+
+enum TripItineraryContentType { task, event, place, note }
+
+class DeletedContentReferences {
+  const DeletedContentReferences({
+    this.relationships = const [],
+    this.tripItineraryEntries = const [],
+  });
+
+  final List<ItemRelationship> relationships;
+  final List<TripItineraryEntry> tripItineraryEntries;
+}
+
+/// A dated reference to existing project content, never a copied item.
+class TripItineraryEntry {
+  const TripItineraryEntry({
+    required this.id,
+    required this.projectId,
+    required this.travelDate,
+    required this.contentType,
+    required this.contentId,
+    required this.order,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String projectId;
+  final String travelDate;
+  final TripItineraryContentType contentType;
+  final String contentId;
+  final int order;
+  final DateTime createdAt;
+
+  Map<String, Object?> toMap() => {
+    'projectId': projectId,
+    'travelDate': travelDate,
+    'contentType': contentType.name,
+    'contentId': contentId,
+    'order': order,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+  };
+
+  factory TripItineraryEntry.fromMap(String id, Map<String, Object?> map) =>
+      TripItineraryEntry(
+        id: id,
+        projectId: map['projectId'] as String,
+        travelDate: map['travelDate'] as String,
+        contentType: TripItineraryContentType.values.byName(
+          map['contentType'] as String,
+        ),
+        contentId: map['contentId'] as String,
+        order: map['order'] as int? ?? 0,
+        createdAt: DateTime.parse(map['createdAt'] as String),
+      );
 }
 
 enum ContentReferenceType { task, note, file, link, event }

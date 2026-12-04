@@ -3,7 +3,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sembast/sembast_io.dart';
 import 'package:sembast_web/sembast_web.dart';
 
-const localSchemaVersion = 15;
+const localSchemaVersion = 16;
 
 Future<Database> openLocalDatabase() async {
   final factory = kIsWeb ? databaseFactoryWeb : databaseFactoryIo;
@@ -36,6 +36,8 @@ Future<Database> openLocalDatabase() async {
       // Version 14 adds optional destination and date fields to projects.
       // Existing projects decode these Trip fields as null.
       // Version 15 adds the Trip places store; existing workspaces start empty.
+      // Version 16 adds dated references to shared Trip content; existing Trips
+      // start without itinerary entries.
       if (oldVersion > newVersion) {
         throw StateError('A newer SecondBrain database cannot be opened.');
       }

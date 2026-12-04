@@ -47,6 +47,11 @@ abstract interface class TripPlaceRepository {
   Future<void> deleteTripPlace(String placeId);
 }
 
+abstract interface class TripItineraryRepository {
+  Future<void> saveTripItineraryEntry(TripItineraryEntry entry);
+  Future<void> deleteTripItineraryEntry(String entryId);
+}
+
 abstract interface class ReplaceableOrganizationRepository {
   Future<void> replaceAll(
     OrganizationSnapshot snapshot, {
@@ -69,13 +74,15 @@ class SembastOrganizationRepository
         OrganizationRepository,
         ReplaceableOrganizationRepository,
         RestoreJournalRepository,
-        TripPlaceRepository {
+        TripPlaceRepository,
+        TripItineraryRepository {
   SembastOrganizationRepository(this.database);
 
   final Database database;
   final _areas = stringMapStoreFactory.store('areas');
   final _projects = stringMapStoreFactory.store('projects');
   final _tripPlaces = stringMapStoreFactory.store('trip_places');
+  final _tripItinerary = stringMapStoreFactory.store('trip_itinerary');
   final _folders = stringMapStoreFactory.store('project_folders');
   final _tags = stringMapStoreFactory.store('tags');
   final _relationships = stringMapStoreFactory.store('item_relationships');
@@ -121,6 +128,7 @@ class SembastOrganizationRepository
         _areas,
         _projects,
         _tripPlaces,
+        _tripItinerary,
         _folders,
         _tags,
         _relationships,
@@ -142,6 +150,9 @@ class SembastOrganizationRepository
       }
       for (final item in snapshot.tripPlaces) {
         await _tripPlaces.record(item.id).put(txn, item.toMap());
+      }
+      for (final item in snapshot.tripItineraryEntries) {
+        await _tripItinerary.record(item.id).put(txn, item.toMap());
       }
       for (final item in snapshot.folders) {
         await _folders.record(item.id).put(txn, item.toMap());
@@ -188,6 +199,7 @@ class SembastOrganizationRepository
     final areaRecords = await _areas.find(database);
     final projectRecords = await _projects.find(database);
     final tripPlaceRecords = await _tripPlaces.find(database);
+    final tripItineraryRecords = await _tripItinerary.find(database);
     final folderRecords = await _folders.find(database);
     final tagRecords = await _tags.find(database);
     final relationshipRecords = await _relationships.find(database);
@@ -217,6 +229,16 @@ class SembastOrganizationRepository
             return projectCompare != 0
                 ? projectCompare
                 : a.order.compareTo(b.order);
+          });
+    final tripItineraryEntries =
+        tripItineraryRecords
+            .map(
+              (record) => TripItineraryEntry.fromMap(record.key, record.value),
+            )
+            .toList()
+          ..sort((a, b) {
+            final dateCompare = a.travelDate.compareTo(b.travelDate);
+            return dateCompare != 0 ? dateCompare : a.order.compareTo(b.order);
           });
     final folders =
         folderRecords
@@ -284,6 +306,7 @@ class SembastOrganizationRepository
       areas: areas,
       projects: projects,
       tripPlaces: tripPlaces,
+      tripItineraryEntries: tripItineraryEntries,
       folders: folders,
       tags: tags,
       relationships: relationships,
@@ -342,7 +365,68 @@ class SembastOrganizationRepository
 
   @override
   Future<void> deleteTripPlace(String placeId) async {
-    await _tripPlaces.record(placeId).delete(database);
+    await database.transaction((txn) async {
+      await _tripPlaces.record(placeId).delete(txn);
+      await _removeTripItineraryEntriesFor(
+        txn,
+        TripItineraryContentType.place,
+        placeId,
+      );
+    });
+  }
+
+  @override
+  Future<void> saveTripItineraryEntry(TripItineraryEntry entry) async {
+    if (!_validDate(entry.travelDate)) {
+      throw ArgumentError('The itinerary date is invalid.');
+    }
+    final project = await _projects.record(entry.projectId).get(database);
+    if (project == null) {
+      throw StateError('The selected Trip project no longer exists.');
+    }
+    final sourceProjectId = await _itinerarySourceProjectId(
+      database,
+      entry.contentType,
+      entry.contentId,
+    );
+    if (sourceProjectId != entry.projectId) {
+      throw ArgumentError('Itinerary content must belong to this Trip.');
+    }
+    final duplicate = await _tripItinerary.find(
+      database,
+      finder: Finder(
+        filter: Filter.and([
+          Filter.equals('projectId', entry.projectId),
+          Filter.equals('travelDate', entry.travelDate),
+          Filter.equals('contentType', entry.contentType.name),
+          Filter.equals('contentId', entry.contentId),
+        ]),
+      ),
+    );
+    if (duplicate.any((record) => record.key != entry.id)) {
+      throw ArgumentError('This item is already on that itinerary day.');
+    }
+    await _tripItinerary.record(entry.id).put(database, entry.toMap());
+  }
+
+  @override
+  Future<void> deleteTripItineraryEntry(String entryId) async {
+    await _tripItinerary.record(entryId).delete(database);
+  }
+
+  Future<String?> _itinerarySourceProjectId(
+    DatabaseClient client,
+    TripItineraryContentType type,
+    String id,
+  ) async {
+    final record = switch (type) {
+      TripItineraryContentType.task => await _tasks.record(id).get(client),
+      TripItineraryContentType.event => await _events.record(id).get(client),
+      TripItineraryContentType.place =>
+        await _tripPlaces.record(id).get(client),
+      TripItineraryContentType.note => await _notes.record(id).get(client),
+    };
+    return record?['projectId'] as String?;
   }
 
   @override
@@ -532,6 +616,21 @@ class SembastOrganizationRepository
       }
       removed.add(relationship);
       await _relationships.record(record.key).delete(client);
+    }
+    return removed;
+  }
+
+  Future<List<TripItineraryEntry>> _removeTripItineraryEntriesFor(
+    DatabaseClient client,
+    TripItineraryContentType type,
+    String contentId,
+  ) async {
+    final removed = <TripItineraryEntry>[];
+    for (final record in await _tripItinerary.find(client)) {
+      final entry = TripItineraryEntry.fromMap(record.key, record.value);
+      if (entry.contentType != type || entry.contentId != contentId) continue;
+      removed.add(entry);
+      await _tripItinerary.record(record.key).delete(client);
     }
     return removed;
   }
@@ -810,9 +909,15 @@ class SembastOrganizationRepository
     return database.transaction((txn) async {
       await _notes.record(noteId).delete(txn);
       await _noteDrafts.record(noteId).delete(txn);
-      return _removeRelationshipsFor(txn, [
+      final relationships = await _removeRelationshipsFor(txn, [
         ContentReference(type: ContentReferenceType.note, id: noteId),
       ]);
+      await _removeTripItineraryEntriesFor(
+        txn,
+        TripItineraryContentType.note,
+        noteId,
+      );
+      return relationships;
     });
   }
 
@@ -913,6 +1018,11 @@ class SembastOrganizationRepository
       for (final exception in exceptions) {
         await _occurrences.record(exception.key).delete(txn);
       }
+      await _removeTripItineraryEntriesFor(
+        txn,
+        TripItineraryContentType.task,
+        taskId,
+      );
       return relationships;
     });
   }
@@ -995,6 +1105,11 @@ class SembastOrganizationRepository
       for (final exception in exceptions) {
         await _occurrences.record(exception.key).delete(txn);
       }
+      await _removeTripItineraryEntriesFor(
+        txn,
+        TripItineraryContentType.event,
+        eventId,
+      );
       return relationships;
     });
   }

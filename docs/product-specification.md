@@ -110,7 +110,8 @@ These are complete-target functional designs based on Brainee's public descripti
 ### Trip
 
 - A Trip project retains all standard project content and adds a cover photo, destination, optional start/end dates, and a countdown to start. Date range validation requires end on or after start.
-- Itinerary groups trip events, tasks, places, and notes by travel day. A place has name, address or map link, optional coordinates, notes, and related files/links. Adding an itinerary entry creates or links to an existing content record; it does not duplicate it.
+- Itinerary groups existing tasks, events, places, and saved notes by a selected travel day. Entries are typed references to the original records, so editing the original is reflected in the itinerary and removing the itinerary reference leaves the original item intact. An item can appear on multiple days but only once per day. New entries are chosen from the Trip's saved content; the day picker uses the optional Trip date range when present. Deleting a referenced record removes its itinerary entries, and undoing that deletion restores them. Itinerary dates and references remain stored if the project type changes.
+- A place has a name, optional address or map link, coordinates, notes, and related files/links. Places can be added to one or more travel days through itinerary references.
 - Packing list uses checkable items with optional quantity/category and progress. Documents, photos, links, and notes use the same underlying file/link/note records as General projects. A Trip may be switched to General or Journal without losing these records or its specialized data.
 
 ### Journal

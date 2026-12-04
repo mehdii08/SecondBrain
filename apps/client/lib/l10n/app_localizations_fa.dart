@@ -523,6 +523,38 @@ class AppLocalizationsFa extends AppLocalizations {
   String get collapseSection => 'بستن بخش';
 
   @override
+  String get itinerary => 'برنامهٔ سفر';
+
+  @override
+  String get addToItinerary => 'افزودن به برنامهٔ سفر';
+
+  @override
+  String get noItineraryItems =>
+      'هنوز موردی در برنامهٔ سفر نیست. کارها، رویدادها، مکان‌ها یا یادداشت‌ها را به روز سفر اضافه کنید.';
+
+  @override
+  String get chooseItineraryItem => 'انتخاب مورد';
+
+  @override
+  String get itineraryDate => 'روز سفر';
+
+  @override
+  String get noItineraryCandidates =>
+      'هنوز کار، رویداد، مکان یا یادداشتی برای افزودن به این سفر ندارید.';
+
+  @override
+  String get removeFromItinerary => 'حذف از برنامهٔ سفر';
+
+  @override
+  String removeItineraryItemConfirmation(String item) {
+    return '«$item» از این روز سفر حذف شود؟ مورد اصلی در سفر باقی می‌ماند.';
+  }
+
+  @override
+  String get itineraryAlreadyAdded =>
+      'این مورد از قبل در این روز سفر قرار دارد.';
+
+  @override
   String get journalDescription => 'ثبت روزهای گذشته';
 
   @override

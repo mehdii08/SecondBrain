@@ -442,7 +442,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                   item.seriesId == event.id,
             )
             .toList();
-        final relationships = await organization.deleteEventSeries(event);
+        final references = await organization.deleteEventSeries(event);
         if (mounted) Navigator.pop(context);
         messenger.showSnackBar(
           SnackBar(
@@ -452,7 +452,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
               onPressed: () => organization.restoreEventSeries(
                 event: event,
                 exceptions: exceptions,
-                relationships: relationships,
+                references: references,
               ),
             ),
           ),

@@ -11,7 +11,7 @@ import '../data/organization_repository.dart';
 import '../domain/organization.dart';
 
 const backupFormat = 'secondbrain-local-backup';
-const backupFormatVersion = 5;
+const backupFormatVersion = 6;
 
 class BackupArchive {
   const BackupArchive({
@@ -66,6 +66,7 @@ class BackupService {
       occurrences: organization.occurrences,
       relationships: organization.relationships,
       tripPlaces: organization.tripPlaces,
+      tripItineraryEntries: organization.tripItineraryEntries,
     );
     final attachmentBytes = <String, Uint8List>{};
     if (snapshot.attachments.isNotEmpty &&
@@ -189,6 +190,13 @@ class BackupService {
       final tripPlaces = version >= 5
           ? _readRecords(rawRecords, 'tripPlaces', TripPlace.fromMap)
           : <TripPlace>[];
+      final tripItineraryEntries = version >= 6
+          ? _readRecords(
+              rawRecords,
+              'tripItineraryEntries',
+              TripItineraryEntry.fromMap,
+            )
+          : <TripItineraryEntry>[];
       final folders = _readRecords(
         rawRecords,
         'folders',
@@ -263,10 +271,12 @@ class BackupService {
         occurrences: occurrences,
         relationships: relationships,
         tripPlaces: tripPlaces,
+        tripItineraryEntries: tripItineraryEntries,
       );
       _validateSnapshot(snapshot);
       final counts = _counts(snapshot);
       if (version < 5) counts.remove('tripPlaces');
+      if (version < 6) counts.remove('tripItineraryEntries');
       final storedCounts = _asMap(root['counts'], 'record counts');
       for (final entry in counts.entries) {
         if (storedCounts[entry.key] != entry.value) {
@@ -438,6 +448,9 @@ class BackupService {
         'tripPlaces': snapshot.tripPlaces
             .map((item) => _record(item.id, item.toMap()))
             .toList(),
+        'tripItineraryEntries': snapshot.tripItineraryEntries
+            .map((item) => _record(item.id, item.toMap()))
+            .toList(),
         'folders': snapshot.folders
             .map((item) => _record(item.id, item.toMap()))
             .toList(),
@@ -509,6 +522,7 @@ class BackupService {
     'areas': snapshot.areas.length,
     'projects': snapshot.projects.length,
     'tripPlaces': snapshot.tripPlaces.length,
+    'tripItineraryEntries': snapshot.tripItineraryEntries.length,
     'folders': snapshot.folders.length,
     'tags': snapshot.tags.length,
     'tasks': snapshot.tasks.length,
@@ -567,6 +581,9 @@ class BackupService {
     final areas = {for (final item in snapshot.areas) item.id: item};
     final projects = {for (final item in snapshot.projects) item.id: item};
     final tripPlaces = {for (final item in snapshot.tripPlaces) item.id: item};
+    final itineraryEntries = {
+      for (final item in snapshot.tripItineraryEntries) item.id: item,
+    };
     final folders = {for (final item in snapshot.folders) item.id: item};
     final tags = {for (final item in snapshot.tags) item.id: item};
     final tasks = {for (final item in snapshot.tasks) item.id: item};
@@ -577,6 +594,7 @@ class BackupService {
     if (areas.length != snapshot.areas.length ||
         projects.length != snapshot.projects.length ||
         tripPlaces.length != snapshot.tripPlaces.length ||
+        itineraryEntries.length != snapshot.tripItineraryEntries.length ||
         folders.length != snapshot.folders.length ||
         tags.length != snapshot.tags.length ||
         tasks.length != snapshot.tasks.length ||
@@ -625,6 +643,36 @@ class BackupService {
             (uri.scheme != 'https' && uri.scheme != 'http')) {
           throw const BackupFormatException('A Trip place map URL is invalid.');
         }
+      }
+    }
+    final itineraryKeys = <String>{};
+    for (final entry in snapshot.tripItineraryEntries) {
+      final project = projects[entry.projectId];
+      if (project == null) {
+        throw const BackupFormatException(
+          'A Trip itinerary entry points to a missing project.',
+        );
+      }
+      _validateDate(entry.travelDate, 'Trip itinerary date');
+      final sourceProjectId = switch (entry.contentType) {
+        TripItineraryContentType.task => tasks[entry.contentId]?.projectId,
+        TripItineraryContentType.event => events[entry.contentId]?.projectId,
+        TripItineraryContentType.place =>
+          tripPlaces[entry.contentId]?.projectId,
+        TripItineraryContentType.note => notes[entry.contentId]?.projectId,
+      };
+      if (sourceProjectId != entry.projectId) {
+        throw const BackupFormatException(
+          'A Trip itinerary entry points to missing or unrelated content.',
+        );
+      }
+      final key =
+          '${entry.projectId}|${entry.travelDate}|'
+          '${entry.contentType.name}|${entry.contentId}';
+      if (!itineraryKeys.add(key)) {
+        throw const BackupFormatException(
+          'A Trip itinerary contains a duplicate item for one day.',
+        );
       }
     }
     for (final folder in snapshot.folders) {

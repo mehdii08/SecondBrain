@@ -7,6 +7,7 @@ import '../domain/recurrence_projection.dart';
 import 'calendar_page.dart';
 import 'date_presentation.dart';
 import 'design.dart';
+import 'event_editor.dart';
 import 'files_page.dart';
 import 'folders_page.dart';
 import 'notes_page.dart';
@@ -15,6 +16,7 @@ import 'organization_forms.dart';
 import 'project_tasks.dart';
 import 'recurrence_editor.dart';
 import 'trip_places.dart';
+import 'trip_itinerary.dart';
 
 class ProjectDetail extends StatefulWidget {
   const ProjectDetail({
@@ -92,7 +94,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
       ),
     );
     if (confirmed != true) return;
-    final relationships = await widget.organization.deleteNote(note);
+    final references = await widget.organization.deleteNote(note);
     if (mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -101,10 +103,8 @@ class _ProjectDetailState extends State<ProjectDetail> {
             content: Text(strings.itemDeleted),
             action: SnackBarAction(
               label: strings.undo,
-              onPressed: () => widget.organization.restoreNote(
-                note,
-                relationships: relationships,
-              ),
+              onPressed: () =>
+                  widget.organization.restoreNote(note, references: references),
             ),
           ),
         );
@@ -261,14 +261,42 @@ class _ProjectDetailState extends State<ProjectDetail> {
                   Expanded(
                     child: ProjectTasksView(
                       header: project.kind == ProjectKind.trip
-                          ? TripPlacesSection(
-                              organization: widget.organization,
-                              projectId: project.id,
-                              places: widget.organization.tripPlaces
-                                  .where(
-                                    (place) => place.projectId == project.id,
-                                  )
-                                  .toList(),
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                TripPlacesSection(
+                                  organization: widget.organization,
+                                  projectId: project.id,
+                                  places: widget.organization.tripPlaces
+                                      .where(
+                                        (place) =>
+                                            place.projectId == project.id,
+                                      )
+                                      .toList(),
+                                ),
+                                TripItinerarySection(
+                                  organization: widget.organization,
+                                  project: project,
+                                  entries: widget
+                                      .organization
+                                      .tripItineraryEntries
+                                      .where(
+                                        (entry) =>
+                                            entry.projectId == project.id,
+                                      )
+                                      .toList(),
+                                  onOpenTask: (task) => showTaskEditor(task),
+                                  onOpenEvent: showProjectEvent,
+                                  onOpenPlace: (place) => showTripPlaceEditor(
+                                    context,
+                                    widget.organization,
+                                    projectId: project.id,
+                                    place: place,
+                                  ),
+                                  onOpenNote: (note) =>
+                                      showNoteCapture(note: note),
+                                ),
+                              ],
                             )
                           : null,
                       tasks: projectTasks,
@@ -518,6 +546,16 @@ class _ProjectDetailState extends State<ProjectDetail> {
       ),
     );
   }
+
+  Future<void> showProjectEvent(CalendarEvent event) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        constraints: const BoxConstraints(maxWidth: 430),
+        backgroundColor: appPageColor(context),
+        builder: (_) =>
+            EventEditorSheet(organization: widget.organization, event: event),
+      );
 }
 
 class _TripSummaryCard extends StatelessWidget {
