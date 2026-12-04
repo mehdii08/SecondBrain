@@ -346,5 +346,15 @@
   "nameRequired": "Enter a name.",
   "confirm": "Confirm",
   "projectCount": "{count} projects",
-  "@projectCount": {"placeholders": {"count": {"type": "int"}}}
+  "@projectCount": {"placeholders": {"count": {"type": "int"}}},
+  "library": "Library",
+  "searchLibrary": "Search notes, files, links, tags, or projects",
+  "libraryFilters": "Library filters",
+  "includeArchived": "Include archived projects",
+  "noLibraryResults": "No items match these filters.",
+  "back": "Back",
+  "sortBy": "Sort by",
+  "recentlyUpdated": "Recently updated",
+  "nameAscending": "Name A–Z",
+  "largestFirst": "Largest first"
 }

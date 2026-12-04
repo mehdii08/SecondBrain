@@ -168,6 +168,29 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Review the Add Link sheet against `35633.jpg`
 - [ ] Review the Project Links card against `35638.jpg`
 
+## Library
+
+- [ ] Open the Library from the Projects header when the workspace has no areas or projects
+- [ ] Open the Library from the Projects header in a populated workspace
+- [ ] See Notes, Files, and Links tabs with counts
+- [ ] Find Inbox and cross-project Notes, Files, and Links with their home location shown
+- [ ] Search note title and body text
+- [ ] Search file name and type
+- [ ] Search link title, URL, and description
+- [ ] Search by tag, project name, and area name
+- [ ] Filter by all projects, Inbox, and one project
+- [ ] Filter by all areas, No area, and one area
+- [ ] Combine project and area filters and clear them
+- [ ] Confirm archived-project content is hidden by default and appears when Include archived projects is enabled
+- [ ] Sort each tab by Recently updated and Name A–Z
+- [ ] Sort Files by Largest first
+- [ ] Open a Library note and confirm edits affect the same Project/Inbox note
+- [ ] Open a Library file preview and confirm it is the original stored file
+- [ ] Open and edit a Library link without creating a duplicate
+- [ ] Create a note, file, and link from Library and confirm each starts in Inbox
+- [ ] Confirm Library still shows the same saved records after app reload
+- [ ] Review Library search, filter, result, and empty states in English and Persian
+
 ## Inbox and moving items
 
 - [ ] Inbox landing cards and empty state
@@ -246,11 +269,8 @@ This checklist is for hands-on review of the features implemented in the local c
 ## Later roadmap scope (not part of this local review yet)
 
 - Device/browser storage-capacity estimate and large-file progress UI
-- Links between stored files and tasks, expanded preview formats, and app-wide Files Library
+- Expanded preview formats for files that are not images or PDFs
 - Remove a note image embed without deleting its independent file record
-- Saved links and metadata previews
-- App-wide Library and cross-project search
-- Cross-content related-item links
 - Backup and restore
 - Optional Jalali date display
 - Accessibility settings and theme options

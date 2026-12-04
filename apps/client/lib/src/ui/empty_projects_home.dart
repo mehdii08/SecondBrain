@@ -8,11 +8,13 @@ class EmptyProjectsHome extends StatelessWidget {
   const EmptyProjectsHome({
     super.key,
     required this.onSettings,
+    required this.onLibrary,
     required this.onCreateArea,
     required this.onCreateProject,
   });
 
   final VoidCallback onSettings;
+  final VoidCallback onLibrary;
   final VoidCallback onCreateArea;
   final VoidCallback onCreateProject;
 
@@ -31,6 +33,11 @@ class EmptyProjectsHome extends StatelessWidget {
                   onPressed: onSettings,
                   icon: const Icon(Icons.settings_outlined),
                   tooltip: strings.settings,
+                ),
+                IconButton(
+                  onPressed: onLibrary,
+                  icon: const Icon(Icons.library_books_outlined),
+                  tooltip: strings.library,
                 ),
                 PopupMenuButton<String>(
                   icon: const Icon(Icons.add, size: 31),

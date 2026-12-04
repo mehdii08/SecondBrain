@@ -1946,6 +1946,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} projects'**
   String projectCount(int count);
+
+  /// No description provided for @library.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get library;
+
+  /// No description provided for @searchLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes, files, links, tags, or projects'**
+  String get searchLibrary;
+
+  /// No description provided for @libraryFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Library filters'**
+  String get libraryFilters;
+
+  /// No description provided for @includeArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Include archived projects'**
+  String get includeArchived;
+
+  /// No description provided for @noLibraryResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No items match these filters.'**
+  String get noLibraryResults;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @recentlyUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently updated'**
+  String get recentlyUpdated;
+
+  /// No description provided for @nameAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Name A–Z'**
+  String get nameAscending;
+
+  /// No description provided for @largestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest first'**
+  String get largestFirst;
 }
 
 class _AppLocalizationsDelegate

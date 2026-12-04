@@ -1000,4 +1000,35 @@ class AppLocalizationsFa extends AppLocalizations {
   String projectCount(int count) {
     return '$count پروژه';
   }
+
+  @override
+  String get library => 'کتابخانه';
+
+  @override
+  String get searchLibrary =>
+      'جستجوی یادداشت‌ها، فایل‌ها، پیوندها، برچسب‌ها یا پروژه‌ها';
+
+  @override
+  String get libraryFilters => 'فیلترهای کتابخانه';
+
+  @override
+  String get includeArchived => 'نمایش پروژه‌های بایگانی‌شده';
+
+  @override
+  String get noLibraryResults => 'موردی با این فیلترها پیدا نشد.';
+
+  @override
+  String get back => 'بازگشت';
+
+  @override
+  String get sortBy => 'مرتب‌سازی بر اساس';
+
+  @override
+  String get recentlyUpdated => 'آخرین تغییر';
+
+  @override
+  String get nameAscending => 'نام، الف تا ی';
+
+  @override
+  String get largestFirst => 'بزرگ‌ترین ابتدا';
 }

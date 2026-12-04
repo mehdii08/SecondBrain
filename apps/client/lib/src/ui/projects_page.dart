@@ -6,6 +6,7 @@ import '../controllers/settings_controller.dart';
 import '../domain/organization.dart';
 import 'design.dart';
 import 'empty_projects_home.dart';
+import 'library_page.dart';
 import 'organization_forms.dart';
 import 'project_detail.dart';
 
@@ -238,6 +239,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
           widget.organization.projects.isEmpty) {
         return EmptyProjectsHome(
           onSettings: openSettings,
+          onLibrary: openLibrary,
           onCreateArea: () => showAreaEditor(context, widget.organization),
           onCreateProject: () => showNewProject(context, widget.organization),
         );
@@ -257,6 +259,11 @@ class _ProjectsPageState extends State<ProjectsPage> {
                   onPressed: openSettings,
                   icon: const Icon(Icons.settings_outlined),
                   tooltip: strings.settings,
+                ),
+                IconButton(
+                  onPressed: openLibrary,
+                  icon: const Icon(Icons.library_books_outlined),
+                  tooltip: strings.library,
                 ),
                 PopupMenuButton<String>(
                   icon: const Icon(Icons.add, size: 31),
@@ -346,6 +353,13 @@ class _ProjectsPageState extends State<ProjectsPage> {
         projectId: project.id,
         organization: widget.organization,
       ),
+    ),
+  );
+
+  Future<void> openLibrary() => Navigator.push<void>(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => LibraryPage(organization: widget.organization),
     ),
   );
 }

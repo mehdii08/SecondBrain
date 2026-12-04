@@ -1001,4 +1001,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String projectCount(int count) {
     return '$count projects';
   }
+
+  @override
+  String get library => 'Library';
+
+  @override
+  String get searchLibrary => 'Search notes, files, links, tags, or projects';
+
+  @override
+  String get libraryFilters => 'Library filters';
+
+  @override
+  String get includeArchived => 'Include archived projects';
+
+  @override
+  String get noLibraryResults => 'No items match these filters.';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get recentlyUpdated => 'Recently updated';
+
+  @override
+  String get nameAscending => 'Name A–Z';
+
+  @override
+  String get largestFirst => 'Largest first';
 }

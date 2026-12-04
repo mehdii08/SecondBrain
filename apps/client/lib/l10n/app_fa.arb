@@ -346,5 +346,15 @@
   "nameRequired": "نام را وارد کنید.",
   "confirm": "تأیید",
   "projectCount": "{count} پروژه",
-  "@projectCount": {"placeholders": {"count": {"type": "int"}}}
+  "@projectCount": {"placeholders": {"count": {"type": "int"}}},
+  "library": "کتابخانه",
+  "searchLibrary": "جستجوی یادداشت‌ها، فایل‌ها، پیوندها، برچسب‌ها یا پروژه‌ها",
+  "libraryFilters": "فیلترهای کتابخانه",
+  "includeArchived": "نمایش پروژه‌های بایگانی‌شده",
+  "noLibraryResults": "موردی با این فیلترها پیدا نشد.",
+  "back": "بازگشت",
+  "sortBy": "مرتب‌سازی بر اساس",
+  "recentlyUpdated": "آخرین تغییر",
+  "nameAscending": "نام، الف تا ی",
+  "largestFirst": "بزرگ‌ترین ابتدا"
 }
