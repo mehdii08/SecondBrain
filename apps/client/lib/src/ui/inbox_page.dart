@@ -6,11 +6,12 @@ import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
 import 'event_editor.dart';
+import 'files_page.dart';
 import 'notes_page.dart';
 import 'project_tasks.dart';
 import 'recurrence_editor.dart';
 
-enum _InboxCategory { tasks, notes, events }
+enum _InboxCategory { tasks, notes, files, events }
 
 enum _InboxNoteAction { move, delete }
 
@@ -342,6 +343,9 @@ class _InboxPageState extends State<InboxPage> {
       final inboxNotes = widget.organization.notes
           .where((note) => note.projectId == null)
           .toList();
+      final inboxFiles = widget.organization.attachments
+          .where((file) => file.projectId == null)
+          .toList();
       final inboxNoteDrafts = widget.organization.noteDrafts
           .where((draft) => draft.projectId == null)
           .toList();
@@ -556,6 +560,51 @@ class _InboxPageState extends State<InboxPage> {
           ),
         );
       }
+      if (openCategory == _InboxCategory.files) {
+        return SafeArea(
+          child: Column(
+            children: [
+              SizedBox(
+                height: 58,
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => setState(() => openCategory = null),
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                    const Icon(Icons.attach_file),
+                    const SizedBox(width: 10),
+                    Text(strings.files, style: const TextStyle(fontSize: 18)),
+                    const Spacer(),
+                    Text('${inboxFiles.length}'),
+                    IconButton(
+                      onPressed: () => showFileCaptureSheet(
+                        context,
+                        widget.organization,
+                        projectId: null,
+                      ),
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: FilesListView(
+                  organization: widget.organization,
+                  attachments: inboxFiles,
+                  heading: strings.files,
+                  emptyMessage: strings.noInboxFiles,
+                  onAdd: () => showFileCaptureSheet(
+                    context,
+                    widget.organization,
+                    projectId: null,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
       if (openCategory == _InboxCategory.notes) {
         return SafeArea(
           child: Column(
@@ -654,7 +703,8 @@ class _InboxPageState extends State<InboxPage> {
                         icon: Icons.attach_file,
                         color: const Color(0xFFB3DDCC),
                         ink: const Color(0xFF398A69),
-                        onTap: () {},
+                        onTap: () =>
+                            setState(() => openCategory = _InboxCategory.files),
                       ),
                       _InboxCard(
                         title: strings.links,
@@ -679,7 +729,8 @@ class _InboxPageState extends State<InboxPage> {
                   if (tasks.isEmpty &&
                       inboxEvents.isEmpty &&
                       inboxNotes.isEmpty &&
-                      inboxNoteDrafts.isEmpty) ...[
+                      inboxNoteDrafts.isEmpty &&
+                      inboxFiles.isEmpty) ...[
                     const SizedBox(height: 55),
                     const Icon(
                       Icons.inbox_outlined,

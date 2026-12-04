@@ -97,7 +97,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noteDraft => 'پیش‌نویس';
 
   @override
-  String get photoLibrary => 'گالری عکس‌ها';
+  String get photoLibrary => 'گالری عکس';
 
   @override
   String get takePhoto => 'گرفتن عکس';
@@ -111,6 +111,71 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get attachmentFailed =>
       'افزودن تصویر انجام نشد. در دسترس بودن آن را بررسی و دوباره تلاش کنید.';
+
+  @override
+  String get fileImportFailed =>
+      'افزودن فایل انجام نشد. در دسترس بودن آن را بررسی و دوباره تلاش کنید.';
+
+  @override
+  String get uploadFiles => 'بارگذاری فایل‌ها';
+
+  @override
+  String get useCamera => 'استفاده از دوربین';
+
+  @override
+  String get choosePhotos => 'انتخاب از عکس‌ها';
+
+  @override
+  String get deviceFiles => 'فایل‌ها';
+
+  @override
+  String get pdfsAndDocuments => 'پی‌دی‌اف و سند';
+
+  @override
+  String get newFile => 'فایل جدید';
+
+  @override
+  String get fileUnavailable => 'این فایل در این دستگاه در دسترس نیست.';
+
+  @override
+  String get saveACopy => 'ذخیره یک نسخه';
+
+  @override
+  String get renameFile => 'تغییر نام فایل';
+
+  @override
+  String get fileName => 'نام فایل';
+
+  @override
+  String get fileRenamed => 'نام فایل تغییر کرد';
+
+  @override
+  String get fileDeleted => 'فایل حذف شد';
+
+  @override
+  String get moreActions => 'گزینه‌های بیشتر';
+
+  @override
+  String deleteFileConfirmation(String name) {
+    return 'فایل $name حذف شود؟ داده‌های ذخیره‌شده و تصویرهای آن در یادداشت‌ها حذف می‌شوند. یادداشت‌هایی که محتوای دیگری ندارند نیز حذف می‌شوند.';
+  }
+
+  @override
+  String fileStoredLocally(String size) {
+    return '$size به‌صورت محلی ذخیره شده';
+  }
+
+  @override
+  String get noInboxFiles => 'هنوز فایلی در صندوق ورودی نیست.';
+
+  @override
+  String get moveToLocation => 'انتقال به...';
+
+  @override
+  String get move => 'انتقال';
+
+  @override
+  String get inboxLocation => 'صندوق ورودی';
 
   @override
   String get files => 'فایل‌ها';

@@ -5,8 +5,8 @@ This is the progress tracker and implementation order for building the [complete
 ## Current status
 
 - **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages pipeline; local Milestone 1 area/project creation, editing, and organization actions.
-- **Current focus:** Milestone 4 local Notes and file storage. Rich-text editing, recoverable rich drafts, and local image/camera attachment capture are implemented using local storage only. Project/Inbox lists, moving, and delete/undo remain. Hands-on review is pending; Android checks are paused at the user's request.
-- **Next:** Build the Files lists and local file preview/management flows, then saved Links and the remaining cross-content organization. Backend accounts and APIs stay in the later milestone; this step did not require a backend.
+- **Current focus:** Milestone 4 local Notes and Files. The Files lists and local management flows are implemented; analyzer and web build pass. Hands-on review and screenshot comparison remain; Android checks are paused at the user's request.
+- **Next:** Continue with saved Links and the remaining cross-content organization. Backend accounts and APIs stay in the later milestone; Files did not require a backend.
 - **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
 
 ## How to maintain this roadmap
@@ -14,7 +14,7 @@ This is the progress tracker and implementation order for building the [complete
 1. Keep one current milestone above. Mark a task `[x]` only after its behavior is checked on the relevant platform. If a task spans multiple commits, leave it unchecked until the stated result works.
 2. With each completed implementation change, update this file in the same commit: check the finished task, adjust the current focus, and append a short entry to the progress log with the verification performed. For partial work, record what is in progress without checking it.
 3. Keep the product specification as the behavior contract. If a design or scope decision changes, update the relevant specification and roadmap entries before or with the code.
-4. Each milestone closes with an Android check, a web check, and a visual comparison against the saved screenshots where a reference exists. Publish the web build through the existing Pages workflow. The checklist records any platform limitation explicitly.
+4. Each milestone closes with an Android check, a web check, and a visual comparison against the saved screenshots where a reference exists. Remote push or deployment requires the user's approval; until then, run and review the local web build. The checklist records any platform limitation explicitly.
 
 ## 0. Completed preparation
 
@@ -69,14 +69,14 @@ This is the progress tracker and implementation order for building the [complete
 
 **Result:** Every content type can live in Inbox or a project, move safely, and be found through its project or the app-wide Library.
 
-- [ ] Implement note editing and rich content, including the documented formatting and embedded media behavior. Rich-text editing uses a structured Quill Delta alongside a plain-text projection; drafts persist that content, and image/camera capture creates local file records with local bytes referenced from the note. Project/Inbox lists, move, and delete-with-undo flows remain. Hands-on formatting, capture, persistence, and visual review are pending.
-- [ ] Implement file metadata and separate byte storage, Android/browser capture, preview, export, and storage usage. Attachment metadata and local bytes are implemented for images (app-private files on Android; Sembast Blob records in browser IndexedDB); general Files lists, other file imports, previews, export, and storage usage remain.
+- [ ] Implement note editing and rich content, including the documented formatting and embedded media behavior. Rich-text editing uses a structured Quill Delta alongside a plain-text projection; drafts persist that content, and image/camera capture creates local file records with local bytes referenced from the note. Project/Inbox lists, move, and delete-with-undo flows are implemented; hands-on formatting, capture, persistence, and visual review remain pending.
+- [ ] Implement file metadata and separate byte storage, Android/browser capture, preview, export, and storage usage. Metadata and bytes use app-private Android files and browser IndexedDB. Camera, photo-library, and device-file imports, Project/Inbox lists, image/PDF preview, rename, move, save-copy export, delete/undo, note-embed cleanup, and stored-byte totals are implemented in code; hands-on review remains pending. Available-capacity estimates and large-import progress remain open.
 - [ ] Implement saved links with title/description, preview metadata when available, and offline fallback.
-- [ ] Complete Inbox Notes, Files, Links, and Events lists and Move to Project for every content type. Notes are implemented; Files and Links lists and move flows remain.
+- [ ] Complete Inbox Notes, Files, Links, and Events lists and Move to Project for every content type. Notes and Files lists/moves are implemented in code; Links remain.
 - [ ] Implement nested project folders, project/global tags, reorder actions, and multi-select where specified.
 - [ ] Implement many-to-many related-item links across projects without duplicating or moving records.
 - [ ] Build the app-wide Library for Notes, Files, and Links, plus search and filters across supported fields.
-- [ ] Verify the cross-project related-content and Inbox move scenarios, file-byte persistence, Android/web behavior, and visual fidelity; publish the web build.
+- [ ] Verify the cross-project related-content and Inbox move scenarios, file-byte persistence, Android/web behavior, and visual fidelity. Publish only after the user approves remote deployment.
 
 ## 5. Backup, settings, and accessibility
 
@@ -147,3 +147,4 @@ This is the progress tracker and implementation order for building the [complete
 | 2026-12-03 | Implemented local reminder offsets for tasks/events, a bilingual multi-reminder picker with custom durations and permission flow, Android notification scheduling and tap-to-open, and a foreground-only browser notification/in-app fallback. Added schema v5 migration and Android notification/boot receiver declarations. Created a separate title-only test checklist spanning the work completed so far. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. Android runtime behavior and browser permission/foreground reminder behavior remain pending hands-on checks; no tests, Android build, push, or deployment performed. The Flutter web build required adding `flutter_web_plugins` as an SDK dependency. |
 | 2026-12-03 | Added local text-note records and recoverable editor drafts (schema v6), a bilingual full-screen note editor, title/preview lists in Project Notes and Inbox Notes, and Inbox note move plus Inbox/Project delete-with-undo actions. Saving promotes the draft; closing changed content offers Keep editing, Save, or Discard. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. Hands-on editor, recovery, move, deletion, and screenshot review remain pending. No tests or Android checks run; not pushed or deployed. |
 | 2026-12-03 | Replaced the text-only Notes editor with structured rich-text editing and a formatting sheet. Added local gallery/camera image capture, stable file records and local bytes, embedded file-ID rendering, and schema v7 additive fields so existing text notes/drafts still open. Android bytes use app-private storage; web bytes use Sembast Blob records in IndexedDB. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. Hands-on formatting, image/camera permission, persistence, draft recovery, move, and screenshot review remain pending; Android checks skipped at the user's request. No tests, push, or deployment performed. |
+| 2026-12-04 | Added local Project and Inbox Files lists, camera/photo-library/device-file import, image and PDF preview, rename, move with confirmation, save-copy export, and delete/undo that removes note embeds and restores affected notes/drafts. Added bilingual labels and file test titles. Selected `file_picker` and `pdfrx` after documenting the Android/web requirements. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. Hands-on import, preview, move, undo, persistence, and screenshot review remain pending; Android checks skipped at the user's request. No tests, push, or deployment performed. |

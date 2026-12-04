@@ -6,6 +6,7 @@ import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'calendar_page.dart';
 import 'design.dart';
+import 'files_page.dart';
 import 'notes_page.dart';
 import 'organization_forms.dart';
 import 'project_tasks.dart';
@@ -191,15 +192,23 @@ class _ProjectDetailState extends State<ProjectDetail> {
                       project: project,
                     ),
                   ),
-                  if (selectedTab == 0 || selectedTab == 1)
+                  if (selectedTab == 0 || selectedTab == 1 || selectedTab == 2)
                     IconButton(
                       icon: const Icon(Icons.add, size: 29),
                       tooltip: selectedTab == 0
                           ? strings.newTask
-                          : strings.newNote,
+                          : selectedTab == 1
+                          ? strings.newNote
+                          : strings.newFile,
                       onPressed: selectedTab == 0
                           ? showTaskCapture
-                          : showNoteCapture,
+                          : selectedTab == 1
+                          ? showNoteCapture
+                          : () => showFileCaptureSheet(
+                              context,
+                              widget.organization,
+                              projectId: project.id,
+                            ),
                     ),
                 ],
               ),
@@ -287,6 +296,20 @@ class _ProjectDetailState extends State<ProjectDetail> {
                 onOpenNote: (note) => showNoteCapture(note: note),
                 onOpenDraft: (draft) => showNoteCapture(draft: draft),
                 onLongPressNote: showProjectNoteActions,
+              )
+            : selectedTab == 2
+            ? FilesListView(
+                organization: widget.organization,
+                attachments: widget.organization.attachments
+                    .where((file) => file.projectId == project.id)
+                    .toList(),
+                heading: strings.files,
+                emptyMessage: strings.noFiles,
+                onAdd: () => showFileCaptureSheet(
+                  context,
+                  widget.organization,
+                  projectId: project.id,
+                ),
               )
             : SafeArea(
                 child: Padding(

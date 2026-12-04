@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:sembast/sembast.dart';
 
 import '../domain/organization.dart';
@@ -11,7 +13,11 @@ abstract class OrganizationRepository {
   Future<void> saveNote(Note note);
   Future<void> saveNoteDraft(NoteDraft draft);
   Future<void> saveAttachment(StoredAttachment attachment);
-  Future<void> deleteAttachment(String attachmentId);
+  Future<AttachmentReferences> deleteAttachment(String attachmentId);
+  Future<void> restoreAttachment(
+    StoredAttachment attachment,
+    AttachmentReferences references,
+  );
   Future<void> deleteNoteDraft(String noteId);
   Future<void> deleteNote(String noteId);
   Future<void> saveTask(ProjectTask task);
@@ -161,8 +167,67 @@ class SembastOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> deleteAttachment(String attachmentId) async {
-    await _attachments.record(attachmentId).delete(database);
+  Future<AttachmentReferences> deleteAttachment(String attachmentId) async {
+    return database.transaction((txn) async {
+      final noteRecords = await _notes.find(txn);
+      final draftRecords = await _noteDrafts.find(txn);
+      final affectedNotes = <Note>[];
+      final affectedDrafts = <NoteDraft>[];
+      for (final record in noteRecords) {
+        final note = Note.fromMap(record.key, record.value);
+        if (!note.attachmentIds.contains(attachmentId)) continue;
+        affectedNotes.add(note);
+        final attachmentIds = note.attachmentIds
+            .where((id) => id != attachmentId)
+            .toList();
+        final updated = note.copyWith(
+          richContent: _removeFileEmbed(note.richContent, attachmentId),
+          attachmentIds: attachmentIds,
+          updatedAt: DateTime.now().toUtc(),
+        );
+        if (updated.title.isEmpty && attachmentIds.isEmpty) {
+          await _notes.record(note.id).delete(txn);
+        } else {
+          await _notes.record(note.id).put(txn, updated.toMap());
+        }
+      }
+      for (final record in draftRecords) {
+        final draft = NoteDraft.fromMap(record.key, record.value);
+        if (!draft.attachmentIds.contains(attachmentId)) continue;
+        affectedDrafts.add(draft);
+        final attachmentIds = draft.attachmentIds
+            .where((id) => id != attachmentId)
+            .toList();
+        final updated = draft.copyWith(
+          richContent: _removeFileEmbed(draft.richContent, attachmentId),
+          attachmentIds: attachmentIds,
+          updatedAt: DateTime.now().toUtc(),
+        );
+        if (updated.content.trim().isEmpty && attachmentIds.isEmpty) {
+          await _noteDrafts.record(draft.id).delete(txn);
+        } else {
+          await _noteDrafts.record(draft.id).put(txn, updated.toMap());
+        }
+      }
+      await _attachments.record(attachmentId).delete(txn);
+      return AttachmentReferences(notes: affectedNotes, drafts: affectedDrafts);
+    });
+  }
+
+  @override
+  Future<void> restoreAttachment(
+    StoredAttachment attachment,
+    AttachmentReferences references,
+  ) async {
+    await database.transaction((txn) async {
+      await _attachments.record(attachment.id).put(txn, attachment.toMap());
+      for (final note in references.notes) {
+        await _notes.record(note.id).put(txn, note.toMap());
+      }
+      for (final draft in references.drafts) {
+        await _noteDrafts.record(draft.id).put(txn, draft.toMap());
+      }
+    });
   }
 
   @override
@@ -389,5 +454,20 @@ class SembastOrganizationRepository implements OrganizationRepository {
                 '${parsed.month.toString().padLeft(2, '0')}-'
                 '${parsed.day.toString().padLeft(2, '0')}' ==
             value;
+  }
+}
+
+String? _removeFileEmbed(String? richContent, String attachmentId) {
+  if (richContent == null) return null;
+  try {
+    final delta = jsonDecode(richContent) as List<dynamic>;
+    final filtered = delta.where((operation) {
+      if (operation is! Map) return true;
+      final insert = operation['insert'];
+      return insert is! Map || insert['secondBrainFile'] != attachmentId;
+    }).toList();
+    return jsonEncode(filtered);
+  } on Object {
+    return null;
   }
 }

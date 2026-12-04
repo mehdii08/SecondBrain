@@ -91,7 +91,7 @@ This list makes the domain vocabulary explicit without committing to a database 
 
 - Notes store both rich content and a plain-text projection for previews and search. The current editor serializes rich content as a Quill Delta document and stores attachment IDs in the note record; older text-only rows are read as plain text.
 - Interrupted editor drafts store the same rich document and attachment IDs separately from the saved note. Saving promotes the draft and removes it; discarding removes only the draft.
-- Files store metadata (name, MIME type, byte size) separately from bytes. Current local attachment capture supports images; file browsing, previews, general imports, export, and storage-usage UI remain future work.
+- Files store metadata (name, MIME type, byte size) separately from bytes. Local capture supports camera, photo library, and device files. Images and PDFs have in-app previews; other formats show metadata and can be saved as a copy. Project and Inbox Files lists show their stored-byte total. Rename, move, delete, and undo are implemented locally. Deleting a file also removes its embeds from notes and removes image-only notes that become empty; undo restores the file and affected notes/drafts. Capacity estimates, large-import progress, richer preview types, and links to tasks remain future work.
 - Links have URL, optional title and description, and optional fetched preview metadata such as image and favicon. Metadata can be unavailable while offline; exact fallback UI is open.
 - Tags have project or global scope. A content item may have multiple tags; exact per-type limits are not shown.
 - Related content is a many-to-many relationship between existing items, distinct from placing them in the same project. An item can relate to multiple tasks across projects. Duplicate/self links are disallowed; hierarchy cycles are disallowed for subtasks and folders.
@@ -103,7 +103,7 @@ This list makes the domain vocabulary explicit without committing to a database 
 - **Library** combines notes, files, and links across projects and Inbox without duplicating them.
 - **Upcoming** combines dated task occurrences and events by date. Inbox items are included. Overdue and No date groups follow the complete specification.
 - **Project Calendar** places dated project tasks/events in a project-scoped calendar. **Home Calendar** combines projects and Inbox: the captured three-day view places a date-only Inbox task in an all-day row and a timed project task in the time grid (`35822`). The complete specification defines filters and event placement.
-- **Project progress** and **file storage usage** are displayed in reference screens or public descriptions; their calculation rules are open.
+- **File storage usage** is shown as the total bytes in the current Inbox or project Files list. A cross-platform available-capacity estimate is still open; byte usage counts a file once at its home location.
 
 ## Reference-only questions and technical details
 

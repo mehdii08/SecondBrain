@@ -344,13 +344,14 @@ class StoredAttachment {
 
   StoredAttachment copyWith({
     Object? projectId = _unchanged,
+    String? fileName,
     DateTime? updatedAt,
   }) => StoredAttachment(
     id: id,
     projectId: identical(projectId, _unchanged)
         ? this.projectId
         : projectId as String?,
-    fileName: fileName,
+    fileName: fileName ?? this.fileName,
     mimeType: mimeType,
     sizeBytes: sizeBytes,
     createdAt: createdAt,
@@ -376,6 +377,14 @@ class StoredAttachment {
         createdAt: DateTime.parse(map['createdAt'] as String),
         updatedAt: DateTime.parse(map['updatedAt'] as String),
       );
+}
+
+/// Note and draft records whose embed relationships were removed with a file.
+class AttachmentReferences {
+  const AttachmentReferences({this.notes = const [], this.drafts = const []});
+
+  final List<Note> notes;
+  final List<NoteDraft> drafts;
 }
 
 /// A task belongs to one project or to Inbox when [projectId] is null.

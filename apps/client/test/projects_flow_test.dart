@@ -12,6 +12,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   final projects = <Project>[];
   final notes = <Note>[];
   final noteDrafts = <NoteDraft>[];
+  final attachments = <StoredAttachment>[];
   final tasks = <ProjectTask>[];
   final events = <CalendarEvent>[];
   final occurrences = <RecurrenceOccurrence>[];
@@ -22,6 +23,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
     projects: List.of(projects),
     notes: List.of(notes),
     noteDrafts: List.of(noteDrafts),
+    attachments: List.of(attachments),
     tasks: List.of(tasks),
     events: List.of(events),
     occurrences: List.of(occurrences),
@@ -63,10 +65,48 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> saveAttachment(StoredAttachment attachment) async {}
+  Future<void> saveAttachment(StoredAttachment attachment) async {
+    attachments.removeWhere((value) => value.id == attachment.id);
+    attachments.add(attachment);
+  }
 
   @override
-  Future<void> deleteAttachment(String attachmentId) async {}
+  Future<AttachmentReferences> deleteAttachment(String attachmentId) async {
+    final oldNotes = notes
+        .where((note) => note.attachmentIds.contains(attachmentId))
+        .toList();
+    final oldDrafts = noteDrafts
+        .where((draft) => draft.attachmentIds.contains(attachmentId))
+        .toList();
+    for (final note in oldNotes) {
+      notes.removeWhere((value) => value.id == note.id);
+      final ids = note.attachmentIds.where((id) => id != attachmentId).toList();
+      if (note.title.isNotEmpty || ids.isNotEmpty) {
+        notes.add(note.copyWith(richContent: null, attachmentIds: ids));
+      }
+    }
+    for (final draft in oldDrafts) {
+      noteDrafts.removeWhere((value) => value.id == draft.id);
+      final ids = draft.attachmentIds
+          .where((id) => id != attachmentId)
+          .toList();
+      if (draft.content.trim().isNotEmpty || ids.isNotEmpty) {
+        noteDrafts.add(draft.copyWith(richContent: null, attachmentIds: ids));
+      }
+    }
+    attachments.removeWhere((value) => value.id == attachmentId);
+    return AttachmentReferences(notes: oldNotes, drafts: oldDrafts);
+  }
+
+  @override
+  Future<void> restoreAttachment(
+    StoredAttachment attachment,
+    AttachmentReferences references,
+  ) async {
+    await saveAttachment(attachment);
+    notes.addAll(references.notes);
+    noteDrafts.addAll(references.drafts);
+  }
 
   @override
   Future<void> deleteNoteDraft(String noteId) async {

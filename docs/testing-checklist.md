@@ -68,6 +68,26 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Save an image-only note and see the localized photo-note title
 - [ ] Move a note with an image from Inbox to a Project and confirm the image remains visible
 
+## Files
+
+- [ ] Open the Project Files tab and view the empty state
+- [ ] Add a photo from the camera to a Project
+- [ ] Add a photo from the photo library to a Project
+- [ ] Import a PDF or document from device files
+- [ ] Preview an image and zoom it
+- [ ] Preview a PDF and scroll between pages
+- [ ] View metadata and save a copy of an unsupported file type
+- [ ] Rename a file and confirm it remains available after reload
+- [ ] Check the Files list's stored-byte total
+- [ ] Move a file from Inbox to a Project with confirmation
+- [ ] Move a file from a Project to Inbox
+- [ ] Delete a standalone file and undo the deletion
+- [ ] Delete a file embedded in a text note and confirm the image is removed
+- [ ] Delete the only image in an image-only note and undo the deletion
+- [ ] Confirm local file bytes persist after web reload
+- [ ] Review the Project Files layout against `35637.jpg`
+- [ ] Review the Inbox Files card and list against `35672.jpg`
+
 ## Inbox and moving items
 
 - [ ] Inbox landing cards and empty state
@@ -143,7 +163,8 @@ This checklist is for hands-on review of the features implemented in the local c
 
 ## Later roadmap scope (not part of this local review yet)
 
-- Complete Files lists, general file imports, previews, storage usage, and import/export
+- Device/browser storage-capacity estimate and large-file progress UI
+- Links between stored files and tasks, expanded preview formats, and app-wide Files Library
 - Remove a note image embed without deleting its independent file record
 - Saved links and metadata previews
 - App-wide Library and cross-project search

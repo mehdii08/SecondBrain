@@ -96,10 +96,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteDraft => 'Draft';
 
   @override
-  String get photoLibrary => 'Photo library';
+  String get photoLibrary => 'Photo Library';
 
   @override
-  String get takePhoto => 'Take photo';
+  String get takePhoto => 'Take Photo';
 
   @override
   String get formatText => 'Format text';
@@ -110,6 +110,71 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attachmentFailed =>
       'Could not add that image. Check that it is available and try again.';
+
+  @override
+  String get fileImportFailed =>
+      'Could not add that file. Check that it is available and try again.';
+
+  @override
+  String get uploadFiles => 'Upload Files';
+
+  @override
+  String get useCamera => 'Use the camera';
+
+  @override
+  String get choosePhotos => 'Choose from your photos';
+
+  @override
+  String get deviceFiles => 'Files';
+
+  @override
+  String get pdfsAndDocuments => 'PDFs and documents';
+
+  @override
+  String get newFile => 'New File';
+
+  @override
+  String get fileUnavailable => 'This file is unavailable on this device.';
+
+  @override
+  String get saveACopy => 'Save a copy';
+
+  @override
+  String get renameFile => 'Rename file';
+
+  @override
+  String get fileName => 'File name';
+
+  @override
+  String get fileRenamed => 'File renamed';
+
+  @override
+  String get fileDeleted => 'File deleted';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String deleteFileConfirmation(String name) {
+    return 'Delete $name? This removes its stored bytes and note embeds. Notes with no other content will also be deleted.';
+  }
+
+  @override
+  String fileStoredLocally(String size) {
+    return '$size stored locally';
+  }
+
+  @override
+  String get noInboxFiles => 'No files in your Inbox yet.';
+
+  @override
+  String get moveToLocation => 'Move to...';
+
+  @override
+  String get move => 'Move';
+
+  @override
+  String get inboxLocation => 'Inbox';
 
   @override
   String get files => 'Files';

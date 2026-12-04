@@ -1,0 +1,798 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../controllers/organization_controller.dart';
+import '../data/attachment_storage_contract.dart';
+import '../domain/organization.dart';
+import 'attachment_destination_picker.dart';
+import 'design.dart';
+
+Future<void> showFileCaptureSheet(
+  BuildContext context,
+  OrganizationController organization, {
+  required String? projectId,
+}) async {
+  final strings = AppLocalizations.of(context);
+  final option = await showModalBottomSheet<String>(
+    context: context,
+    constraints: const BoxConstraints(maxWidth: 430),
+    backgroundColor: pageColor,
+    builder: (sheetContext) => SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _SheetHandle(),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 10),
+            child: Row(
+              children: [
+                IconButton(
+                  onPressed: () => Navigator.pop(sheetContext),
+                  icon: const Icon(Icons.close),
+                ),
+                Expanded(
+                  child: Text(
+                    strings.uploadFiles,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 18),
+                  ),
+                ),
+                const SizedBox(width: 48),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 18),
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              child: Column(
+                children: [
+                  _CaptureRow(
+                    title: strings.takePhoto,
+                    subtitle: strings.useCamera,
+                    icon: Icons.photo_camera_outlined,
+                    tint: brandBlue,
+                    onTap: () => Navigator.pop(sheetContext, 'camera'),
+                  ),
+                  const Divider(height: 1, indent: 72),
+                  _CaptureRow(
+                    title: strings.photoLibrary,
+                    subtitle: strings.choosePhotos,
+                    icon: Icons.image_outlined,
+                    tint: const Color(0xFFE77878),
+                    onTap: () => Navigator.pop(sheetContext, 'gallery'),
+                  ),
+                  const Divider(height: 1, indent: 72),
+                  _CaptureRow(
+                    title: strings.deviceFiles,
+                    subtitle: strings.pdfsAndDocuments,
+                    icon: Icons.description_outlined,
+                    tint: const Color(0xFFD49D3D),
+                    onTap: () => Navigator.pop(sheetContext, 'file'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (option == null || !context.mounted) return;
+  try {
+    String name;
+    String mimeType;
+    Uint8List bytes;
+    if (option == 'camera' || option == 'gallery') {
+      final picked = await ImagePicker().pickImage(
+        source: option == 'camera' ? ImageSource.camera : ImageSource.gallery,
+      );
+      if (picked == null) return;
+      name = picked.name;
+      mimeType = picked.mimeType ?? 'image/jpeg';
+      bytes = await picked.readAsBytes();
+    } else {
+      final picked = await FilePicker.pickFile();
+      if (picked == null) return;
+      name = picked.name;
+      mimeType = _mimeTypeFor(name);
+      bytes = await picked.readAsBytes();
+    }
+    await organization.addAttachment(
+      fileName: name,
+      mimeType: mimeType,
+      bytes: bytes,
+      projectId: projectId,
+    );
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.fileImportFailed)));
+    }
+  }
+}
+
+class FilesListView extends StatelessWidget {
+  const FilesListView({
+    super.key,
+    required this.organization,
+    required this.attachments,
+    required this.heading,
+    required this.emptyMessage,
+    required this.onAdd,
+  });
+
+  final OrganizationController organization;
+  final List<StoredAttachment> attachments;
+  final String heading;
+  final String emptyMessage;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final storage = organization.attachmentStorage;
+    final storedBytes = attachments.fold<int>(
+      0,
+      (total, file) => total + file.sizeBytes,
+    );
+    return ListView(
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 24),
+      children: [
+        if (attachments.isNotEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 6),
+            child: Text(
+              strings.fileStoredLocally(_formatBytes(storedBytes)),
+              style: const TextStyle(fontSize: 12, color: mutedText),
+            ),
+          ),
+        Row(
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 12),
+              child: Text(
+                heading,
+                style: const TextStyle(fontSize: 21, color: Color(0xFF55545B)),
+              ),
+            ),
+            const Spacer(),
+            Text(
+              '${attachments.length}',
+              style: const TextStyle(color: mutedText),
+            ),
+            IconButton(
+              onPressed: onAdd,
+              tooltip: strings.newFile,
+              icon: const Icon(Icons.add),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (attachments.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 28, 20, 24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              children: [
+                const DashedIcon(icon: Icons.attach_file),
+                const SizedBox(height: 16),
+                Text(
+                  emptyMessage,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  onPressed: onAdd,
+                  icon: const Icon(Icons.add),
+                  label: Text(strings.newFile),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: brandBlue,
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else if (storage == null)
+          Text(strings.fileUnavailable)
+        else
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: attachments.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                childAspectRatio: 0.88,
+              ),
+              itemBuilder: (context, index) => _AttachmentCard(
+                attachment: attachments[index],
+                storage: storage,
+                organization: organization,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _AttachmentCard extends StatelessWidget {
+  const _AttachmentCard({
+    required this.attachment,
+    required this.storage,
+    required this.organization,
+  });
+
+  final StoredAttachment attachment;
+  final AttachmentStorage storage;
+  final OrganizationController organization;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: () => _openAttachmentPreview(context, attachment, organization),
+    onLongPress: () =>
+        _showAttachmentActions(context, attachment, organization),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(17),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          _AttachmentThumbnail(attachment: attachment, storage: storage),
+          Align(
+            alignment: AlignmentDirectional.bottomStart,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 18, 8, 8),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Color(0xCC000000)],
+                ),
+              ),
+              child: Text(
+                attachment.fileName,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 11),
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            top: 3,
+            start: 3,
+            child: Material(
+              color: Colors.white.withValues(alpha: 0.9),
+              shape: const CircleBorder(),
+              child: SizedBox(
+                width: 34,
+                height: 34,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  tooltip: AppLocalizations.of(context).moreActions,
+                  onPressed: () =>
+                      _showAttachmentActions(context, attachment, organization),
+                  icon: const Icon(Icons.more_vert, size: 20),
+                ),
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            top: 6,
+            end: 6,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                _fileKind(attachment),
+                style: const TextStyle(color: Colors.white, fontSize: 10),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _AttachmentThumbnail extends StatelessWidget {
+  const _AttachmentThumbnail({required this.attachment, required this.storage});
+
+  final StoredAttachment attachment;
+  final AttachmentStorage storage;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!attachment.mimeType.startsWith('image/')) {
+      return ColoredBox(
+        color: const Color(0xFFE8E8EC),
+        child: Center(
+          child: Icon(
+            attachment.mimeType == 'application/pdf'
+                ? Icons.picture_as_pdf_outlined
+                : Icons.insert_drive_file_outlined,
+            size: 42,
+            color: brandBlue,
+          ),
+        ),
+      );
+    }
+    return FutureBuilder<Uint8List?>(
+      future: storage.get(attachment.id),
+      builder: (context, snapshot) {
+        final bytes = snapshot.data;
+        if (bytes == null || bytes.isEmpty) {
+          return const ColoredBox(
+            color: Color(0xFFE8E8EC),
+            child: Center(child: Icon(Icons.broken_image_outlined)),
+          );
+        }
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => const ColoredBox(
+            color: Color(0xFFE8E8EC),
+            child: Center(child: Icon(Icons.broken_image_outlined)),
+          ),
+        );
+      },
+    );
+  }
+}
+
+Future<void> _openAttachmentPreview(
+  BuildContext context,
+  StoredAttachment attachment,
+  OrganizationController organization,
+) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  constraints: const BoxConstraints(maxWidth: 430),
+  backgroundColor: pageColor,
+  builder: (context) =>
+      _AttachmentPreview(attachment: attachment, organization: organization),
+);
+
+class _AttachmentPreview extends StatelessWidget {
+  const _AttachmentPreview({
+    required this.attachment,
+    required this.organization,
+  });
+
+  final StoredAttachment attachment;
+  final OrganizationController organization;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final storage = organization.attachmentStorage;
+    if (storage == null) return Center(child: Text(strings.fileUnavailable));
+    return FutureBuilder<Uint8List?>(
+      future: storage.get(attachment.id),
+      builder: (context, snapshot) {
+        final bytes = snapshot.data;
+        return Column(
+          children: [
+            const _SheetHandle(),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 8, 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                  Expanded(
+                    child: Text(
+                      attachment.fileName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    onSelected: (action) => _handleAttachmentAction(
+                      context,
+                      action,
+                      attachment,
+                      organization,
+                    ),
+                    itemBuilder: (context) => _attachmentActions(context),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: snapshot.connectionState != ConnectionState.done
+                  ? const Center(child: CircularProgressIndicator())
+                  : bytes == null || bytes.isEmpty
+                  ? Center(child: Text(strings.fileUnavailable))
+                  : attachment.mimeType.startsWith('image/')
+                  ? InteractiveViewer(
+                      minScale: 0.5,
+                      maxScale: 5,
+                      child: Center(
+                        child: Image.memory(bytes, fit: BoxFit.contain),
+                      ),
+                    )
+                  : attachment.mimeType == 'application/pdf'
+                  ? PdfViewer.data(bytes, sourceName: attachment.fileName)
+                  : _FileDetails(attachment: attachment, strings: strings),
+            ),
+            if (!attachment.mimeType.startsWith('image/') &&
+                attachment.mimeType != 'application/pdf')
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 18),
+                child: FilledButton.icon(
+                  onPressed: () => _saveCopy(context, attachment, storage),
+                  icon: const Icon(Icons.download_outlined),
+                  label: Text(strings.saveACopy),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _FileDetails extends StatelessWidget {
+  const _FileDetails({required this.attachment, required this.strings});
+
+  final StoredAttachment attachment;
+  final AppLocalizations strings;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.insert_drive_file_outlined,
+            size: 64,
+            color: brandBlue,
+          ),
+          const SizedBox(height: 14),
+          Text(attachment.fileName, textAlign: TextAlign.center),
+          const SizedBox(height: 6),
+          Text(
+            '${attachment.mimeType} · ${_formatBytes(attachment.sizeBytes)}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: mutedText),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+List<PopupMenuEntry<String>> _attachmentActions(BuildContext context) {
+  final strings = AppLocalizations.of(context);
+  return [
+    PopupMenuItem(value: 'rename', child: Text(strings.renameFile)),
+    PopupMenuItem(value: 'move', child: Text(strings.moveToLocation)),
+    PopupMenuItem(value: 'save', child: Text(strings.saveACopy)),
+    PopupMenuItem(value: 'delete', child: Text(strings.delete)),
+  ];
+}
+
+Future<void> _showAttachmentActions(
+  BuildContext context,
+  StoredAttachment attachment,
+  OrganizationController organization,
+) async {
+  final action = await showModalBottomSheet<String>(
+    context: context,
+    constraints: const BoxConstraints(maxWidth: 430),
+    backgroundColor: pageColor,
+    builder: (sheetContext) => SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _SheetHandle(),
+          for (final item in const ['rename', 'move', 'save', 'delete'])
+            ListTile(
+              leading: Icon(_attachmentActionIcon(item)),
+              title: Text(_attachmentActionTitle(context, item)),
+              textColor: item == 'delete' ? Colors.red : null,
+              onTap: () => Navigator.pop(sheetContext, item),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (action != null && context.mounted) {
+    await _handleAttachmentAction(context, action, attachment, organization);
+  }
+}
+
+String _attachmentActionTitle(BuildContext context, String action) {
+  final strings = AppLocalizations.of(context);
+  return switch (action) {
+    'rename' => strings.renameFile,
+    'move' => strings.moveToLocation,
+    'save' => strings.saveACopy,
+    _ => strings.delete,
+  };
+}
+
+IconData _attachmentActionIcon(String action) => switch (action) {
+  'rename' => Icons.drive_file_rename_outline,
+  'move' => Icons.drive_file_move_outline,
+  'save' => Icons.download_outlined,
+  _ => Icons.delete_outline,
+};
+
+Future<void> _handleAttachmentAction(
+  BuildContext context,
+  String action,
+  StoredAttachment attachment,
+  OrganizationController organization,
+) async {
+  switch (action) {
+    case 'rename':
+      final strings = AppLocalizations.of(context);
+      final controller = TextEditingController(text: attachment.fileName);
+      final name = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(strings.renameFile),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: InputDecoration(labelText: strings.fileName),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(strings.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, controller.text),
+              child: Text(strings.save),
+            ),
+          ],
+        ),
+      );
+      controller.dispose();
+      if (name == null || name.trim().isEmpty || !context.mounted) return;
+      await organization.updateAttachment(
+        attachment.copyWith(fileName: name.trim()),
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(strings.fileRenamed)));
+      }
+    case 'move':
+      await _moveAttachment(context, attachment, organization);
+    case 'save':
+      final storage = organization.attachmentStorage;
+      if (storage != null) await _saveCopy(context, attachment, storage);
+    case 'delete':
+      await _deleteAttachment(context, attachment, organization);
+  }
+}
+
+Future<void> _moveAttachment(
+  BuildContext context,
+  StoredAttachment attachment,
+  OrganizationController organization,
+) async {
+  final strings = AppLocalizations.of(context);
+  final destination = await showAttachmentDestinationPicker(
+    context,
+    organization,
+  );
+  if (destination == null || !context.mounted) return;
+  if (destination.projectId == attachment.projectId) return;
+  final projectName = destination.projectId == null
+      ? strings.inboxLocation
+      : organization.projects
+            .where((project) => project.id == destination.projectId)
+            .firstOrNull
+            ?.name;
+  if (projectName == null) return;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(strings.confirm),
+      content: Text(strings.moveItemConfirm(1, projectName)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: Text(strings.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: Text(strings.move),
+        ),
+      ],
+    ),
+  );
+  if (confirmed == true) {
+    await organization.updateAttachment(
+      attachment.copyWith(projectId: destination.projectId),
+    );
+  }
+}
+
+Future<void> _deleteAttachment(
+  BuildContext context,
+  StoredAttachment attachment,
+  OrganizationController organization,
+) async {
+  final strings = AppLocalizations.of(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(strings.delete),
+      content: Text(strings.deleteFileConfirmation(attachment.fileName)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: Text(strings.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: Text(strings.delete),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+  try {
+    final deletion = await organization.deleteAttachment(attachment);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(strings.fileDeleted),
+          action: SnackBarAction(
+            label: strings.undo,
+            onPressed: () => organization.restoreAttachment(deletion),
+          ),
+        ),
+      );
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.fileUnavailable)));
+    }
+  }
+}
+
+Future<void> _saveCopy(
+  BuildContext context,
+  StoredAttachment attachment,
+  AttachmentStorage storage,
+) async {
+  final strings = AppLocalizations.of(context);
+  try {
+    final bytes = await storage.get(attachment.id);
+    if (bytes == null) throw StateError('File bytes are missing.');
+    await FilePicker.saveFile(
+      fileName: attachment.fileName,
+      bytes: bytes,
+      mimeType: attachment.mimeType,
+    );
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.fileUnavailable)));
+    }
+  }
+}
+
+class _CaptureRow extends StatelessWidget {
+  const _CaptureRow({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.tint,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color tint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: Icon(icon, color: tint),
+    title: Text(title),
+    subtitle: Text(subtitle, style: const TextStyle(color: mutedText)),
+    trailing: const Icon(Icons.chevron_right, color: mutedText),
+    onTap: onTap,
+  );
+}
+
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Container(
+      width: 42,
+      height: 4,
+      decoration: BoxDecoration(
+        color: const Color(0xFFD4D2DA),
+        borderRadius: BorderRadius.circular(4),
+      ),
+    ),
+  );
+}
+
+String _mimeTypeFor(String fileName) {
+  final extension = fileName.split('.').last.toLowerCase();
+  return switch (extension) {
+    'pdf' => 'application/pdf',
+    'jpg' || 'jpeg' => 'image/jpeg',
+    'png' => 'image/png',
+    'gif' => 'image/gif',
+    'webp' => 'image/webp',
+    'svg' => 'image/svg+xml',
+    'txt' => 'text/plain',
+    'csv' => 'text/csv',
+    'json' => 'application/json',
+    'doc' => 'application/msword',
+    'docx' =>
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'xls' => 'application/vnd.ms-excel',
+    'xlsx' =>
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'ppt' => 'application/vnd.ms-powerpoint',
+    'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    _ => 'application/octet-stream',
+  };
+}
+
+String _fileKind(StoredAttachment attachment) {
+  if (attachment.mimeType == 'application/pdf') return 'PDF';
+  if (attachment.mimeType.startsWith('image/')) return 'image';
+  final extension = attachment.fileName.split('.').last;
+  return extension == attachment.fileName ? 'file' : extension.toUpperCase();
+}
+
+String _formatBytes(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+  if (bytes < 1024 * 1024 * 1024) {
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+  return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+}

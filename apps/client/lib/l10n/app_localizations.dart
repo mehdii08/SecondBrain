@@ -264,13 +264,13 @@ abstract class AppLocalizations {
   /// No description provided for @photoLibrary.
   ///
   /// In en, this message translates to:
-  /// **'Photo library'**
+  /// **'Photo Library'**
   String get photoLibrary;
 
   /// No description provided for @takePhoto.
   ///
   /// In en, this message translates to:
-  /// **'Take photo'**
+  /// **'Take Photo'**
   String get takePhoto;
 
   /// No description provided for @formatText.
@@ -290,6 +290,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not add that image. Check that it is available and try again.'**
   String get attachmentFailed;
+
+  /// No description provided for @fileImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add that file. Check that it is available and try again.'**
+  String get fileImportFailed;
+
+  /// No description provided for @uploadFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Files'**
+  String get uploadFiles;
+
+  /// No description provided for @useCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the camera'**
+  String get useCamera;
+
+  /// No description provided for @choosePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from your photos'**
+  String get choosePhotos;
+
+  /// No description provided for @deviceFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get deviceFiles;
+
+  /// No description provided for @pdfsAndDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'PDFs and documents'**
+  String get pdfsAndDocuments;
+
+  /// No description provided for @newFile.
+  ///
+  /// In en, this message translates to:
+  /// **'New File'**
+  String get newFile;
+
+  /// No description provided for @fileUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is unavailable on this device.'**
+  String get fileUnavailable;
+
+  /// No description provided for @saveACopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get saveACopy;
+
+  /// No description provided for @renameFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename file'**
+  String get renameFile;
+
+  /// No description provided for @fileName.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get fileName;
+
+  /// No description provided for @fileRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'File renamed'**
+  String get fileRenamed;
+
+  /// No description provided for @fileDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'File deleted'**
+  String get fileDeleted;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// No description provided for @deleteFileConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? This removes its stored bytes and note embeds. Notes with no other content will also be deleted.'**
+  String deleteFileConfirmation(String name);
+
+  /// No description provided for @fileStoredLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} stored locally'**
+  String fileStoredLocally(String size);
+
+  /// No description provided for @noInboxFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'No files in your Inbox yet.'**
+  String get noInboxFiles;
+
+  /// No description provided for @moveToLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to...'**
+  String get moveToLocation;
+
+  /// No description provided for @move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get move;
+
+  /// No description provided for @inboxLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get inboxLocation;
 
   /// No description provided for @files.
   ///

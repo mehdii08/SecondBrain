@@ -221,6 +221,18 @@ class OrganizationController extends ChangeNotifier {
     required String mimeType,
     required Uint8List bytes,
     required String? projectId,
+  }) => addAttachment(
+    fileName: fileName,
+    mimeType: mimeType,
+    bytes: bytes,
+    projectId: projectId,
+  );
+
+  Future<StoredAttachment> addAttachment({
+    required String fileName,
+    required String mimeType,
+    required Uint8List bytes,
+    required String? projectId,
   }) async {
     final storage = attachmentStorage;
     if (storage == null) {
@@ -249,6 +261,60 @@ class OrganizationController extends ChangeNotifier {
     }
     await refresh();
     return attachment;
+  }
+
+  Future<void> updateAttachment(StoredAttachment attachment) async {
+    if (attachment.projectId != null &&
+        !projects.any((project) => project.id == attachment.projectId)) {
+      throw StateError('The selected project no longer exists.');
+    }
+    await repository.saveAttachment(
+      attachment.copyWith(updatedAt: DateTime.now().toUtc()),
+    );
+    await refresh();
+  }
+
+  Future<AttachmentDeletion> deleteAttachment(
+    StoredAttachment attachment,
+  ) async {
+    final storage = attachmentStorage;
+    if (storage == null) {
+      throw StateError('Local attachment storage is not configured.');
+    }
+    final bytes = await storage.get(attachment.id);
+    if (bytes == null) throw StateError('The attachment bytes are missing.');
+    await storage.delete(attachment.id);
+    late final AttachmentReferences references;
+    try {
+      references = await repository.deleteAttachment(attachment.id);
+    } catch (_) {
+      await storage.put(attachment.id, bytes);
+      rethrow;
+    }
+    await refresh();
+    return AttachmentDeletion(
+      attachment: attachment,
+      bytes: bytes,
+      references: references,
+    );
+  }
+
+  Future<void> restoreAttachment(AttachmentDeletion deletion) async {
+    final storage = attachmentStorage;
+    if (storage == null) {
+      throw StateError('Local attachment storage is not configured.');
+    }
+    await storage.put(deletion.attachment.id, deletion.bytes);
+    try {
+      await repository.restoreAttachment(
+        deletion.attachment,
+        deletion.references,
+      );
+    } catch (_) {
+      await storage.delete(deletion.attachment.id);
+      rethrow;
+    }
+    await refresh();
   }
 
   Future<void> discardNoteDraft(NoteDraft draft) async {
@@ -626,6 +692,18 @@ class OrganizationController extends ChangeNotifier {
     }
     await refresh();
   }
+}
+
+class AttachmentDeletion {
+  const AttachmentDeletion({
+    required this.attachment,
+    required this.bytes,
+    required this.references,
+  });
+
+  final StoredAttachment attachment;
+  final Uint8List bytes;
+  final AttachmentReferences references;
 }
 
 String _localDateKey(DateTime date) =>
