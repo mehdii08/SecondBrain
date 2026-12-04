@@ -246,10 +246,13 @@ class _ProjectEditor extends StatefulWidget {
 
 class _ProjectEditorState extends State<_ProjectEditor> {
   late final TextEditingController name;
+  late final TextEditingController tripDestination;
   late ProjectKind kind;
   late ProjectStage stage;
   late String? areaId;
   late String? dueDate;
+  late String? tripStartDate;
+  late String? tripEndDate;
   late String iconKey;
   late int colorValue;
   late int shade;
@@ -260,10 +263,15 @@ class _ProjectEditorState extends State<_ProjectEditor> {
     super.initState();
     final project = widget.project;
     name = TextEditingController(text: project?.name ?? '');
+    tripDestination = TextEditingController(
+      text: project?.tripDestination ?? '',
+    );
     kind = project?.kind ?? widget.initialKind;
     stage = project?.stage ?? ProjectStage.planned;
     areaId = project?.areaId ?? widget.initialAreaId;
     dueDate = project?.dueDate;
+    tripStartDate = project?.tripStartDate;
+    tripEndDate = project?.tripEndDate;
     iconKey = project?.iconKey ?? 'project';
     colorValue = project?.colorValue ?? brandBlue.toARGB32();
     shade = project?.shade ?? 3;
@@ -272,6 +280,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
   @override
   void dispose() {
     name.dispose();
+    tripDestination.dispose();
     super.dispose();
   }
 
@@ -280,6 +289,13 @@ class _ProjectEditorState extends State<_ProjectEditor> {
     if (name.text.trim().isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(strings.nameRequired)));
+      return;
+    }
+    final start = tripStartDate == null ? null : DateTime.parse(tripStartDate!);
+    final end = tripEndDate == null ? null : DateTime.parse(tripEndDate!);
+    if (start != null && end != null && end.isBefore(start)) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.tripDateRangeInvalid)));
       return;
     }
     setState(() => saving = true);
@@ -291,6 +307,11 @@ class _ProjectEditorState extends State<_ProjectEditor> {
         kind: kind,
         stage: stage,
         dueDate: dueDate,
+        tripDestination: tripDestination.text.trim().isEmpty
+            ? null
+            : tripDestination.text.trim(),
+        tripStartDate: tripStartDate,
+        tripEndDate: tripEndDate,
         iconKey: iconKey,
         colorValue: colorValue,
         shade: shade,
@@ -320,6 +341,28 @@ class _ProjectEditorState extends State<_ProjectEditor> {
             '${selected.day.toString().padLeft(2, '0')}',
       );
     }
+  }
+
+  Future<void> pickTripDate({required bool isStart}) async {
+    final current = isStart ? tripStartDate : tripEndDate;
+    final selected = await showAppDatePicker(
+      context: context,
+      initialDate: current == null ? DateTime.now() : DateTime.parse(current),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (selected == null || !mounted) return;
+    final dateKey =
+        '${selected.year.toString().padLeft(4, '0')}-'
+        '${selected.month.toString().padLeft(2, '0')}-'
+        '${selected.day.toString().padLeft(2, '0')}';
+    setState(() {
+      if (isStart) {
+        tripStartDate = dateKey;
+      } else {
+        tripEndDate = dateKey;
+      }
+    });
   }
 
   @override
@@ -377,6 +420,85 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                           ),
                       ],
                     ),
+                    if (kind == ProjectKind.trip) ...[
+                      SectionLabel(strings.tripDetails),
+                      TextField(
+                        controller: tripDestination,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(
+                          labelText: strings.destination,
+                          prefixIcon: Icon(Icons.place_outlined),
+                          filled: true,
+                          fillColor: appSurfaceColor(context),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(22),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Material(
+                        color: appSurfaceColor(context),
+                        borderRadius: BorderRadius.circular(22),
+                        child: Column(
+                          children: [
+                            ListTile(
+                              title: Text(strings.startDate),
+                              leading: Icon(Icons.flight_takeoff_outlined),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (tripStartDate != null)
+                                    IconButton(
+                                      tooltip: strings.clearDate,
+                                      onPressed: () =>
+                                          setState(() => tripStartDate = null),
+                                      icon: Icon(Icons.close, size: 18),
+                                    ),
+                                  Text(
+                                    tripStartDate == null
+                                        ? strings.select
+                                        : AppDatePresentation.formatMediumDate(
+                                            context,
+                                            DateTime.parse(tripStartDate!),
+                                          ),
+                                    style: TextStyle(color: brandBlue),
+                                  ),
+                                ],
+                              ),
+                              onTap: () => pickTripDate(isStart: true),
+                            ),
+                            Divider(height: 1),
+                            ListTile(
+                              title: Text(strings.endDate),
+                              leading: Icon(Icons.flight_land_outlined),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (tripEndDate != null)
+                                    IconButton(
+                                      tooltip: strings.clearDate,
+                                      onPressed: () =>
+                                          setState(() => tripEndDate = null),
+                                      icon: Icon(Icons.close, size: 18),
+                                    ),
+                                  Text(
+                                    tripEndDate == null
+                                        ? strings.select
+                                        : AppDatePresentation.formatMediumDate(
+                                            context,
+                                            DateTime.parse(tripEndDate!),
+                                          ),
+                                    style: TextStyle(color: brandBlue),
+                                  ),
+                                ],
+                              ),
+                              onTap: () => pickTripDate(isStart: false),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     SectionLabel(strings.area),
                     Wrap(
                       spacing: 8,

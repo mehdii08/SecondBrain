@@ -921,6 +921,66 @@ abstract class AppLocalizations {
   /// **'Plan and remember a journey'**
   String get tripDescription;
 
+  /// No description provided for @tripDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip details'**
+  String get tripDetails;
+
+  /// No description provided for @destination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get destination;
+
+  /// No description provided for @startDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get startDate;
+
+  /// No description provided for @endDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get endDate;
+
+  /// No description provided for @tripDateRangeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date must be on or after the start date.'**
+  String get tripDateRangeInvalid;
+
+  /// No description provided for @tripStartsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {count} days'**
+  String tripStartsIn(int count);
+
+  /// No description provided for @tripStartsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts today'**
+  String get tripStartsToday;
+
+  /// No description provided for @tripInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip is in progress'**
+  String get tripInProgress;
+
+  /// No description provided for @tripEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip ended'**
+  String get tripEnded;
+
+  /// No description provided for @tripDatesNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add trip dates in Edit Project.'**
+  String get tripDatesNotSet;
+
   /// No description provided for @journalDescription.
   ///
   /// In en, this message translates to:

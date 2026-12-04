@@ -448,6 +448,39 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tripDescription => 'برنامه‌ریزی و ثبت سفر';
 
   @override
+  String get tripDetails => 'جزئیات سفر';
+
+  @override
+  String get destination => 'مقصد';
+
+  @override
+  String get startDate => 'تاریخ شروع';
+
+  @override
+  String get endDate => 'تاریخ پایان';
+
+  @override
+  String get tripDateRangeInvalid =>
+      'تاریخ پایان باید در همان روز یا پس از تاریخ شروع باشد.';
+
+  @override
+  String tripStartsIn(int count) {
+    return 'شروع سفر تا $count روز دیگر';
+  }
+
+  @override
+  String get tripStartsToday => 'سفر امروز شروع می‌شود';
+
+  @override
+  String get tripInProgress => 'سفر در جریان است';
+
+  @override
+  String get tripEnded => 'سفر پایان یافته است';
+
+  @override
+  String get tripDatesNotSet => 'تاریخ‌های سفر را در ویرایش پروژه وارد کنید.';
+
+  @override
   String get journalDescription => 'ثبت روزهای گذشته';
 
   @override

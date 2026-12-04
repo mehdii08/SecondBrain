@@ -449,6 +449,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripDescription => 'Plan and remember a journey';
 
   @override
+  String get tripDetails => 'Trip details';
+
+  @override
+  String get destination => 'Destination';
+
+  @override
+  String get startDate => 'Start date';
+
+  @override
+  String get endDate => 'End date';
+
+  @override
+  String get tripDateRangeInvalid =>
+      'The end date must be on or after the start date.';
+
+  @override
+  String tripStartsIn(int count) {
+    return 'Starts in $count days';
+  }
+
+  @override
+  String get tripStartsToday => 'Starts today';
+
+  @override
+  String get tripInProgress => 'Trip is in progress';
+
+  @override
+  String get tripEnded => 'Trip ended';
+
+  @override
+  String get tripDatesNotSet => 'Add trip dates in Edit Project.';
+
+  @override
   String get journalDescription => 'Write about the days that happened';
 
   @override

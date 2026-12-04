@@ -11,7 +11,7 @@ import '../data/organization_repository.dart';
 import '../domain/organization.dart';
 
 const backupFormat = 'secondbrain-local-backup';
-const backupFormatVersion = 3;
+const backupFormatVersion = 4;
 
 class BackupArchive {
   const BackupArchive({
@@ -578,6 +578,13 @@ class BackupService {
     }
     for (final project in snapshot.projects) {
       _validateDate(project.dueDate, 'project due date');
+      _validateDate(project.tripStartDate, 'Trip start date');
+      _validateDate(project.tripEndDate, 'Trip end date');
+      if (project.tripStartDate != null &&
+          project.tripEndDate != null &&
+          project.tripEndDate!.compareTo(project.tripStartDate!) < 0) {
+        throw const BackupFormatException('A Trip date range is invalid.');
+      }
       if (project.areaId != null && !areas.containsKey(project.areaId)) {
         throw const BackupFormatException(
           'A project points to a missing area.',

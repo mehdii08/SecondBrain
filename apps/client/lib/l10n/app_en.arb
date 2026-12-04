@@ -144,6 +144,23 @@
   "journal": "Journal",
   "generalDescription": "A flexible setup for anything",
   "tripDescription": "Plan and remember a journey",
+  "tripDetails": "Trip details",
+  "destination": "Destination",
+  "startDate": "Start date",
+  "endDate": "End date",
+  "tripDateRangeInvalid": "The end date must be on or after the start date.",
+  "tripStartsIn": "Starts in {count} days",
+  "@tripStartsIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripStartsToday": "Starts today",
+  "tripInProgress": "Trip is in progress",
+  "tripEnded": "Trip ended",
+  "tripDatesNotSet": "Add trip dates in Edit Project.",
   "journalDescription": "Write about the days that happened",
   "schedule": "Schedule",
   "status": "Status",

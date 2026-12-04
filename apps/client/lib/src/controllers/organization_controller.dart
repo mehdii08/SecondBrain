@@ -110,10 +110,18 @@ class OrganizationController extends ChangeNotifier {
     required ProjectKind kind,
     required ProjectStage stage,
     required String? dueDate,
+    String? tripDestination,
+    String? tripStartDate,
+    String? tripEndDate,
     required String iconKey,
     required int colorValue,
     required int shade,
   }) async {
+    final start = tripStartDate == null ? null : DateTime.parse(tripStartDate);
+    final end = tripEndDate == null ? null : DateTime.parse(tripEndDate);
+    if (start != null && end != null && end.isBefore(start)) {
+      throw ArgumentError('Trip end date must be on or after the start date.');
+    }
     final now = DateTime.now().toUtc();
     final project = existing == null
         ? Project(
@@ -123,6 +131,9 @@ class OrganizationController extends ChangeNotifier {
             kind: kind,
             stage: stage,
             dueDate: dueDate,
+            tripDestination: tripDestination,
+            tripStartDate: tripStartDate,
+            tripEndDate: tripEndDate,
             iconKey: iconKey,
             colorValue: colorValue,
             shade: shade,
@@ -137,6 +148,9 @@ class OrganizationController extends ChangeNotifier {
             kind: kind,
             stage: stage,
             dueDate: dueDate,
+            tripDestination: tripDestination,
+            tripStartDate: tripStartDate,
+            tripEndDate: tripEndDate,
             iconKey: iconKey,
             colorValue: colorValue,
             shade: shade,

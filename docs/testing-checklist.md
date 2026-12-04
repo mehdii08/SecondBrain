@@ -43,6 +43,20 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Archive and restore a Project
 - [ ] Empty Project Tasks screen and New Task action
 
+## Trip projects
+
+- [ ] Create a Trip with destination and future start/end dates
+- [ ] Trip dates allow an end date equal to the start date
+- [ ] Reject a Trip end date before its start date
+- [ ] Clear either Trip date and save
+- [ ] Show Trip destination and dates in Project Tasks
+- [ ] Show the correct countdown, starts-today, in-progress, and ended states
+- [ ] Display Trip dates according to the selected Gregorian/Jalali setting
+- [ ] Reopen the app and confirm Trip metadata persists
+- [ ] Switch a Trip to General and back, confirming metadata is retained
+- [ ] Export/restore a backup and confirm Trip metadata is preserved
+- [ ] Restore an older backup and confirm missing Trip metadata defaults to empty
+
 ## Project folders
 
 - [ ] Open Manage folders from a Project

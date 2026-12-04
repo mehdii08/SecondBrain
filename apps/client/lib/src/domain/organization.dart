@@ -75,6 +75,9 @@ class Project {
     required this.kind,
     required this.stage,
     required this.dueDate,
+    this.tripDestination,
+    this.tripStartDate,
+    this.tripEndDate,
     required this.iconKey,
     required this.colorValue,
     required this.shade,
@@ -92,6 +95,11 @@ class Project {
 
   /// A calendar date in YYYY-MM-DD form, independent of timezone and locale.
   final String? dueDate;
+
+  /// Optional Trip-specific details, retained when the project type changes.
+  final String? tripDestination;
+  final String? tripStartDate;
+  final String? tripEndDate;
   final String iconKey;
   final int colorValue;
   final int shade;
@@ -108,6 +116,9 @@ class Project {
     ProjectKind? kind,
     ProjectStage? stage,
     Object? dueDate = _unchanged,
+    Object? tripDestination = _unchanged,
+    Object? tripStartDate = _unchanged,
+    Object? tripEndDate = _unchanged,
     String? iconKey,
     int? colorValue,
     int? shade,
@@ -121,6 +132,15 @@ class Project {
     kind: kind ?? this.kind,
     stage: stage ?? this.stage,
     dueDate: identical(dueDate, _unchanged) ? this.dueDate : dueDate as String?,
+    tripDestination: identical(tripDestination, _unchanged)
+        ? this.tripDestination
+        : tripDestination as String?,
+    tripStartDate: identical(tripStartDate, _unchanged)
+        ? this.tripStartDate
+        : tripStartDate as String?,
+    tripEndDate: identical(tripEndDate, _unchanged)
+        ? this.tripEndDate
+        : tripEndDate as String?,
     iconKey: iconKey ?? this.iconKey,
     colorValue: colorValue ?? this.colorValue,
     shade: shade ?? this.shade,
@@ -138,6 +158,9 @@ class Project {
     'kind': kind.name,
     'stage': stage.name,
     'dueDate': dueDate,
+    'tripDestination': tripDestination,
+    'tripStartDate': tripStartDate,
+    'tripEndDate': tripEndDate,
     'iconKey': iconKey,
     'colorValue': colorValue,
     'shade': shade,
@@ -154,6 +177,9 @@ class Project {
     kind: ProjectKind.values.byName(map['kind'] as String? ?? 'general'),
     stage: ProjectStage.values.byName(map['stage'] as String? ?? 'planned'),
     dueDate: map['dueDate'] as String?,
+    tripDestination: map['tripDestination'] as String?,
+    tripStartDate: map['tripStartDate'] as String?,
+    tripEndDate: map['tripEndDate'] as String?,
     iconKey: map['iconKey'] as String? ?? 'project',
     colorValue: map['colorValue'] as int? ?? 0xFF3B82F6,
     shade: map['shade'] as int? ?? 3,

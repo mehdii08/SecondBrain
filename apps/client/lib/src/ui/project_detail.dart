@@ -5,6 +5,7 @@ import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'calendar_page.dart';
+import 'date_presentation.dart';
 import 'design.dart';
 import 'files_page.dart';
 import 'folders_page.dart';
@@ -252,77 +253,90 @@ class _ProjectDetailState extends State<ProjectDetail> {
                 title: project.name,
               )
             : selectedTab == 0
-            ? ProjectTasksView(
-                tasks: projectTasks,
-                folders: widget.organization.folders
-                    .where((folder) => folder.projectId == project.id)
-                    .toList(),
-                tags: widget.organization.tags
-                    .where(
-                      (tag) =>
-                          tag.projectId == null || tag.projectId == project.id,
-                    )
-                    .toList(),
-                recurringOccurrences: nextRecurringOccurrences,
-                newestFirst: newestTasksFirst,
-                onAdd: showTaskCapture,
-                onOpen: (row) =>
-                    showTaskEditor(row.task, occurrence: row.occurrence),
-                onToggle: (row) async {
-                  try {
-                    final occurrence = row.occurrence;
-                    final currentDone =
-                        occurrence?.status == TaskStatus.done ||
-                        (occurrence == null && row.task.isDone);
-                    final nextDone = !currentDone;
-                    final nextStatus = nextDone
-                        ? TaskStatus.done
-                        : TaskStatus.toDo;
-                    if (occurrence != null) {
-                      await widget.organization.setTaskOccurrenceStatus(
-                        occurrence,
-                        nextStatus,
-                      );
-                    } else {
-                      await widget.organization.setTaskDone(row.task, nextDone);
-                    }
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              nextDone
-                                  ? strings.taskStatusDone
-                                  : strings.taskStatusToDo,
-                            ),
-                            action: SnackBarAction(
-                              label: strings.undo,
-                              onPressed: () {
-                                if (occurrence != null) {
-                                  widget.organization.setTaskOccurrenceStatus(
-                                    occurrence,
-                                    occurrence.status,
-                                  );
-                                } else {
-                                  widget.organization.setTaskDone(
-                                    row.task,
-                                    row.task.isDone,
-                                  );
-                                }
-                              },
-                            ),
-                          ),
-                        );
-                    }
-                  } catch (_) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(strings.saveFailed)),
-                      );
-                    }
-                  }
-                },
+            ? Column(
+                children: [
+                  if (project.kind == ProjectKind.trip)
+                    _TripSummaryCard(project: project),
+                  Expanded(
+                    child: ProjectTasksView(
+                      tasks: projectTasks,
+                      folders: widget.organization.folders
+                          .where((folder) => folder.projectId == project.id)
+                          .toList(),
+                      tags: widget.organization.tags
+                          .where(
+                            (tag) =>
+                                tag.projectId == null ||
+                                tag.projectId == project.id,
+                          )
+                          .toList(),
+                      recurringOccurrences: nextRecurringOccurrences,
+                      newestFirst: newestTasksFirst,
+                      onAdd: showTaskCapture,
+                      onOpen: (row) =>
+                          showTaskEditor(row.task, occurrence: row.occurrence),
+                      onToggle: (row) async {
+                        try {
+                          final occurrence = row.occurrence;
+                          final currentDone =
+                              occurrence?.status == TaskStatus.done ||
+                              (occurrence == null && row.task.isDone);
+                          final nextDone = !currentDone;
+                          final nextStatus = nextDone
+                              ? TaskStatus.done
+                              : TaskStatus.toDo;
+                          if (occurrence != null) {
+                            await widget.organization.setTaskOccurrenceStatus(
+                              occurrence,
+                              nextStatus,
+                            );
+                          } else {
+                            await widget.organization.setTaskDone(
+                              row.task,
+                              nextDone,
+                            );
+                          }
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    nextDone
+                                        ? strings.taskStatusDone
+                                        : strings.taskStatusToDo,
+                                  ),
+                                  action: SnackBarAction(
+                                    label: strings.undo,
+                                    onPressed: () {
+                                      if (occurrence != null) {
+                                        widget.organization
+                                            .setTaskOccurrenceStatus(
+                                              occurrence,
+                                              occurrence.status,
+                                            );
+                                      } else {
+                                        widget.organization.setTaskDone(
+                                          row.task,
+                                          row.task.isDone,
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ),
+                              );
+                          }
+                        } catch (_) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(strings.saveFailed)),
+                            );
+                          }
+                        }
+                      },
+                    ),
+                  ),
+                ],
               )
             : selectedTab == 1
             ? NotesListView(
@@ -489,6 +503,96 @@ class _ProjectDetailState extends State<ProjectDetail> {
         organization: widget.organization,
         task: task,
         occurrence: selectedOccurrence,
+      ),
+    );
+  }
+}
+
+class _TripSummaryCard extends StatelessWidget {
+  const _TripSummaryCard({required this.project});
+
+  final Project project;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final start = project.tripStartDate == null
+        ? null
+        : DateTime.parse(project.tripStartDate!);
+    final end = project.tripEndDate == null
+        ? null
+        : DateTime.parse(project.tripEndDate!);
+    final dates = switch ((start, end)) {
+      (final DateTime start, final DateTime end) =>
+        '${AppDatePresentation.formatMediumDate(context, start)} – '
+            '${AppDatePresentation.formatMediumDate(context, end)}',
+      (final DateTime start, null) =>
+        '${strings.startDate} · ${AppDatePresentation.formatMediumDate(context, start)}',
+      (null, final DateTime end) =>
+        '${strings.endDate} · ${AppDatePresentation.formatMediumDate(context, end)}',
+      _ => strings.tripDatesNotSet,
+    };
+
+    String? countdown;
+    if (start != null) {
+      final today = DateUtils.dateOnly(DateTime.now());
+      final daysUntilStart = DateUtils.dateOnly(start).difference(today).inDays;
+      if (daysUntilStart > 0) {
+        countdown = strings.tripStartsIn(daysUntilStart);
+      } else if (daysUntilStart == 0) {
+        countdown = strings.tripStartsToday;
+      } else if (end != null) {
+        countdown = DateUtils.dateOnly(end).isBefore(today)
+            ? strings.tripEnded
+            : strings.tripInProgress;
+      } else {
+        countdown = strings.tripInProgress;
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 0),
+      child: Material(
+        color: appSurfaceColor(context),
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.flight_outlined, color: brandBlue),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      project.tripDestination?.isNotEmpty == true
+                          ? project.tripDestination!
+                          : strings.trip,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(dates, style: TextStyle(color: appMutedText(context))),
+                    if (countdown != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        countdown,
+                        style: TextStyle(
+                          color: brandBlue,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

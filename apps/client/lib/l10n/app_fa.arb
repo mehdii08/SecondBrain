@@ -144,6 +144,23 @@
   "journal": "روزنگار",
   "generalDescription": "ساختاری انعطاف‌پذیر برای هر چیز",
   "tripDescription": "برنامه‌ریزی و ثبت سفر",
+  "tripDetails": "جزئیات سفر",
+  "destination": "مقصد",
+  "startDate": "تاریخ شروع",
+  "endDate": "تاریخ پایان",
+  "tripDateRangeInvalid": "تاریخ پایان باید در همان روز یا پس از تاریخ شروع باشد.",
+  "tripStartsIn": "شروع سفر تا {count} روز دیگر",
+  "@tripStartsIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripStartsToday": "سفر امروز شروع می‌شود",
+  "tripInProgress": "سفر در جریان است",
+  "tripEnded": "سفر پایان یافته است",
+  "tripDatesNotSet": "تاریخ‌های سفر را در ویرایش پروژه وارد کنید.",
   "journalDescription": "ثبت روزهای گذشته",
   "schedule": "زمان‌بندی",
   "status": "وضعیت",
