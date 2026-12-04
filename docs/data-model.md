@@ -27,9 +27,10 @@ erDiagram
     FILE_ITEM o{--o{ TAG : labels
     LINK_ITEM o{--o{ TAG : labels
     EVENT o{--o{ TAG : labels
+    CONTENT_ITEM o{--o{ CONTENT_ITEM : related_to
 ```
 
-An optional Project relationship on Task, Note, File, Link, or Event represents an unassigned item in Inbox. The diagram does not show folders or cross-item links on every content type to keep it readable.
+An optional Project relationship on Task, Note, File, Link, or Event represents an unassigned item in Inbox. `CONTENT_ITEM` is a conceptual union of those five types. A related-item edge refers to two typed, stable item IDs; it is symmetric, unique, and independent of placement. The diagram does not show folders on every content type to keep it readable.
 
 ## Entities
 
@@ -91,11 +92,11 @@ This list makes the domain vocabulary explicit without committing to a database 
 
 - Notes store both rich content and a plain-text projection for previews and search. The current editor serializes rich content as a Quill Delta document and stores attachment IDs in the note record; older text-only rows are read as plain text.
 - Interrupted editor drafts store the same rich document and attachment IDs separately from the saved note. Saving promotes the draft and removes it; discarding removes only the draft.
-- Files store metadata (name, MIME type, byte size) separately from bytes. Local capture supports camera, photo library, and device files. Images and PDFs have in-app previews; other formats show metadata and can be saved as a copy. Project and Inbox Files lists show their stored-byte total. Rename, move, delete, and undo are implemented locally. Deleting a file also removes its embeds from notes and removes image-only notes that become empty; undo restores the file and affected notes/drafts. Capacity estimates, large-import progress, richer preview types, and links to tasks remain future work.
+- Files store metadata (name, MIME type, byte size) separately from bytes. Local capture supports camera, photo library, and device files. Images and PDFs have in-app previews; other formats show metadata and can be saved as a copy. Project and Inbox Files lists show their stored-byte total. Rename, move, delete, and undo are implemented locally. Deleting a file also removes its embeds from notes and removes image-only notes that become empty; undo restores the file and affected notes/drafts. Capacity estimates, large-import progress, and richer preview types remain future work.
 - Links have a validated HTTP(S) URL, optional editable title and description, and optional fetched preview metadata such as title, description, image, and favicon. Metadata can be unavailable offline or when a browser blocks cross-origin requests; saving the URL and host/icon fallback does not depend on a preview.
 - Tags are persisted in their own store. A project tag must match the item's project; a global tag may be assigned anywhere. Inbox items can only use global tags. Tag names are unique without regard to case inside their scope. Rename changes the shared tag label; merge replaces assignments with a same-scope tag; deletion removes assignments while preserving the tagged records and their content.
 - When an item moves between project scopes, global tags remain assigned. The user can convert old project tags to same-named global tags (reusing an existing global tag where possible) or remove those assignments. Moving an Inbox item into a project does not require conversion because Inbox items cannot have project-scoped tags.
-- Related content is a many-to-many relationship between existing items, distinct from placing them in the same project. An item can relate to multiple tasks across projects. Duplicate/self links are disallowed; hierarchy cycles are disallowed for subtasks and folders.
+- Related content is a many-to-many relationship between existing items, distinct from placing them in the same project. Each edge stores both item types and stable IDs, so it remains intact when either item moves between Inbox and projects. Task details can link to notes, files, links, or events across projects; one item can be linked from multiple tasks. Duplicate/self links are disallowed. Removing an edge leaves both records intact; deleting an endpoint removes its edges, and supported delete/undo flows restore them.
 
 ## Derived views
 

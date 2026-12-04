@@ -6,9 +6,14 @@ import '../domain/organization.dart';
 import '../domain/recurrence.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
+import 'event_editor.dart';
+import 'files_page.dart' show openAttachmentPreview;
 import 'folders_page.dart';
+import 'links_page.dart' show showLinkEditor;
+import 'notes_page.dart' show showNoteEditor;
 import 'recurrence_editor.dart';
 import 'reminder_picker.dart';
+import 'related_content_page.dart';
 import 'tags_page.dart';
 
 class ProjectTasksView extends StatelessWidget {
@@ -327,6 +332,64 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
     }
   }
 
+  Future<void> openRelatedItem(ContentReference reference) async {
+    switch (reference.type) {
+      case ContentReferenceType.task:
+        final task = widget.organization.tasks
+            .where((item) => item.id == reference.id)
+            .firstOrNull;
+        if (task == null || !mounted) return;
+        await showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          constraints: const BoxConstraints(maxWidth: 430),
+          backgroundColor: pageColor,
+          builder: (_) => TaskCaptureSheet(
+            projectId: task.projectId,
+            task: task,
+            organization: widget.organization,
+          ),
+        );
+      case ContentReferenceType.note:
+        final note = widget.organization.notes
+            .where((item) => item.id == reference.id)
+            .firstOrNull;
+        if (note != null) {
+          await showNoteEditor(context, widget.organization, note: note);
+        }
+      case ContentReferenceType.file:
+        final file = widget.organization.attachments
+            .where((item) => item.id == reference.id)
+            .firstOrNull;
+        if (file != null) {
+          await openAttachmentPreview(context, file, widget.organization);
+        }
+      case ContentReferenceType.link:
+        final link = widget.organization.links
+            .where((item) => item.id == reference.id)
+            .firstOrNull;
+        if (link != null) {
+          await showLinkEditor(context, widget.organization, link: link);
+        }
+      case ContentReferenceType.event:
+        final event = widget.organization.events
+            .where((item) => item.id == reference.id)
+            .firstOrNull;
+        if (event != null) {
+          await showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            constraints: const BoxConstraints(maxWidth: 430),
+            backgroundColor: pageColor,
+            builder: (_) => EventEditorSheet(
+              organization: widget.organization,
+              event: event,
+            ),
+          );
+        }
+    }
+  }
+
   String? get folderPickerProjectId =>
       widget.task?.projectId ?? widget.projectId;
 
@@ -387,7 +450,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                   item.seriesId == task.id,
             )
             .toList();
-        await organization.deleteTaskSeries(task);
+        final relationships = await organization.deleteTaskSeries(task);
         if (mounted) Navigator.pop(context);
         messenger.showSnackBar(
           SnackBar(
@@ -398,6 +461,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                 task: task,
                 subtasks: subtasks,
                 exceptions: exceptions,
+                relationships: relationships,
               ),
             ),
           ),
@@ -426,270 +490,291 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
           16,
           18 + MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SheetHeading(
-              title: widget.task == null ? strings.newTask : strings.edit,
-              onClose: () => Navigator.pop(context),
-              onSave: saving ? null : save,
-              onDelete: widget.task == null || saving
-                  ? null
-                  : deleteCurrentTask,
-            ),
-            Container(
-              width: 40,
-              height: 5,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD4D4D9),
-                borderRadius: BorderRadius.circular(99),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SheetHeading(
+                title: widget.task == null ? strings.newTask : strings.edit,
+                onClose: () => Navigator.pop(context),
+                onSave: saving ? null : save,
+                onDelete: widget.task == null || saving
+                    ? null
+                    : deleteCurrentTask,
               ),
-            ),
-            const SizedBox(height: 18),
-            TextField(
-              controller: titleController,
-              autofocus: true,
-              textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(fontSize: 23),
-              decoration: InputDecoration(
-                hintText: strings.taskTitleHint,
-                errorText: showTitleError ? strings.nameRequired : null,
-                border: InputBorder.none,
+              Container(
+                width: 40,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD4D4D9),
+                  borderRadius: BorderRadius.circular(99),
+                ),
               ),
-              onChanged: (_) {
-                if (showTitleError) setState(() => showTitleError = false);
-              },
-              onSubmitted: (_) => save(),
-            ),
-            if (widget.occurrence == null)
+              const SizedBox(height: 18),
               TextField(
-                controller: descriptionController,
-                maxLines: 2,
-                minLines: 1,
+                controller: titleController,
+                autofocus: true,
+                textCapitalization: TextCapitalization.sentences,
+                style: const TextStyle(fontSize: 23),
                 decoration: InputDecoration(
-                  hintText: strings.taskDescriptionHint,
+                  hintText: strings.taskTitleHint,
+                  errorText: showTitleError ? strings.nameRequired : null,
                   border: InputBorder.none,
                 ),
-              )
-            else
-              Padding(
-                padding: const EdgeInsetsDirectional.only(bottom: 10),
-                child: Text(
-                  strings.occurrenceDateTitleOnly,
-                  style: const TextStyle(color: mutedText),
-                ),
+                onChanged: (_) {
+                  if (showTitleError) setState(() => showTitleError = false);
+                },
+                onSubmitted: (_) => save(),
               ),
-            if (widget.task != null && widget.task!.parentTaskId == null) ...[
-              if (widget.occurrence == null) ...[
-                const SizedBox(height: 18),
-                _SubtasksSection(
-                  parent: widget.task!,
-                  organization: widget.organization,
+              if (widget.occurrence == null)
+                TextField(
+                  controller: descriptionController,
+                  maxLines: 2,
+                  minLines: 1,
+                  decoration: InputDecoration(
+                    hintText: strings.taskDescriptionHint,
+                    border: InputBorder.none,
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(bottom: 10),
+                  child: Text(
+                    strings.occurrenceDateTitleOnly,
+                    style: const TextStyle(color: mutedText),
+                  ),
                 ),
+              if (widget.task != null && widget.task!.parentTaskId == null) ...[
+                if (widget.occurrence == null) ...[
+                  const SizedBox(height: 18),
+                  _SubtasksSection(
+                    parent: widget.task!,
+                    organization: widget.organization,
+                  ),
+                ],
               ],
-            ],
-            const SizedBox(height: 8),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  if (folderPickerProjectId != null &&
-                      widget.parentTaskId == null &&
-                      widget.task?.parentTaskId == null)
+              if (widget.task != null && widget.occurrence == null)
+                RelatedContentSection(
+                  organization: widget.organization,
+                  source: ContentReference(
+                    type: ContentReferenceType.task,
+                    id: widget.task!.id,
+                  ),
+                  onOpen: openRelatedItem,
+                ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    if (folderPickerProjectId != null &&
+                        widget.parentTaskId == null &&
+                        widget.task?.parentTaskId == null)
+                      ActionChip(
+                        avatar: const Icon(Icons.folder_outlined, size: 18),
+                        label: Text(
+                          widget.organization.folders
+                                  .where((folder) => folder.id == folderId)
+                                  .firstOrNull
+                                  ?.name ??
+                              strings.unsorted,
+                        ),
+                        onPressed: () async {
+                          final choice = await showProjectFolderPicker(
+                            context,
+                            widget.organization,
+                            projectId: folderPickerProjectId!,
+                            selectedFolderId: folderId,
+                          );
+                          if (choice != null && mounted) {
+                            setState(() => folderId = choice.folderId);
+                          }
+                        },
+                      ),
                     ActionChip(
-                      avatar: const Icon(Icons.folder_outlined, size: 18),
+                      avatar: const Icon(Icons.sell_outlined, size: 18),
                       label: Text(
-                        widget.organization.folders
-                                .where((folder) => folder.id == folderId)
-                                .firstOrNull
-                                ?.name ??
-                            strings.unsorted,
+                        tagIds.isEmpty
+                            ? strings.tags
+                            : '${strings.tags} · ${tagIds.length}',
                       ),
                       onPressed: () async {
-                        final choice = await showProjectFolderPicker(
+                        final selected = await showProjectTagPicker(
                           context,
                           widget.organization,
-                          projectId: folderPickerProjectId!,
-                          selectedFolderId: folderId,
-                        );
-                        if (choice != null && mounted) {
-                          setState(() => folderId = choice.folderId);
-                        }
-                      },
-                    ),
-                  ActionChip(
-                    avatar: const Icon(Icons.sell_outlined, size: 18),
-                    label: Text(
-                      tagIds.isEmpty
-                          ? strings.tags
-                          : '${strings.tags} · ${tagIds.length}',
-                    ),
-                    onPressed: () async {
-                      final selected = await showProjectTagPicker(
-                        context,
-                        widget.organization,
-                        projectId: widget.projectId ?? widget.task?.projectId,
-                        selectedTagIds: tagIds,
-                      );
-                      if (selected != null && mounted) {
-                        setState(() => tagIds = selected);
-                      }
-                    },
-                  ),
-                  if (widget.occurrence == null) ...[
-                    ActionChip(
-                      avatar: const Icon(Icons.circle_outlined, size: 18),
-                      label: Text(statusLabel(strings, status)),
-                      onPressed: () async {
-                        final value = await showModalBottomSheet<TaskStatus>(
-                          context: context,
-                          builder: (ctx) => Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (final item in TaskStatus.values)
-                                ListTile(
-                                  title: Text(statusLabel(strings, item)),
-                                  onTap: () => Navigator.pop(ctx, item),
-                                ),
-                            ],
-                          ),
-                        );
-                        if (value != null && mounted) {
-                          setState(() => status = value);
-                        }
-                      },
-                    ),
-                    ActionChip(
-                      avatar: const Icon(Icons.flag_outlined, size: 18),
-                      label: Text(priorityLabel(strings, priority)),
-                      onPressed: () async {
-                        final value = await showModalBottomSheet<TaskPriority>(
-                          context: context,
-                          builder: (ctx) => Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (final item in TaskPriority.values)
-                                ListTile(
-                                  title: Text(priorityLabel(strings, item)),
-                                  onTap: () => Navigator.pop(ctx, item),
-                                ),
-                            ],
-                          ),
-                        );
-                        if (value != null && mounted) {
-                          setState(() => priority = value);
-                        }
-                      },
-                    ),
-                  ],
-                  ActionChip(
-                    avatar: const Icon(Icons.calendar_today_outlined, size: 18),
-                    label: Text(dueDate == null ? strings.taskDate : dueDate!),
-                    onPressed: () async {
-                      final now = DateTime.now();
-                      final initial = dueDate == null
-                          ? now
-                          : DateTime.parse(dueDate!);
-                      final value = await showDatePicker(
-                        context: context,
-                        initialDate: initial,
-                        firstDate: DateTime(2000),
-                        lastDate: DateTime(2100),
-                      );
-                      if (value != null && mounted) {
-                        setState(() {
-                          dueDate =
-                              '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
-                        });
-                      }
-                    },
-                  ),
-                  if (widget.occurrence == null && dueDate != null && canRepeat)
-                    ActionChip(
-                      avatar: const Icon(Icons.repeat, size: 18),
-                      label: Text(repeatRuleLabel(strings, recurrenceRule)),
-                      onPressed: () async {
-                        final selected = await showRepeatRulePicker(
-                          context,
-                          current: recurrenceRule,
-                          allowCompletionDate: true,
+                          projectId: widget.projectId ?? widget.task?.projectId,
+                          selectedTagIds: tagIds,
                         );
                         if (selected != null && mounted) {
-                          setState(() => recurrenceRule = selected.rule);
+                          setState(() => tagIds = selected);
                         }
                       },
                     ),
-                  if (widget.occurrence == null && dueDate != null)
-                    ActionChip(
-                      avatar: const Icon(Icons.schedule, size: 18),
-                      label: Text(dueTime ?? strings.taskTime),
-                      onPressed: () async {
-                        final time = await showTimePicker(
-                          context: context,
-                          initialTime: dueTime == null
-                              ? TimeOfDay.now()
-                              : TimeOfDay(
-                                  hour: int.parse(dueTime!.substring(0, 2)),
-                                  minute: int.parse(dueTime!.substring(3, 5)),
-                                ),
-                        );
-                        if (time != null && mounted) {
-                          setState(
-                            () => dueTime =
-                                '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                    if (widget.occurrence == null) ...[
+                      ActionChip(
+                        avatar: const Icon(Icons.circle_outlined, size: 18),
+                        label: Text(statusLabel(strings, status)),
+                        onPressed: () async {
+                          final value = await showModalBottomSheet<TaskStatus>(
+                            context: context,
+                            builder: (ctx) => Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (final item in TaskStatus.values)
+                                  ListTile(
+                                    title: Text(statusLabel(strings, item)),
+                                    onTap: () => Navigator.pop(ctx, item),
+                                  ),
+                              ],
+                            ),
                           );
-                        }
-                      },
-                    ),
-                  if (widget.occurrence == null &&
-                      dueDate != null &&
-                      widget.organization.reminders != null)
+                          if (value != null && mounted) {
+                            setState(() => status = value);
+                          }
+                        },
+                      ),
+                      ActionChip(
+                        avatar: const Icon(Icons.flag_outlined, size: 18),
+                        label: Text(priorityLabel(strings, priority)),
+                        onPressed: () async {
+                          final value =
+                              await showModalBottomSheet<TaskPriority>(
+                                context: context,
+                                builder: (ctx) => Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    for (final item in TaskPriority.values)
+                                      ListTile(
+                                        title: Text(
+                                          priorityLabel(strings, item),
+                                        ),
+                                        onTap: () => Navigator.pop(ctx, item),
+                                      ),
+                                  ],
+                                ),
+                              );
+                          if (value != null && mounted) {
+                            setState(() => priority = value);
+                          }
+                        },
+                      ),
+                    ],
                     ActionChip(
-                      avatar: const Icon(Icons.alarm_outlined, size: 18),
+                      avatar: const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 18,
+                      ),
                       label: Text(
-                        reminderOffsetsMinutes.isEmpty
-                            ? strings.reminders
-                            : strings.reminderCount(
-                                reminderOffsetsMinutes.length,
-                              ),
+                        dueDate == null ? strings.taskDate : dueDate!,
                       ),
                       onPressed: () async {
-                        final value = await showReminderPicker(
-                          context,
-                          current: reminderOffsetsMinutes,
-                          service: widget.organization.reminders!,
+                        final now = DateTime.now();
+                        final initial = dueDate == null
+                            ? now
+                            : DateTime.parse(dueDate!);
+                        final value = await showDatePicker(
+                          context: context,
+                          initialDate: initial,
+                          firstDate: DateTime(2000),
+                          lastDate: DateTime(2100),
                         );
                         if (value != null && mounted) {
-                          setState(() => reminderOffsetsMinutes = value);
+                          setState(() {
+                            dueDate =
+                                '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+                          });
                         }
                       },
                     ),
-                  if (widget.occurrence == null && dueDate != null)
-                    ActionChip(
-                      label: Text(strings.clearDate),
-                      onPressed: () => setState(() {
-                        dueDate = null;
-                        dueTime = null;
-                        recurrenceRule = null;
-                        reminderOffsetsMinutes = const [];
-                      }),
-                    ),
-                ],
+                    if (widget.occurrence == null &&
+                        dueDate != null &&
+                        canRepeat)
+                      ActionChip(
+                        avatar: const Icon(Icons.repeat, size: 18),
+                        label: Text(repeatRuleLabel(strings, recurrenceRule)),
+                        onPressed: () async {
+                          final selected = await showRepeatRulePicker(
+                            context,
+                            current: recurrenceRule,
+                            allowCompletionDate: true,
+                          );
+                          if (selected != null && mounted) {
+                            setState(() => recurrenceRule = selected.rule);
+                          }
+                        },
+                      ),
+                    if (widget.occurrence == null && dueDate != null)
+                      ActionChip(
+                        avatar: const Icon(Icons.schedule, size: 18),
+                        label: Text(dueTime ?? strings.taskTime),
+                        onPressed: () async {
+                          final time = await showTimePicker(
+                            context: context,
+                            initialTime: dueTime == null
+                                ? TimeOfDay.now()
+                                : TimeOfDay(
+                                    hour: int.parse(dueTime!.substring(0, 2)),
+                                    minute: int.parse(dueTime!.substring(3, 5)),
+                                  ),
+                          );
+                          if (time != null && mounted) {
+                            setState(
+                              () => dueTime =
+                                  '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                            );
+                          }
+                        },
+                      ),
+                    if (widget.occurrence == null &&
+                        dueDate != null &&
+                        widget.organization.reminders != null)
+                      ActionChip(
+                        avatar: const Icon(Icons.alarm_outlined, size: 18),
+                        label: Text(
+                          reminderOffsetsMinutes.isEmpty
+                              ? strings.reminders
+                              : strings.reminderCount(
+                                  reminderOffsetsMinutes.length,
+                                ),
+                        ),
+                        onPressed: () async {
+                          final value = await showReminderPicker(
+                            context,
+                            current: reminderOffsetsMinutes,
+                            service: widget.organization.reminders!,
+                          );
+                          if (value != null && mounted) {
+                            setState(() => reminderOffsetsMinutes = value);
+                          }
+                        },
+                      ),
+                    if (widget.occurrence == null && dueDate != null)
+                      ActionChip(
+                        label: Text(strings.clearDate),
+                        onPressed: () => setState(() {
+                          dueDate = null;
+                          dueTime = null;
+                          recurrenceRule = null;
+                          reminderOffsetsMinutes = const [];
+                        }),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: IconButton.filled(
-                onPressed: saving ? null : save,
-                icon: const Icon(Icons.arrow_upward),
-                style: IconButton.styleFrom(backgroundColor: brandBlue),
-                tooltip: strings.save,
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: IconButton.filled(
+                  onPressed: saving ? null : save,
+                  icon: const Icon(Icons.arrow_upward),
+                  style: IconButton.styleFrom(backgroundColor: brandBlue),
+                  tooltip: strings.save,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -320,6 +320,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t save that tag. Check its name and try again.';
 
   @override
+  String get relatedContent => 'Related Content';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get linkExisting => 'Link existing';
+
+  @override
+  String get noRelatedItems => 'No related items yet.';
+
+  @override
+  String get searchRelatedItems => 'Search items';
+
+  @override
+  String get removeRelationship => 'Remove link';
+
+  @override
+  String get linkItems => 'Link items';
+
+  @override
   String deleteTagConfirmation(String name) {
     return 'Delete $name? Tagged items will keep their content and lose only this tag.';
   }

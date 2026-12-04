@@ -72,6 +72,21 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Confirm Inbox items cannot select project-scoped tags
 - [ ] Review tag picker and move choices in English and Persian
 
+## Related content
+
+- [ ] Open a task's Related Content panel and see the All/Notes/Events/Files/Links tabs with per-type counts
+- [ ] Search existing items by title or project/Inbox location
+- [ ] Link multiple existing notes, events, files, and links from different projects and Inbox to one task
+- [ ] Link one saved file to tasks in two different projects without creating a copy
+- [ ] Confirm the picker hides the source task and already-related items
+- [ ] Open each related item from the task detail panel
+- [ ] Remove one relationship and confirm both items remain available
+- [ ] Move a linked item between Inbox and a project and confirm the relationship remains
+- [ ] Delete a linked item, undo, and confirm the relationship is restored
+- [ ] Delete a file that removes an image-only note and confirm undo restores the file, note, and their relationships
+- [ ] Confirm related-item data persists after web reload
+- [ ] Review the task Related Content panel against `35702.jpg`
+
 ## Tasks and task details
 
 - [ ] Create a task in a Project

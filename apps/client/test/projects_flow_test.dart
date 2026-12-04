@@ -12,6 +12,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   final projects = <Project>[];
   final folders = <ProjectFolder>[];
   final tags = <ProjectTag>[];
+  final relationships = <ItemRelationship>[];
   final notes = <Note>[];
   final noteDrafts = <NoteDraft>[];
   final attachments = <StoredAttachment>[];
@@ -26,6 +27,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
     projects: List.of(projects),
     folders: List.of(folders),
     tags: List.of(tags),
+    relationships: List.of(relationships),
     notes: List.of(notes),
     noteDrafts: List.of(noteDrafts),
     attachments: List.of(attachments),
@@ -138,6 +140,37 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
+  Future<void> saveRelationship(ItemRelationship relationship) async {
+    final normalized = ItemRelationship.between(
+      relationship.first,
+      relationship.second,
+      createdAt: relationship.createdAt,
+    );
+    if (!relationships.any((item) => item.id == normalized.id)) {
+      relationships.add(normalized);
+    }
+  }
+
+  @override
+  Future<void> deleteRelationship(String relationshipId) async {
+    relationships.removeWhere((item) => item.id == relationshipId);
+  }
+
+  List<ItemRelationship> _removeRelationshipsFor(
+    Set<ContentReference> references,
+  ) {
+    final removed = relationships
+        .where(
+          (item) =>
+              references.contains(item.first) ||
+              references.contains(item.second),
+        )
+        .toList();
+    relationships.removeWhere(removed.contains);
+    return removed;
+  }
+
+  @override
   Future<void> deleteFolder(
     String folderId, {
     required String? destinationFolderId,
@@ -183,8 +216,11 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> deleteLink(String linkId) async {
+  Future<List<ItemRelationship>> deleteLink(String linkId) async {
     links.removeWhere((value) => value.id == linkId);
+    return _removeRelationshipsFor({
+      ContentReference(type: ContentReferenceType.link, id: linkId),
+    });
   }
 
   @override
@@ -192,6 +228,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
     final oldNotes = notes
         .where((note) => note.attachmentIds.contains(attachmentId))
         .toList();
+    final deletedNoteIds = <String>[];
     final oldDrafts = noteDrafts
         .where((draft) => draft.attachmentIds.contains(attachmentId))
         .toList();
@@ -200,6 +237,8 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
       final ids = note.attachmentIds.where((id) => id != attachmentId).toList();
       if (note.title.isNotEmpty || ids.isNotEmpty) {
         notes.add(note.copyWith(richContent: null, attachmentIds: ids));
+      } else {
+        deletedNoteIds.add(note.id);
       }
     }
     for (final draft in oldDrafts) {
@@ -212,7 +251,15 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
       }
     }
     attachments.removeWhere((value) => value.id == attachmentId);
-    return AttachmentReferences(notes: oldNotes, drafts: oldDrafts);
+    return AttachmentReferences(
+      notes: oldNotes,
+      drafts: oldDrafts,
+      relationships: _removeRelationshipsFor({
+        ContentReference(type: ContentReferenceType.file, id: attachmentId),
+        for (final noteId in deletedNoteIds)
+          ContentReference(type: ContentReferenceType.note, id: noteId),
+      }),
+    );
   }
 
   @override
@@ -223,6 +270,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
     await saveAttachment(attachment);
     notes.addAll(references.notes);
     noteDrafts.addAll(references.drafts);
+    relationships.addAll(references.relationships);
   }
 
   @override
@@ -231,9 +279,12 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> deleteNote(String noteId) async {
+  Future<List<ItemRelationship>> deleteNote(String noteId) async {
     notes.removeWhere((value) => value.id == noteId);
     await deleteNoteDraft(noteId);
+    return _removeRelationshipsFor({
+      ContentReference(type: ContentReferenceType.note, id: noteId),
+    });
   }
 
   @override
@@ -243,7 +294,7 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> deleteTask(String taskId) async {
+  Future<List<ItemRelationship>> deleteTask(String taskId) async {
     for (var index = 0; index < tasks.length; index++) {
       if (tasks[index].parentTaskId == taskId) {
         tasks[index] = tasks[index].copyWith(parentTaskId: null);
@@ -254,6 +305,9 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
       (value) =>
           value.kind == RecurrenceItemKind.task && value.seriesId == taskId,
     );
+    return _removeRelationshipsFor({
+      ContentReference(type: ContentReferenceType.task, id: taskId),
+    });
   }
 
   @override
@@ -263,12 +317,15 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> deleteEvent(String eventId) async {
+  Future<List<ItemRelationship>> deleteEvent(String eventId) async {
     events.removeWhere((value) => value.id == eventId);
     occurrences.removeWhere(
       (value) =>
           value.kind == RecurrenceItemKind.event && value.seriesId == eventId,
     );
+    return _removeRelationshipsFor({
+      ContentReference(type: ContentReferenceType.event, id: eventId),
+    });
   }
 
   @override

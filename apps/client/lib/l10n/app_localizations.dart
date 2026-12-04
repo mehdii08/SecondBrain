@@ -681,6 +681,48 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save that tag. Check its name and try again.'**
   String get tagSaveFailed;
 
+  /// No description provided for @relatedContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Related Content'**
+  String get relatedContent;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @linkExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Link existing'**
+  String get linkExisting;
+
+  /// No description provided for @noRelatedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No related items yet.'**
+  String get noRelatedItems;
+
+  /// No description provided for @searchRelatedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items'**
+  String get searchRelatedItems;
+
+  /// No description provided for @removeRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get removeRelationship;
+
+  /// No description provided for @linkItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Link items'**
+  String get linkItems;
+
   /// No description provided for @deleteTagConfirmation.
   ///
   /// In en, this message translates to:

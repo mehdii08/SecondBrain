@@ -319,6 +319,27 @@ class AppLocalizationsFa extends AppLocalizations {
       'ذخیرهٔ برچسب انجام نشد. نام آن را بررسی و دوباره تلاش کنید.';
 
   @override
+  String get relatedContent => 'محتوای مرتبط';
+
+  @override
+  String get all => 'همه';
+
+  @override
+  String get linkExisting => 'پیوند به مورد موجود';
+
+  @override
+  String get noRelatedItems => 'هنوز مورد مرتبطی نیست.';
+
+  @override
+  String get searchRelatedItems => 'جستجوی موارد';
+
+  @override
+  String get removeRelationship => 'حذف پیوند';
+
+  @override
+  String get linkItems => 'پیوند موارد';
+
+  @override
   String deleteTagConfirmation(String name) {
     return 'برچسب «$name» حذف شود؟ محتوا حفظ می‌شود و فقط این برچسب برداشته خواهد شد.';
   }

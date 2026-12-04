@@ -14,6 +14,8 @@ abstract class OrganizationRepository {
   Future<void> saveTag(ProjectTag tag);
   Future<void> deleteTag(String tagId);
   Future<void> mergeTags(String sourceTagId, String destinationTagId);
+  Future<void> saveRelationship(ItemRelationship relationship);
+  Future<void> deleteRelationship(String relationshipId);
   Future<void> deleteFolder(
     String folderId, {
     required String? destinationFolderId,
@@ -22,18 +24,18 @@ abstract class OrganizationRepository {
   Future<void> saveNoteDraft(NoteDraft draft);
   Future<void> saveAttachment(StoredAttachment attachment);
   Future<void> saveLink(SavedLink link);
-  Future<void> deleteLink(String linkId);
+  Future<List<ItemRelationship>> deleteLink(String linkId);
   Future<AttachmentReferences> deleteAttachment(String attachmentId);
   Future<void> restoreAttachment(
     StoredAttachment attachment,
     AttachmentReferences references,
   );
   Future<void> deleteNoteDraft(String noteId);
-  Future<void> deleteNote(String noteId);
+  Future<List<ItemRelationship>> deleteNote(String noteId);
   Future<void> saveTask(ProjectTask task);
-  Future<void> deleteTask(String taskId);
+  Future<List<ItemRelationship>> deleteTask(String taskId);
   Future<void> saveEvent(CalendarEvent event);
-  Future<void> deleteEvent(String eventId);
+  Future<List<ItemRelationship>> deleteEvent(String eventId);
   Future<void> saveOccurrence(RecurrenceOccurrence occurrence);
   Future<void> deleteOccurrence(RecurrenceOccurrence occurrence);
 }
@@ -46,6 +48,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
   final _projects = stringMapStoreFactory.store('projects');
   final _folders = stringMapStoreFactory.store('project_folders');
   final _tags = stringMapStoreFactory.store('tags');
+  final _relationships = stringMapStoreFactory.store('item_relationships');
   final _notes = stringMapStoreFactory.store('notes');
   final _noteDrafts = stringMapStoreFactory.store('note_drafts');
   final _attachments = stringMapStoreFactory.store('attachments');
@@ -60,6 +63,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
     final projectRecords = await _projects.find(database);
     final folderRecords = await _folders.find(database);
     final tagRecords = await _tags.find(database);
+    final relationshipRecords = await _relationships.find(database);
     final noteRecords = await _notes.find(database);
     final noteDraftRecords = await _noteDrafts.find(database);
     final attachmentRecords = await _attachments.find(database);
@@ -101,6 +105,11 @@ class SembastOrganizationRepository implements OrganizationRepository {
                 ? scopeCompare
                 : a.order.compareTo(b.order);
           });
+    final relationships =
+        relationshipRecords
+            .map((record) => ItemRelationship.fromMap(record.key, record.value))
+            .toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     final notes =
         noteRecords
             .map((record) => Note.fromMap(record.key, record.value))
@@ -139,6 +148,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       projects: projects,
       folders: folders,
       tags: tags,
+      relationships: relationships,
       tasks: tasks,
       notes: notes,
       noteDrafts: noteDrafts,
@@ -310,6 +320,66 @@ class SembastOrganizationRepository implements OrganizationRepository {
       }
       await _tags.record(sourceTagId).delete(txn);
     });
+  }
+
+  @override
+  Future<void> saveRelationship(ItemRelationship relationship) async {
+    final normalized = ItemRelationship.between(
+      relationship.first,
+      relationship.second,
+      createdAt: relationship.createdAt,
+    );
+    await database.transaction((txn) async {
+      for (final reference in [normalized.first, normalized.second]) {
+        if (!await _referenceExists(txn, reference)) {
+          throw StateError('A related item no longer exists.');
+        }
+      }
+      final existing = await _relationships.record(normalized.id).get(txn);
+      if (existing == null) {
+        await _relationships.record(normalized.id).put(txn, normalized.toMap());
+      }
+    });
+  }
+
+  @override
+  Future<void> deleteRelationship(String relationshipId) async {
+    await _relationships.record(relationshipId).delete(database);
+  }
+
+  Future<bool> _referenceExists(
+    DatabaseClient client,
+    ContentReference reference,
+  ) async => switch (reference.type) {
+    ContentReferenceType.task =>
+      await _tasks.record(reference.id).get(client) != null,
+    ContentReferenceType.note =>
+      await _notes.record(reference.id).get(client) != null,
+    ContentReferenceType.file =>
+      await _attachments.record(reference.id).get(client) != null,
+    ContentReferenceType.link =>
+      await _links.record(reference.id).get(client) != null,
+    ContentReferenceType.event =>
+      await _events.record(reference.id).get(client) != null,
+  };
+
+  Future<List<ItemRelationship>> _removeRelationshipsFor(
+    DatabaseClient client,
+    Iterable<ContentReference> references,
+  ) async {
+    final targets = references.toSet();
+    if (targets.isEmpty) return const [];
+    final removed = <ItemRelationship>[];
+    for (final record in await _relationships.find(client)) {
+      final relationship = ItemRelationship.fromMap(record.key, record.value);
+      if (!targets.contains(relationship.first) &&
+          !targets.contains(relationship.second)) {
+        continue;
+      }
+      removed.add(relationship);
+      await _relationships.record(record.key).delete(client);
+    }
+    return removed;
   }
 
   Future<void> _validateTagAssignments(
@@ -487,8 +557,13 @@ class SembastOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> deleteLink(String linkId) async {
-    await _links.record(linkId).delete(database);
+  Future<List<ItemRelationship>> deleteLink(String linkId) async {
+    return database.transaction((txn) async {
+      await _links.record(linkId).delete(txn);
+      return _removeRelationshipsFor(txn, [
+        ContentReference(type: ContentReferenceType.link, id: linkId),
+      ]);
+    });
   }
 
   @override
@@ -498,6 +573,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       final draftRecords = await _noteDrafts.find(txn);
       final affectedNotes = <Note>[];
       final affectedDrafts = <NoteDraft>[];
+      final deletedNoteIds = <String>[];
       for (final record in noteRecords) {
         final note = Note.fromMap(record.key, record.value);
         if (!note.attachmentIds.contains(attachmentId)) continue;
@@ -512,6 +588,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
         );
         if (updated.title.isEmpty && attachmentIds.isEmpty) {
           await _notes.record(note.id).delete(txn);
+          deletedNoteIds.add(note.id);
         } else {
           await _notes.record(note.id).put(txn, updated.toMap());
         }
@@ -535,7 +612,16 @@ class SembastOrganizationRepository implements OrganizationRepository {
         }
       }
       await _attachments.record(attachmentId).delete(txn);
-      return AttachmentReferences(notes: affectedNotes, drafts: affectedDrafts);
+      final relationships = await _removeRelationshipsFor(txn, [
+        ContentReference(type: ContentReferenceType.file, id: attachmentId),
+        for (final noteId in deletedNoteIds)
+          ContentReference(type: ContentReferenceType.note, id: noteId),
+      ]);
+      return AttachmentReferences(
+        notes: affectedNotes,
+        drafts: affectedDrafts,
+        relationships: relationships,
+      );
     });
   }
 
@@ -552,6 +638,11 @@ class SembastOrganizationRepository implements OrganizationRepository {
       for (final draft in references.drafts) {
         await _noteDrafts.record(draft.id).put(txn, draft.toMap());
       }
+      for (final relationship in references.relationships) {
+        await _relationships
+            .record(relationship.id)
+            .put(txn, relationship.toMap());
+      }
     });
   }
 
@@ -561,10 +652,13 @@ class SembastOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> deleteNote(String noteId) async {
-    await database.transaction((txn) async {
+  Future<List<ItemRelationship>> deleteNote(String noteId) async {
+    return database.transaction((txn) async {
       await _notes.record(noteId).delete(txn);
       await _noteDrafts.record(noteId).delete(txn);
+      return _removeRelationshipsFor(txn, [
+        ContentReference(type: ContentReferenceType.note, id: noteId),
+      ]);
     });
   }
 
@@ -636,8 +730,8 @@ class SembastOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> deleteTask(String taskId) async {
-    await database.transaction((txn) async {
+  Future<List<ItemRelationship>> deleteTask(String taskId) async {
+    return database.transaction((txn) async {
       final subtasks = await _tasks.find(
         txn,
         finder: Finder(filter: Filter.equals('parentTaskId', taskId)),
@@ -650,6 +744,9 @@ class SembastOrganizationRepository implements OrganizationRepository {
         });
       }
       await _tasks.record(taskId).delete(txn);
+      final relationships = await _removeRelationshipsFor(txn, [
+        ContentReference(type: ContentReferenceType.task, id: taskId),
+      ]);
       final exceptions = await _occurrences.find(
         txn,
         finder: Finder(
@@ -662,6 +759,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       for (final exception in exceptions) {
         await _occurrences.record(exception.key).delete(txn);
       }
+      return relationships;
     });
   }
 
@@ -725,9 +823,12 @@ class SembastOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> deleteEvent(String eventId) async {
-    await database.transaction((txn) async {
+  Future<List<ItemRelationship>> deleteEvent(String eventId) async {
+    return database.transaction((txn) async {
       await _events.record(eventId).delete(txn);
+      final relationships = await _removeRelationshipsFor(txn, [
+        ContentReference(type: ContentReferenceType.event, id: eventId),
+      ]);
       final exceptions = await _occurrences.find(
         txn,
         finder: Finder(
@@ -740,6 +841,7 @@ class SembastOrganizationRepository implements OrganizationRepository {
       for (final exception in exceptions) {
         await _occurrences.record(exception.key).delete(txn);
       }
+      return relationships;
     });
   }
 

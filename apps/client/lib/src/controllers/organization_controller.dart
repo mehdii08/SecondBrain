@@ -33,6 +33,7 @@ class OrganizationController extends ChangeNotifier {
   List<SavedLink> links = const [];
   List<CalendarEvent> events = const [];
   List<RecurrenceOccurrence> occurrences = const [];
+  List<ItemRelationship> relationships = const [];
   bool loading = true;
   String? error;
 
@@ -59,6 +60,7 @@ class OrganizationController extends ChangeNotifier {
     links = snapshot.links;
     events = snapshot.events;
     occurrences = snapshot.occurrences;
+    relationships = snapshot.relationships;
     error = null;
     loading = false;
     notifyListeners();
@@ -190,6 +192,32 @@ class OrganizationController extends ChangeNotifier {
 
   Future<void> mergeTags(ProjectTag source, ProjectTag destination) async {
     await repository.mergeTags(source.id, destination.id);
+    await refresh();
+  }
+
+  Future<void> addRelationships(
+    ContentReference source,
+    Iterable<ContentReference> targets,
+  ) async {
+    final existing = relationships
+        .where((relationship) => relationship.connects(source))
+        .map((relationship) => relationship.other(source)!)
+        .toSet();
+    for (final target in targets.toSet()) {
+      if (target == source || existing.contains(target)) continue;
+      await repository.saveRelationship(
+        ItemRelationship.between(
+          source,
+          target,
+          createdAt: DateTime.now().toUtc(),
+        ),
+      );
+    }
+    await refresh();
+  }
+
+  Future<void> removeRelationship(ItemRelationship relationship) async {
+    await repository.deleteRelationship(relationship.id);
     await refresh();
   }
 
@@ -539,13 +567,20 @@ class OrganizationController extends ChangeNotifier {
     await refresh();
   }
 
-  Future<void> deleteLink(SavedLink link) async {
-    await repository.deleteLink(link.id);
+  Future<List<ItemRelationship>> deleteLink(SavedLink link) async {
+    final relationships = await repository.deleteLink(link.id);
     await refresh();
+    return relationships;
   }
 
-  Future<void> restoreLink(SavedLink link) async {
+  Future<void> restoreLink(
+    SavedLink link, {
+    List<ItemRelationship> relationships = const [],
+  }) async {
     await repository.saveLink(link);
+    for (final relationship in relationships) {
+      await repository.saveRelationship(relationship);
+    }
     await refresh();
   }
 
@@ -600,13 +635,20 @@ class OrganizationController extends ChangeNotifier {
     await refresh();
   }
 
-  Future<void> deleteNote(Note note) async {
-    await repository.deleteNote(note.id);
+  Future<List<ItemRelationship>> deleteNote(Note note) async {
+    final relationships = await repository.deleteNote(note.id);
     await refresh();
+    return relationships;
   }
 
-  Future<void> restoreNote(Note note) async {
+  Future<void> restoreNote(
+    Note note, {
+    List<ItemRelationship> relationships = const [],
+  }) async {
     await repository.saveNote(note);
+    for (final relationship in relationships) {
+      await repository.saveRelationship(relationship);
+    }
     await refresh();
   }
 
@@ -727,15 +769,17 @@ class OrganizationController extends ChangeNotifier {
     await refresh();
   }
 
-  Future<void> deleteTaskSeries(ProjectTask task) async {
-    await repository.deleteTask(task.id);
+  Future<List<ItemRelationship>> deleteTaskSeries(ProjectTask task) async {
+    final relationships = await repository.deleteTask(task.id);
     await refresh();
+    return relationships;
   }
 
   Future<void> restoreTaskSeries({
     required ProjectTask task,
     List<ProjectTask> subtasks = const [],
     List<RecurrenceOccurrence> exceptions = const [],
+    List<ItemRelationship> relationships = const [],
   }) async {
     await repository.saveTask(task);
     for (final subtask in subtasks) {
@@ -743,6 +787,9 @@ class OrganizationController extends ChangeNotifier {
     }
     for (final exception in exceptions) {
       await repository.saveOccurrence(exception);
+    }
+    for (final relationship in relationships) {
+      await repository.saveRelationship(relationship);
     }
     await refresh();
   }
@@ -809,18 +856,23 @@ class OrganizationController extends ChangeNotifier {
     await refresh();
   }
 
-  Future<void> deleteEventSeries(CalendarEvent event) async {
-    await repository.deleteEvent(event.id);
+  Future<List<ItemRelationship>> deleteEventSeries(CalendarEvent event) async {
+    final relationships = await repository.deleteEvent(event.id);
     await refresh();
+    return relationships;
   }
 
   Future<void> restoreEventSeries({
     required CalendarEvent event,
     List<RecurrenceOccurrence> exceptions = const [],
+    List<ItemRelationship> relationships = const [],
   }) async {
     await repository.saveEvent(event);
     for (final exception in exceptions) {
       await repository.saveOccurrence(exception);
+    }
+    for (final relationship in relationships) {
+      await repository.saveRelationship(relationship);
     }
     await refresh();
   }

@@ -322,7 +322,7 @@ class _AttachmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-    onTap: () => _openAttachmentPreview(context, attachment, organization),
+    onTap: () => openAttachmentPreview(context, attachment, organization),
     onLongPress: () =>
         _showAttachmentActions(context, attachment, organization),
     child: ClipRRect(
@@ -330,7 +330,7 @@ class _AttachmentCard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _AttachmentThumbnail(attachment: attachment, storage: storage),
+          AttachmentThumbnail(attachment: attachment, storage: storage),
           Align(
             alignment: AlignmentDirectional.bottomStart,
             child: Container(
@@ -421,8 +421,12 @@ class _AttachmentCard extends StatelessWidget {
   );
 }
 
-class _AttachmentThumbnail extends StatelessWidget {
-  const _AttachmentThumbnail({required this.attachment, required this.storage});
+class AttachmentThumbnail extends StatelessWidget {
+  const AttachmentThumbnail({
+    super.key,
+    required this.attachment,
+    required this.storage,
+  });
 
   final StoredAttachment attachment;
   final AttachmentStorage storage;
@@ -466,7 +470,7 @@ class _AttachmentThumbnail extends StatelessWidget {
   }
 }
 
-Future<void> _openAttachmentPreview(
+Future<void> openAttachmentPreview(
   BuildContext context,
   StoredAttachment attachment,
   OrganizationController organization,

@@ -826,7 +826,7 @@ Future<void> _deleteSavedLink(
     ),
   );
   if (confirmed != true) return;
-  await organization.deleteLink(link);
+  final relationships = await organization.deleteLink(link);
   if (context.mounted) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -835,7 +835,8 @@ Future<void> _deleteSavedLink(
           content: Text(strings.linkDeleted),
           action: SnackBarAction(
             label: strings.undo,
-            onPressed: () => organization.restoreLink(link),
+            onPressed: () =>
+                organization.restoreLink(link, relationships: relationships),
           ),
         ),
       );

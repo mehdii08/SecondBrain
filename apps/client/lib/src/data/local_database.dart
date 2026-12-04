@@ -3,7 +3,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sembast/sembast_io.dart';
 import 'package:sembast_web/sembast_web.dart';
 
-const localSchemaVersion = 11;
+const localSchemaVersion = 12;
 
 Future<Database> openLocalDatabase() async {
   final factory = kIsWeb ? databaseFactoryWeb : databaseFactoryIo;
@@ -31,6 +31,7 @@ Future<Database> openLocalDatabase() async {
       // and events. Existing items remain at their project root.
       // Version 11 adds project/global tag records and optional tag ID lists on
       // supported content. Existing items remain untagged.
+      // Version 12 adds independent, typed relationships between saved items.
       if (oldVersion > newVersion) {
         throw StateError('A newer SecondBrain database cannot be opened.');
       }

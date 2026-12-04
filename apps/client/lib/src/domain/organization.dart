@@ -179,6 +179,7 @@ class OrganizationSnapshot {
     this.links = const [],
     this.events = const [],
     this.occurrences = const [],
+    this.relationships = const [],
   });
 
   final List<Area> areas;
@@ -192,6 +193,92 @@ class OrganizationSnapshot {
   final List<SavedLink> links;
   final List<CalendarEvent> events;
   final List<RecurrenceOccurrence> occurrences;
+  final List<ItemRelationship> relationships;
+}
+
+enum ContentReferenceType { task, note, file, link, event }
+
+/// A stable reference to a saved content record, independent of its location.
+class ContentReference {
+  const ContentReference({required this.type, required this.id});
+
+  final ContentReferenceType type;
+  final String id;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ContentReference && other.type == type && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(type, id);
+}
+
+/// A symmetric relationship between two existing records.
+class ItemRelationship {
+  const ItemRelationship({
+    required this.id,
+    required this.first,
+    required this.second,
+    required this.createdAt,
+  });
+
+  final String id;
+  final ContentReference first;
+  final ContentReference second;
+  final DateTime createdAt;
+
+  bool connects(ContentReference reference) =>
+      first == reference || second == reference;
+
+  ContentReference? other(ContentReference reference) => first == reference
+      ? second
+      : second == reference
+      ? first
+      : null;
+
+  static ItemRelationship between(
+    ContentReference first,
+    ContentReference second, {
+    required DateTime createdAt,
+  }) {
+    if (first == second) {
+      throw ArgumentError('An item cannot be related to itself.');
+    }
+    final firstKey = '${first.type.name}:${first.id}';
+    final secondKey = '${second.type.name}:${second.id}';
+    final left = firstKey.compareTo(secondKey) <= 0 ? first : second;
+    final right = identical(left, first) ? second : first;
+    final leftKey = '${left.type.name}:${left.id}';
+    final rightKey = '${right.type.name}:${right.id}';
+    return ItemRelationship(
+      id: '$leftKey|$rightKey',
+      first: left,
+      second: right,
+      createdAt: createdAt.toUtc(),
+    );
+  }
+
+  Map<String, Object?> toMap() => {
+    'firstType': first.type.name,
+    'firstId': first.id,
+    'secondType': second.type.name,
+    'secondId': second.id,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+  };
+
+  factory ItemRelationship.fromMap(String id, Map<String, Object?> map) =>
+      ItemRelationship(
+        id: id,
+        first: ContentReference(
+          type: ContentReferenceType.values.byName(map['firstType'] as String),
+          id: map['firstId'] as String,
+        ),
+        second: ContentReference(
+          type: ContentReferenceType.values.byName(map['secondType'] as String),
+          id: map['secondId'] as String,
+        ),
+        createdAt: DateTime.parse(map['createdAt'] as String),
+      );
 }
 
 enum TaskStatus { toDo, inProgress, done, skipped }
@@ -691,10 +778,15 @@ class SavedLink {
 
 /// Note and draft records whose embed relationships were removed with a file.
 class AttachmentReferences {
-  const AttachmentReferences({this.notes = const [], this.drafts = const []});
+  const AttachmentReferences({
+    this.notes = const [],
+    this.drafts = const [],
+    this.relationships = const [],
+  });
 
   final List<Note> notes;
   final List<NoteDraft> drafts;
+  final List<ItemRelationship> relationships;
 }
 
 /// A task belongs to one project or to Inbox when [projectId] is null.
