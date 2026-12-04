@@ -6,6 +6,8 @@ This checklist is for hands-on review of the features implemented in the local c
 
 - [ ] First launch with an empty workspace
 - [ ] Centered phone-sized web app on a desktop browser
+- [ ] Confirm Android launcher label and icon in English and Persian device locales
+- [ ] Install the HTTPS web app from Android Chrome and confirm the Second Brain home-screen name, icon, and standalone launch
 - [ ] Four home tabs and navigation between them
 - [ ] English labels and layout
 - [ ] Persian labels and right-to-left layout

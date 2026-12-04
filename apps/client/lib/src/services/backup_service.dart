@@ -99,7 +99,7 @@ class BackupService {
       final decoded = jsonDecode(utf8.decode(bytes));
       final root = _asMap(decoded, 'backup');
       if (root['format'] != backupFormat) {
-        throw const BackupFormatException('This is not a SecondBrain backup.');
+        throw const BackupFormatException('This is not a Second Brain backup.');
       }
       final version = root['formatVersion'];
       if (version is! int || version < 1 || version > backupFormatVersion) {
@@ -112,7 +112,7 @@ class BackupService {
           schemaVersion < 1 ||
           schemaVersion > localSchemaVersion) {
         throw const BackupFormatException(
-          'This backup was created by a newer version of SecondBrain.',
+          'This backup was created by a newer version of Second Brain.',
         );
       }
       final integrity = _asMap(root['integrity'], 'integrity');

@@ -1041,7 +1041,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get reminderPermissionExplanation =>
-      'SecondBrain برای یادآوری کارها و رویدادهای زمان‌بندی‌شده از اعلان‌ها استفاده می‌کند. حتی اگر اجازهٔ اعلان ندهید، می‌توانید یادآور را ذخیره کنید.';
+      'Second Brain برای یادآوری کارها و رویدادهای زمان‌بندی‌شده از اعلان‌ها استفاده می‌کند. حتی اگر اجازهٔ اعلان ندهید، می‌توانید یادآور را ذخیره کنید.';
 
   @override
   String get allowNotifications => 'اجازهٔ اعلان‌ها';
@@ -1059,14 +1059,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get webBackgroundAlertsUnavailable =>
-      'مرورگرها اعلان پس‌زمینهٔ زمان‌بندی‌شده را پشتیبانی نمی‌کنند. این یادآور فقط وقتی SecondBrain باز است اعلان می‌دهد.';
+      'مرورگرها اعلان پس‌زمینهٔ زمان‌بندی‌شده را پشتیبانی نمی‌کنند. این یادآور فقط وقتی Second Brain باز است اعلان می‌دهد.';
 
   @override
   String get notificationSettings => 'تنظیمات اعلان';
 
   @override
   String get browserNotificationSettingsHint =>
-      'مجوزهای این وب‌سایت را از نوار نشانی یا تنظیمات سایت مرورگر باز کنید، اعلان‌ها را مجاز کنید و SecondBrain را دوباره بارگیری کنید.';
+      'مجوزهای این وب‌سایت را از نوار نشانی یا تنظیمات سایت مرورگر باز کنید، اعلان‌ها را مجاز کنید و Second Brain را دوباره بارگیری کنید.';
 
   @override
   String reminderDue(String title) {

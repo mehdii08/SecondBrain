@@ -1,11 +1,13 @@
 {
-    "name": "SecondBrain",
-    "short_name": "SecondBrain",
+    "id": ".",
+    "name": "Second Brain",
+    "short_name": "Second Brain",
     "start_url": ".",
+    "scope": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "SecondBrain client for Android and web.",
+    "background_color": "#F5F4FA",
+    "theme_color": "#1688F5",
+    "description": "A calm home for everything you’re working on.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -102,7 +102,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'SecondBrain'**
+  /// **'Second Brain'**
   String get appName;
 
   /// No description provided for @projectsByArea.
@@ -2022,7 +2022,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderPermissionExplanation.
   ///
   /// In en, this message translates to:
-  /// **'SecondBrain uses notifications to alert you about scheduled tasks and events. You can still save reminders if you do not allow notifications.'**
+  /// **'Second Brain uses notifications to alert you about scheduled tasks and events. You can still save reminders if you do not allow notifications.'**
   String get reminderPermissionExplanation;
 
   /// No description provided for @allowNotifications.
@@ -2052,7 +2052,7 @@ abstract class AppLocalizations {
   /// No description provided for @webBackgroundAlertsUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Browsers cannot schedule background notifications. This reminder can alert only while SecondBrain stays open.'**
+  /// **'Browsers cannot schedule background notifications. This reminder can alert only while Second Brain stays open.'**
   String get webBackgroundAlertsUnavailable;
 
   /// No description provided for @notificationSettings.
@@ -2064,7 +2064,7 @@ abstract class AppLocalizations {
   /// No description provided for @browserNotificationSettingsHint.
   ///
   /// In en, this message translates to:
-  /// **'Open this website\'s permissions from your browser\'s address bar or site settings, allow notifications, then reload SecondBrain.'**
+  /// **'Open this website\'s permissions from your browser\'s address bar or site settings, allow notifications, then reload Second Brain.'**
   String get browserNotificationSettingsHint;
 
   /// No description provided for @reminderDue.

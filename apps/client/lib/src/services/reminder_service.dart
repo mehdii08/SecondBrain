@@ -63,7 +63,7 @@ class ReminderService {
             ?.createNotificationChannel(
               const AndroidNotificationChannel(
                 'secondbrain_reminders',
-                'SecondBrain reminders',
+                'Second Brain reminders',
                 description: 'Reminders for tasks and events',
                 importance: Importance.max,
                 playSound: true,
@@ -188,7 +188,7 @@ class ReminderService {
       } while (_syncAgain);
     } catch (error) {
       // Notification failures must never block saving or opening local data.
-      debugPrint('Could not update SecondBrain reminders: $error');
+      debugPrint('Could not update Second Brain reminders: $error');
     } finally {
       _syncing = false;
     }
@@ -226,7 +226,7 @@ class ReminderService {
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'secondbrain_reminders',
-            'SecondBrain reminders',
+            'Second Brain reminders',
             channelDescription: 'Reminders for tasks and events',
             importance: Importance.max,
             priority: Priority.high,

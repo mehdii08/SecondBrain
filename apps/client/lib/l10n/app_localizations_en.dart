@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'SecondBrain';
+  String get appName => 'Second Brain';
 
   @override
   String get projectsByArea => 'Projects by Area';
@@ -1040,7 +1040,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderPermissionExplanation =>
-      'SecondBrain uses notifications to alert you about scheduled tasks and events. You can still save reminders if you do not allow notifications.';
+      'Second Brain uses notifications to alert you about scheduled tasks and events. You can still save reminders if you do not allow notifications.';
 
   @override
   String get allowNotifications => 'Allow notifications';
@@ -1058,14 +1058,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webBackgroundAlertsUnavailable =>
-      'Browsers cannot schedule background notifications. This reminder can alert only while SecondBrain stays open.';
+      'Browsers cannot schedule background notifications. This reminder can alert only while Second Brain stays open.';
 
   @override
   String get notificationSettings => 'Notification settings';
 
   @override
   String get browserNotificationSettingsHint =>
-      'Open this website\'s permissions from your browser\'s address bar or site settings, allow notifications, then reload SecondBrain.';
+      'Open this website\'s permissions from your browser\'s address bar or site settings, allow notifications, then reload Second Brain.';
 
   @override
   String reminderDue(String title) {

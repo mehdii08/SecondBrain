@@ -7,6 +7,7 @@
 ## 1. Product and navigation
 
 - **User decision:** The app is a private, flexible second brain for areas of life, projects, tasks, notes, files, links, and events. It must ultimately provide the complete functional feature set described here. Android is first, web second; the same Flutter application serves both. Initial data is local, with accounts and a backend later.
+- **User decision:** The visible product name is **Second Brain**. The web client should be installable from an HTTPS origin as an Android home-screen app, using the same product name and a dedicated app icon. Browser installation uses the browser's own install action; it does not add an account or synchronize data with the Android build.
 - **Reference:** Home has Projects, Upcoming, Inbox, and Calendar tabs. A General project has Tasks, Notes, Files, Links, and Calendar tabs. Keep these primary tabs and the visual structure shown in the screenshots.
 - **SecondBrain rule:** Add a Library entry in the Projects screen header. It opens app-wide Notes, Files, and Links views with search and project/area filters, including items in Inbox. Opening a result goes to the same item record as its project or Inbox view. This fulfills the user's request for cross-project access while preserving the four home tabs.
 - **SecondBrain rule:** A search action from the Library and Upcoming can search titles, descriptions, note text, link URLs, tags, and project names. Results show item type and home location. Search is local in the initial version and account-scoped later.

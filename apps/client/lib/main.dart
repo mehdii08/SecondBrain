@@ -76,7 +76,7 @@ class SecondBrainApp extends StatelessWidget {
     animation: settings,
     builder: (context, _) => MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'SecondBrain',
+      title: 'Second Brain',
       locale: settings.languageCode == null
           ? null
           : Locale(settings.languageCode!),
