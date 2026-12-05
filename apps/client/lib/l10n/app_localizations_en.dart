@@ -329,6 +329,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkExisting => 'Link existing';
 
   @override
+  String get createAndLink => 'Create and link';
+
+  @override
   String get noRelatedItems => 'No related items yet.';
 
   @override

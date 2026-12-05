@@ -23,10 +23,13 @@ abstract class OrganizationRepository {
     String folderId, {
     required String? destinationFolderId,
   });
-  Future<void> saveNote(Note note);
+  Future<void> saveNote(Note note, {ContentReference? linkTo});
   Future<void> saveNoteDraft(NoteDraft draft);
-  Future<void> saveAttachment(StoredAttachment attachment);
-  Future<void> saveLink(SavedLink link);
+  Future<void> saveAttachment(
+    StoredAttachment attachment, {
+    ContentReference? linkTo,
+  });
+  Future<void> saveLink(SavedLink link, {ContentReference? linkTo});
   Future<List<ItemRelationship>> deleteLink(String linkId);
   Future<AttachmentReferences> deleteAttachment(String attachmentId);
   Future<void> restoreAttachment(
@@ -37,7 +40,7 @@ abstract class OrganizationRepository {
   Future<List<ItemRelationship>> deleteNote(String noteId);
   Future<void> saveTask(ProjectTask task);
   Future<List<ItemRelationship>> deleteTask(String taskId);
-  Future<void> saveEvent(CalendarEvent event);
+  Future<void> saveEvent(CalendarEvent event, {ContentReference? linkTo});
   Future<List<ItemRelationship>> deleteEvent(String eventId);
   Future<void> saveOccurrence(RecurrenceOccurrence occurrence);
   Future<void> deleteOccurrence(RecurrenceOccurrence occurrence);
@@ -721,15 +724,48 @@ class SembastOrganizationRepository
       relationship.second,
       createdAt: relationship.createdAt,
     );
-    await database.transaction((txn) async {
-      for (final reference in [normalized.first, normalized.second]) {
-        if (!await _referenceExists(txn, reference)) {
-          throw StateError('A related item no longer exists.');
-        }
+    await database.transaction((txn) => _putRelationship(txn, normalized));
+  }
+
+  Future<void> _putRelationship(
+    DatabaseClient client,
+    ItemRelationship relationship,
+  ) async {
+    for (final reference in [relationship.first, relationship.second]) {
+      if (!await _referenceExists(client, reference)) {
+        throw StateError('A related item no longer exists.');
       }
-      final existing = await _relationships.record(normalized.id).get(txn);
-      if (existing == null) {
-        await _relationships.record(normalized.id).put(txn, normalized.toMap());
+    }
+    final record = _relationships.record(relationship.id);
+    if (await record.get(client) == null) {
+      await record.put(client, relationship.toMap());
+    }
+  }
+
+  Future<void> _saveContent(
+    RecordRef<String, Map<String, Object?>> record,
+    Map<String, Object?> value, {
+    required ContentReferenceType type,
+    required ContentReference? linkTo,
+  }) async {
+    if (linkTo == null && type != ContentReferenceType.note) {
+      await record.put(database, value);
+      return;
+    }
+    await database.transaction((txn) async {
+      await record.put(txn, value);
+      if (type == ContentReferenceType.note) {
+        await _noteDrafts.record(record.key).delete(txn);
+      }
+      if (linkTo != null) {
+        await _putRelationship(
+          txn,
+          ItemRelationship.between(
+            linkTo,
+            ContentReference(type: type, id: record.key),
+            createdAt: DateTime.now().toUtc(),
+          ),
+        );
       }
     });
   }
@@ -907,7 +943,7 @@ class SembastOrganizationRepository
   }
 
   @override
-  Future<void> saveNote(Note note) async {
+  Future<void> saveNote(Note note, {ContentReference? linkTo}) async {
     if (note.title.isEmpty && note.attachmentIds.isEmpty) {
       throw ArgumentError('A note needs at least one non-empty line.');
     }
@@ -917,10 +953,12 @@ class SembastOrganizationRepository
     }
     await _validateFolderPlacement(note.projectId, note.folderId);
     await _validateTagAssignments(note.projectId, note.tagIds);
-    await database.transaction((txn) async {
-      await _notes.record(note.id).put(txn, note.toMap());
-      await _noteDrafts.record(note.id).delete(txn);
-    });
+    await _saveContent(
+      _notes.record(note.id),
+      note.toMap(),
+      type: ContentReferenceType.note,
+      linkTo: linkTo,
+    );
   }
 
   @override
@@ -935,18 +973,26 @@ class SembastOrganizationRepository
   }
 
   @override
-  Future<void> saveAttachment(StoredAttachment attachment) async {
+  Future<void> saveAttachment(
+    StoredAttachment attachment, {
+    ContentReference? linkTo,
+  }) async {
     if (attachment.projectId != null &&
         await _projects.record(attachment.projectId!).get(database) == null) {
       throw StateError('The selected project no longer exists.');
     }
     await _validateFolderPlacement(attachment.projectId, attachment.folderId);
     await _validateTagAssignments(attachment.projectId, attachment.tagIds);
-    await _attachments.record(attachment.id).put(database, attachment.toMap());
+    await _saveContent(
+      _attachments.record(attachment.id),
+      attachment.toMap(),
+      type: ContentReferenceType.file,
+      linkTo: linkTo,
+    );
   }
 
   @override
-  Future<void> saveLink(SavedLink link) async {
+  Future<void> saveLink(SavedLink link, {ContentReference? linkTo}) async {
     final uri = Uri.tryParse(link.url);
     if (uri == null ||
         !uri.hasAuthority ||
@@ -960,7 +1006,12 @@ class SembastOrganizationRepository
     }
     await _validateFolderPlacement(link.projectId, link.folderId);
     await _validateTagAssignments(link.projectId, link.tagIds);
-    await _links.record(link.id).put(database, link.toMap());
+    await _saveContent(
+      _links.record(link.id),
+      link.toMap(),
+      type: ContentReferenceType.link,
+      linkTo: linkTo,
+    );
   }
 
   @override
@@ -1182,7 +1233,10 @@ class SembastOrganizationRepository
   }
 
   @override
-  Future<void> saveEvent(CalendarEvent event) async {
+  Future<void> saveEvent(
+    CalendarEvent event, {
+    ContentReference? linkTo,
+  }) async {
     if (event.title.trim().isEmpty) {
       throw ArgumentError('Event title is required.');
     }
@@ -1237,7 +1291,12 @@ class SembastOrganizationRepository
     )) {
       throw ArgumentError('Reminder offsets must be between 0 and 365 days.');
     }
-    await _events.record(event.id).put(database, event.toMap());
+    await _saveContent(
+      _events.record(event.id),
+      event.toMap(),
+      type: ContentReferenceType.event,
+      linkTo: linkTo,
+    );
   }
 
   @override

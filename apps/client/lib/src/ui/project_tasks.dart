@@ -501,6 +501,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
               if (widget.task != null && widget.occurrence == null)
                 RelatedContentSection(
                   organization: widget.organization,
+                  projectId: widget.task!.projectId,
                   source: ContentReference(
                     type: ContentReferenceType.task,
                     id: widget.task!.id,

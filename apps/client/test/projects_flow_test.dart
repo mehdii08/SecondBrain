@@ -253,10 +253,11 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> saveNote(Note note) async {
+  Future<void> saveNote(Note note, {ContentReference? linkTo}) async {
     notes.removeWhere((value) => value.id == note.id);
     notes.add(note);
     noteDrafts.removeWhere((value) => value.id == note.id);
+    await _linkIfRequested(ContentReferenceType.note, note.id, linkTo);
   }
 
   @override
@@ -266,15 +267,35 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> saveAttachment(StoredAttachment attachment) async {
+  Future<void> saveAttachment(
+    StoredAttachment attachment, {
+    ContentReference? linkTo,
+  }) async {
     attachments.removeWhere((value) => value.id == attachment.id);
     attachments.add(attachment);
+    await _linkIfRequested(ContentReferenceType.file, attachment.id, linkTo);
   }
 
   @override
-  Future<void> saveLink(SavedLink link) async {
+  Future<void> saveLink(SavedLink link, {ContentReference? linkTo}) async {
     links.removeWhere((value) => value.id == link.id);
     links.add(link);
+    await _linkIfRequested(ContentReferenceType.link, link.id, linkTo);
+  }
+
+  Future<void> _linkIfRequested(
+    ContentReferenceType type,
+    String id,
+    ContentReference? linkTo,
+  ) async {
+    if (linkTo == null) return;
+    await saveRelationship(
+      ItemRelationship.between(
+        linkTo,
+        ContentReference(type: type, id: id),
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
   }
 
   @override
@@ -373,9 +394,13 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
-  Future<void> saveEvent(CalendarEvent event) async {
+  Future<void> saveEvent(
+    CalendarEvent event, {
+    ContentReference? linkTo,
+  }) async {
     events.removeWhere((value) => value.id == event.id);
     events.add(event);
+    await _linkIfRequested(ContentReferenceType.event, event.id, linkTo);
   }
 
   @override

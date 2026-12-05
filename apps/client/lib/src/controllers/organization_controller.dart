@@ -544,7 +544,7 @@ class OrganizationController extends ChangeNotifier {
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
   }
 
-  Future<void> saveNote(NoteDraft draft) async {
+  Future<void> saveNote(NoteDraft draft, {ContentReference? linkTo}) async {
     final previous = notes.where((note) => note.id == draft.id).firstOrNull;
     final selectedFolder = draft.folderId == null
         ? null
@@ -582,6 +582,7 @@ class OrganizationController extends ChangeNotifier {
         createdAt: previous?.createdAt ?? normalizedDraft.createdAt,
         updatedAt: now,
       ),
+      linkTo: linkTo,
     );
     await refresh();
   }
@@ -640,6 +641,7 @@ class OrganizationController extends ChangeNotifier {
     required String? projectId,
     String? folderId,
     List<String> tagIds = const [],
+    ContentReference? linkTo,
   }) async {
     final storage = attachmentStorage;
     if (storage == null) {
@@ -663,7 +665,7 @@ class OrganizationController extends ChangeNotifier {
     );
     await storage.put(attachment.id, bytes);
     try {
-      await repository.saveAttachment(attachment);
+      await repository.saveAttachment(attachment, linkTo: linkTo);
     } catch (_) {
       await storage.delete(attachment.id);
       rethrow;
@@ -705,6 +707,7 @@ class OrganizationController extends ChangeNotifier {
     String? previewDescription,
     String? previewImageUrl,
     String? faviconUrl,
+    ContentReference? linkTo,
   }) async {
     if (projectId != null && !projects.any((item) => item.id == projectId)) {
       throw StateError('The selected project no longer exists.');
@@ -725,7 +728,7 @@ class OrganizationController extends ChangeNotifier {
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     );
-    await repository.saveLink(link);
+    await repository.saveLink(link, linkTo: linkTo);
     await refresh();
     return link;
   }
@@ -1023,6 +1026,7 @@ class OrganizationController extends ChangeNotifier {
     List<int> reminderOffsetsMinutes = const [],
     int? colorValue,
     int shade = 3,
+    ContentReference? linkTo,
   }) async {
     final project = projectId == null
         ? null
@@ -1051,6 +1055,7 @@ class OrganizationController extends ChangeNotifier {
         createdAt: now,
         updatedAt: now,
       ),
+      linkTo: linkTo,
     );
     await refresh();
   }

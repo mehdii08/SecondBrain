@@ -699,6 +699,12 @@ abstract class AppLocalizations {
   /// **'Link existing'**
   String get linkExisting;
 
+  /// No description provided for @createAndLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and link'**
+  String get createAndLink;
+
   /// No description provided for @noRelatedItems.
   ///
   /// In en, this message translates to:

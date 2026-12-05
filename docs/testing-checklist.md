@@ -149,6 +149,10 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Open a task's Related Content panel and see the All/Notes/Events/Files/Links tabs with per-type counts
 - [ ] Search existing items by title or project/Inbox location
 - [ ] Link multiple existing notes, events, files, and links from different projects and Inbox to one task
+- [ ] Create and link a note, event, file, and saved link from their task tabs
+- [ ] Choose each content type from Create and link on the All tab
+- [ ] Confirm newly linked content appears after save and belongs to the task's project or Inbox
+- [ ] Cancel Create and link and confirm no relationship is added
 - [ ] Link one saved file to tasks in two different projects without creating a copy
 - [ ] Confirm the picker hides the source task and already-related items
 - [ ] Open each related item from the task detail panel

@@ -5,7 +5,10 @@ import '../controllers/organization_controller.dart';
 import '../data/attachment_storage_contract.dart';
 import '../domain/organization.dart';
 import 'design.dart';
-import 'files_page.dart' show AttachmentThumbnail;
+import 'event_editor.dart';
+import 'files_page.dart' show AttachmentThumbnail, showFileCaptureSheet;
+import 'links_page.dart' show showLinkEditor;
+import 'notes_page.dart' show showNoteEditor;
 
 const _relatedContentTypes = [
   ContentReferenceType.note,
@@ -26,13 +29,17 @@ Future<List<ContentReference>?> showRelatedItemsPicker(
   BuildContext context,
   OrganizationController organization, {
   required ContentReference source,
+  ContentReferenceType? initialType,
 }) => showModalBottomSheet<List<ContentReference>>(
   context: context,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 430),
   backgroundColor: appPageColor(context),
-  builder: (_) =>
-      _RelatedItemsPicker(organization: organization, source: source),
+  builder: (_) => _RelatedItemsPicker(
+    organization: organization,
+    source: source,
+    initialType: initialType,
+  ),
 );
 
 class RelatedContentSection extends StatefulWidget {
@@ -40,11 +47,13 @@ class RelatedContentSection extends StatefulWidget {
     super.key,
     required this.organization,
     required this.source,
+    required this.projectId,
     required this.onOpen,
   });
 
   final OrganizationController organization;
   final ContentReference source;
+  final String? projectId;
   final ValueChanged<ContentReference> onOpen;
 
   @override
@@ -53,6 +62,7 @@ class RelatedContentSection extends StatefulWidget {
 
 class _RelatedContentSectionState extends State<RelatedContentSection> {
   ContentReferenceType? selectedType;
+  bool _creating = false;
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -104,7 +114,7 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
                 ),
                 _CountPill(count: references.length),
                 IconButton(
-                  onPressed: _linkExisting,
+                  onPressed: _creating ? null : _linkExisting,
                   tooltip: strings.linkExisting,
                   icon: Icon(Icons.link, color: Color(0xFF194C7C)),
                 ),
@@ -165,10 +175,35 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
                 ),
             ],
             const SizedBox(height: 6),
-            DashedAction(
-              label: strings.linkExisting,
-              icon: Icons.link,
-              onPressed: _linkExisting,
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _creating ? null : _linkExisting,
+                  icon: const Icon(Icons.link, size: 18),
+                  label: Text(strings.linkExisting),
+                ),
+                if (type != null)
+                  _createButton(strings, () => _createAndLink(type))
+                else
+                  MenuAnchor(
+                    menuChildren: [
+                      for (final itemType in _relatedContentTypes)
+                        MenuItemButton(
+                          leadingIcon: Icon(_contentKind(itemType).icon),
+                          onPressed: () => _createAndLink(itemType),
+                          child: Text(_createTypeLabel(strings, itemType)),
+                        ),
+                    ],
+                    builder: (_, controller, _) => _createButton(
+                      strings,
+                      () => controller.isOpen
+                          ? controller.close()
+                          : controller.open(),
+                    ),
+                  ),
+              ],
             ),
           ],
         ),
@@ -176,11 +211,86 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
     },
   );
 
+  Widget _createButton(AppLocalizations strings, VoidCallback onPressed) =>
+      OutlinedButton.icon(
+        onPressed: _creating ? null : onPressed,
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(strings.createAndLink),
+      );
+
+  String _createTypeLabel(
+    AppLocalizations strings,
+    ContentReferenceType type,
+  ) => switch (type) {
+    ContentReferenceType.task => strings.addMenuTask,
+    ContentReferenceType.note => strings.addMenuNote,
+    ContentReferenceType.event => strings.addMenuEvent,
+    ContentReferenceType.file => strings.addMenuFile,
+    ContentReferenceType.link => strings.addMenuLink,
+  };
+
+  Future<void> _createAndLink(ContentReferenceType type) async {
+    if (_creating || !mounted) return;
+    setState(() => _creating = true);
+    final organization = widget.organization;
+    final projectId = widget.projectId;
+    final source = widget.source;
+    try {
+      switch (type) {
+        case ContentReferenceType.note:
+          await showNoteEditor(
+            context,
+            organization,
+            projectId: projectId,
+            linkTo: source,
+          );
+        case ContentReferenceType.event:
+          await showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            constraints: const BoxConstraints(maxWidth: 430),
+            backgroundColor: appPageColor(context),
+            builder: (_) => EventEditorSheet(
+              organization: organization,
+              initialProjectId: projectId,
+              fixedPlacement: true,
+              linkTo: source,
+            ),
+          );
+        case ContentReferenceType.file:
+          await showFileCaptureSheet(
+            context,
+            organization,
+            projectId: projectId,
+            linkTo: source,
+          );
+        case ContentReferenceType.link:
+          await showLinkEditor(
+            context,
+            organization,
+            projectId: projectId,
+            linkTo: source,
+          );
+        case ContentReferenceType.task:
+          throw ArgumentError.value(type, 'type', 'Unsupported content type');
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _creating = false);
+    }
+  }
+
   Future<void> _linkExisting() async {
     final references = await showRelatedItemsPicker(
       context,
       widget.organization,
       source: widget.source,
+      initialType: selectedType,
     );
     if (references == null || !mounted) return;
     try {
@@ -209,10 +319,15 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
 }
 
 class _RelatedItemsPicker extends StatefulWidget {
-  const _RelatedItemsPicker({required this.organization, required this.source});
+  const _RelatedItemsPicker({
+    required this.organization,
+    required this.source,
+    this.initialType,
+  });
 
   final OrganizationController organization;
   final ContentReference source;
+  final ContentReferenceType? initialType;
 
   @override
   State<_RelatedItemsPicker> createState() => _RelatedItemsPickerState();
@@ -221,7 +336,7 @@ class _RelatedItemsPicker extends StatefulWidget {
 class _RelatedItemsPickerState extends State<_RelatedItemsPicker> {
   final searchController = TextEditingController();
   final Set<ContentReference> selected = {};
-  ContentReferenceType? selectedType;
+  late ContentReferenceType? selectedType = widget.initialType;
 
   @override
   void dispose() {

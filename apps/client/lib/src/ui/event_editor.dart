@@ -21,6 +21,7 @@ class EventEditorSheet extends StatefulWidget {
     this.initialDate,
     this.initialProjectId,
     this.fixedPlacement = false,
+    this.linkTo,
   });
 
   final OrganizationController organization;
@@ -29,6 +30,7 @@ class EventEditorSheet extends StatefulWidget {
   final DateTime? initialDate;
   final String? initialProjectId;
   final bool fixedPlacement;
+  final ContentReference? linkTo;
 
   @override
   State<EventEditorSheet> createState() => _EventEditorSheetState();
@@ -346,6 +348,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
           colorValue: colorValue,
           recurrenceRule: recurrenceRule,
           reminderOffsetsMinutes: reminderOffsetsMinutes,
+          linkTo: widget.linkTo,
         );
       } else if (widget.occurrence != null) {
         await widget.organization.saveEventOccurrenceEdits(

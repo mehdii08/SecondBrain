@@ -18,6 +18,7 @@ Future<void> showLinkEditor(
   OrganizationController organization, {
   SavedLink? link,
   String? projectId,
+  ContentReference? linkTo,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -28,6 +29,7 @@ Future<void> showLinkEditor(
     organization: organization,
     link: link,
     projectId: projectId,
+    linkTo: linkTo,
   ),
 );
 
@@ -242,11 +244,13 @@ class _LinkEditorSheet extends StatefulWidget {
     required this.organization,
     required this.projectId,
     this.link,
+    this.linkTo,
   });
 
   final OrganizationController organization;
   final SavedLink? link;
   final String? projectId;
+  final ContentReference? linkTo;
 
   @override
   State<_LinkEditorSheet> createState() => _LinkEditorSheetState();
@@ -367,6 +371,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
         previewDescription: _preview?.description,
         previewImageUrl: _preview?.imageUrl,
         faviconUrl: _preview?.faviconUrl,
+        linkTo: widget.linkTo,
       );
       if (mounted) Navigator.pop(context);
     } catch (_) {

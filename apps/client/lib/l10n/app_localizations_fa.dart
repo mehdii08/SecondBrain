@@ -328,6 +328,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get linkExisting => 'پیوند به مورد موجود';
 
   @override
+  String get createAndLink => 'ایجاد و پیوند';
+
+  @override
   String get noRelatedItems => 'هنوز مورد مرتبطی نیست.';
 
   @override

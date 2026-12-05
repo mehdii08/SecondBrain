@@ -105,6 +105,7 @@
   "relatedContent": "Related Content",
   "all": "All",
   "linkExisting": "Link existing",
+  "createAndLink": "Create and link",
   "noRelatedItems": "No related items yet.",
   "searchRelatedItems": "Search items",
   "removeRelationship": "Remove link",

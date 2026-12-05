@@ -20,6 +20,7 @@ Future<void> showNoteEditor(
   Note? note,
   NoteDraft? draft,
   String? projectId,
+  ContentReference? linkTo,
 }) async {
   final activeDraft =
       draft ??
@@ -36,6 +37,7 @@ Future<void> showNoteEditor(
       organization: organization,
       note: note,
       draft: activeDraft,
+      linkTo: linkTo,
     ),
   );
 }
@@ -282,11 +284,13 @@ class NoteEditorSheet extends StatefulWidget {
     required this.organization,
     required this.draft,
     this.note,
+    this.linkTo,
   });
 
   final OrganizationController organization;
   final NoteDraft draft;
   final Note? note;
+  final ContentReference? linkTo;
 
   @override
   State<NoteEditorSheet> createState() => _NoteEditorSheetState();
@@ -441,6 +445,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
           tagIds: tagIds,
           updatedAt: DateTime.now().toUtc(),
         ),
+        linkTo: widget.linkTo,
       );
       await _popSheet();
     } catch (_) {

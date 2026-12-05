@@ -18,6 +18,7 @@ Future<void> showFileCaptureSheet(
   BuildContext context,
   OrganizationController organization, {
   required String? projectId,
+  ContentReference? linkTo,
 }) async {
   final strings = AppLocalizations.of(context);
   String? selectedFolderId;
@@ -181,6 +182,7 @@ Future<void> showFileCaptureSheet(
       projectId: projectId,
       folderId: selectedFolderId,
       tagIds: selectedTagIds,
+      linkTo: linkTo,
     );
   } catch (_) {
     if (context.mounted) {

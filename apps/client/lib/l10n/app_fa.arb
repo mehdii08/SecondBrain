@@ -105,6 +105,7 @@
   "relatedContent": "محتوای مرتبط",
   "all": "همه",
   "linkExisting": "پیوند به مورد موجود",
+  "createAndLink": "ایجاد و پیوند",
   "noRelatedItems": "هنوز مورد مرتبطی نیست.",
   "searchRelatedItems": "جستجوی موارد",
   "removeRelationship": "حذف پیوند",
