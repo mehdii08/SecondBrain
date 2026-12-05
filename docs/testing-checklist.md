@@ -108,6 +108,9 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Move a folder under another folder
 - [ ] Prevent moving a folder into itself or one of its descendants
 - [ ] Reorder folders among siblings
+- [ ] Confirm unfiled tasks appear in the first Tasks group and filed tasks appear in their own folder groups
+- [ ] Confirm empty folders and subfolders show separate named empty cards
+- [ ] Create a task from a populated or empty folder group and confirm its folder is preselected
 - [ ] Assign a task to a folder from task capture
 - [ ] Find the labeled Folder row near the top of the task editor and save an assignment
 - [ ] Move a parent task to another folder and confirm its subtasks follow

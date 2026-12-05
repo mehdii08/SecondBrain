@@ -5,7 +5,7 @@ This is the progress tracker and implementation order for building the [complete
 ## Current status
 
 - **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages pipeline; local Milestone 1 area/project creation, editing, and organization actions.
-- **Current focus:** Review task folder assignment, synchronized event dates, and Create and link on the local web app. Settings and Calendar review remain open. Android checks remain paused at the user's request.
+- **Current focus:** Review project task groups, empty folders, and direct task creation from a folder on the local web app. Event dates and Create and link remain open for review. Android checks remain paused at the user's request.
 - **Next:** Resume Milestone 6 Trip cover and packing list, then Journal project features. Milestone 5 hands-on review and Android checks remain open for when the user tests.
 - **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
 

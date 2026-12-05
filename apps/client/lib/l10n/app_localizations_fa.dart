@@ -685,6 +685,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noTasksInProject => 'کاری در این پروژه نیست';
 
   @override
+  String get noUnsortedTasks => 'کاری بیرون از پوشه‌ها نیست';
+
+  @override
+  String get noTasksInFolder => 'کاری در این پوشه نیست';
+
+  @override
   String get noInboxTasks => 'هنوز کاری در صندوق ورودی نیست.';
 
   @override

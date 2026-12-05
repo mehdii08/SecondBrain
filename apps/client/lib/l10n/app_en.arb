@@ -229,6 +229,8 @@
   "moveDown": "Move down",
   "noTasks": "No tasks yet",
   "noTasksInProject": "No tasks in this project",
+  "noUnsortedTasks": "No tasks outside folders",
+  "noTasksInFolder": "No tasks in this folder",
   "noInboxTasks": "No tasks in your Inbox yet.",
   "noFilesInProject": "No files in this project",
   "noLinksInProject": "No links in this project",

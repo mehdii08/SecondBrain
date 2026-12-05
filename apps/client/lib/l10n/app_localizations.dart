@@ -1349,6 +1349,18 @@ abstract class AppLocalizations {
   /// **'No tasks in this project'**
   String get noTasksInProject;
 
+  /// No description provided for @noUnsortedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks outside folders'**
+  String get noUnsortedTasks;
+
+  /// No description provided for @noTasksInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks in this folder'**
+  String get noTasksInFolder;
+
   /// No description provided for @noInboxTasks.
   ///
   /// In en, this message translates to:

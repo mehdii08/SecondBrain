@@ -37,13 +37,14 @@ class _ProjectDetailState extends State<ProjectDetail> {
   int selectedTab = 0;
   bool newestTasksFirst = false;
 
-  Future<void> showTaskCapture() => showModalBottomSheet<void>(
+  Future<void> showTaskCapture(String? folderId) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 430),
     backgroundColor: appPageColor(context),
     builder: (_) => TaskCaptureSheet(
       projectId: widget.projectId,
+      initialFolderId: folderId,
       organization: widget.organization,
     ),
   );

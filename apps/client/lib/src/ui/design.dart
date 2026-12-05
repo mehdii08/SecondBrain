@@ -150,15 +150,17 @@ class ContentGroupHeading extends StatelessWidget {
     required this.kind,
     required this.title,
     required this.count,
-    required this.addLabel,
-    required this.onAdd,
+    this.addLabel,
+    this.onAdd,
+    this.icon,
   });
 
   final ContentKind kind;
   final String title;
   final int count;
-  final String addLabel;
-  final VoidCallback onAdd;
+  final String? addLabel;
+  final VoidCallback? onAdd;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -167,24 +169,30 @@ class ContentGroupHeading extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: 8),
       child: Row(
         children: [
-          Icon(kind.icon, size: 20, color: accent),
+          Icon(icon ?? kind.icon, size: 20, color: accent),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                color: accent,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: TextStyle(
+                  color: accent,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
           Text('$count', style: TextStyle(color: accent)),
-          IconButton(
-            tooltip: addLabel,
-            onPressed: onAdd,
-            icon: Icon(Icons.add, color: accent),
-          ),
+          if (onAdd != null)
+            IconButton(
+              tooltip: addLabel,
+              onPressed: onAdd,
+              icon: Icon(Icons.add, color: accent),
+            )
+          else
+            const SizedBox(width: 8),
         ],
       ),
     );
@@ -249,6 +257,8 @@ class ContentEmptyState extends StatelessWidget {
     required this.message,
     required this.actionLabel,
     required this.onAdd,
+    this.title,
+    this.headingIcon,
   });
 
   const ContentEmptyState.message({
@@ -256,12 +266,16 @@ class ContentEmptyState extends StatelessWidget {
     required this.kind,
     required this.message,
   }) : actionLabel = null,
-       onAdd = null;
+       onAdd = null,
+       title = null,
+       headingIcon = null;
 
   final ContentKind kind;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAdd;
+  final String? title;
+  final IconData? headingIcon;
 
   @override
   Widget build(BuildContext context) => ContentGroup(
@@ -269,6 +283,16 @@ class ContentEmptyState extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (title case final heading?)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: ContentGroupHeading(
+              kind: kind,
+              title: heading,
+              count: 0,
+              icon: headingIcon,
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.all(12),
           child: Text(

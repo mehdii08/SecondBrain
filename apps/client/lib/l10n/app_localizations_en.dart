@@ -685,6 +685,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTasksInProject => 'No tasks in this project';
 
   @override
+  String get noUnsortedTasks => 'No tasks outside folders';
+
+  @override
+  String get noTasksInFolder => 'No tasks in this folder';
+
+  @override
   String get noInboxTasks => 'No tasks in your Inbox yet.';
 
   @override

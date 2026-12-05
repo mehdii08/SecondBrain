@@ -145,7 +145,9 @@ class _FolderPickerSheet extends StatelessWidget {
                         ),
                       )
                     else
-                      for (final (folder, depth) in _flattenFolders(folders))
+                      for (final (folder, depth) in orderedProjectFolders(
+                        folders,
+                      ))
                         _FolderChoiceRow(
                           title: folder.name,
                           selected: selectedFolderId == folder.id,
@@ -242,7 +244,7 @@ class _FolderManagerSheet extends StatelessWidget {
                           20,
                         ),
                         children: [
-                          for (final (folder, depth) in _flattenFolders(
+                          for (final (folder, depth) in orderedProjectFolders(
                             folders,
                           ))
                             _FolderManagerRow(
@@ -349,7 +351,7 @@ class _FolderManagerSheet extends StatelessWidget {
                   const ProjectFolderChoice(null),
                 ),
               ),
-              for (final (target, depth) in _flattenFolders(choices))
+              for (final (target, depth) in orderedProjectFolders(choices))
                 _FolderChoiceRow(
                   title: target.name,
                   depth: depth,
@@ -566,7 +568,7 @@ Future<String?> _askFolderName(
   return name == null || name.trim().isEmpty ? null : name.trim();
 }
 
-List<(ProjectFolder, int)> _flattenFolders(List<ProjectFolder> folders) {
+List<(ProjectFolder, int)> orderedProjectFolders(List<ProjectFolder> folders) {
   final children = <String?, List<ProjectFolder>>{};
   for (final folder in folders) {
     children.putIfAbsent(folder.parentFolderId, () => []).add(folder);

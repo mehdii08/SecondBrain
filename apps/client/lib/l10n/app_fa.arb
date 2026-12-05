@@ -229,6 +229,8 @@
   "moveDown": "انتقال به پایین",
   "noTasks": "هنوز کاری نیست",
   "noTasksInProject": "کاری در این پروژه نیست",
+  "noUnsortedTasks": "کاری بیرون از پوشه‌ها نیست",
+  "noTasksInFolder": "کاری در این پوشه نیست",
   "noInboxTasks": "هنوز کاری در صندوق ورودی نیست.",
   "noFilesInProject": "فایلی در این پروژه نیست",
   "noLinksInProject": "پیوندی در این پروژه نیست",
