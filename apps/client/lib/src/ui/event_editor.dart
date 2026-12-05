@@ -20,6 +20,7 @@ class EventEditorSheet extends StatefulWidget {
     this.occurrence,
     this.initialDate,
     this.initialProjectId,
+    this.fixedPlacement = false,
   });
 
   final OrganizationController organization;
@@ -27,6 +28,7 @@ class EventEditorSheet extends StatefulWidget {
   final EventOccurrenceProjection? occurrence;
   final DateTime? initialDate;
   final String? initialProjectId;
+  final bool fixedPlacement;
 
   @override
   State<EventEditorSheet> createState() => _EventEditorSheetState();
@@ -619,11 +621,16 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                   child: ListTile(
                     leading: Icon(Icons.inbox_outlined),
                     title: Text(strings.project),
-                    trailing: TextButton(
-                      onPressed: chooseProject,
-                      child: Text(currentProject?.name ?? strings.inbox),
-                    ),
-                    onTap: chooseProject,
+                    trailing: widget.fixedPlacement
+                        ? null
+                        : TextButton(
+                            onPressed: chooseProject,
+                            child: Text(currentProject?.name ?? strings.inbox),
+                          ),
+                    subtitle: widget.fixedPlacement
+                        ? Text(currentProject?.name ?? strings.inbox)
+                        : null,
+                    onTap: widget.fixedPlacement ? null : chooseProject,
                   ),
                 ),
                 if (projectId != null) ...[

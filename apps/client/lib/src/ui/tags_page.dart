@@ -415,7 +415,10 @@ class _TagSection extends StatelessWidget {
                   ),
                 if (tags.isNotEmpty) const Divider(height: 1),
                 ListTile(
-                  leading: Icon(Icons.add, color: appMutedText(context)),
+                  leading: Icon(
+                    Icons.label_outline,
+                    color: appMutedText(context),
+                  ),
                   title: Text(
                     createLabel,
                     style: TextStyle(color: appMutedText(context)),

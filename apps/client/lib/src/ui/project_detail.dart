@@ -5,6 +5,7 @@ import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'calendar_page.dart';
+import 'content_add_menu.dart';
 import 'date_presentation.dart';
 import 'design.dart';
 import 'event_editor.dart';
@@ -162,6 +163,10 @@ class _ProjectDetailState extends State<ProjectDetail> {
         Icons.link,
         Icons.calendar_today_outlined,
       ];
+      final addMenu = ContentAddMenu(
+        organization: widget.organization,
+        projectId: project.id,
+      );
       return Scaffold(
         appBar: selectedTab == 4
             ? null
@@ -209,35 +214,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                       ),
                     ],
                   ),
-                  if (selectedTab == 0 ||
-                      selectedTab == 1 ||
-                      selectedTab == 2 ||
-                      selectedTab == 3)
-                    IconButton(
-                      icon: Icon(Icons.add, size: 29),
-                      tooltip: selectedTab == 0
-                          ? strings.newTask
-                          : selectedTab == 1
-                          ? strings.newNote
-                          : selectedTab == 2
-                          ? strings.newFile
-                          : strings.addLink,
-                      onPressed: selectedTab == 0
-                          ? showTaskCapture
-                          : selectedTab == 1
-                          ? showNoteCapture
-                          : selectedTab == 2
-                          ? () => showFileCaptureSheet(
-                              context,
-                              widget.organization,
-                              projectId: project.id,
-                            )
-                          : () => showLinkEditor(
-                              context,
-                              widget.organization,
-                              projectId: project.id,
-                            ),
-                    ),
+                  addMenu,
                 ],
               ),
         body: selectedTab == 4
@@ -305,6 +282,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                           .toList(),
                       recurringOccurrences: nextRecurringOccurrences,
                       newestFirst: newestTasksFirst,
+                      addMenu: addMenu,
                       onAdd: showTaskCapture,
                       onOpen: (row) =>
                           showTaskEditor(row.task, occurrence: row.occurrence),
@@ -374,6 +352,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
             : selectedTab == 1
             ? NotesListView(
                 heading: strings.notes,
+                addMenu: addMenu,
                 emptyMessage: strings.noNotesInProject,
                 notes: widget.organization.notes
                     .where((note) => note.projectId == project.id)
@@ -402,6 +381,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                     .where((file) => file.projectId == project.id)
                     .toList(),
                 heading: strings.files,
+                addMenu: addMenu,
                 emptyMessage: strings.noFilesInProject,
                 onAdd: () => showFileCaptureSheet(
                   context,
@@ -415,8 +395,8 @@ class _ProjectDetailState extends State<ProjectDetail> {
                     .where((link) => link.projectId == project.id)
                     .toList(),
                 heading: strings.links,
+                addMenu: addMenu,
                 emptyMessage: strings.noLinksInProject,
-                projectId: project.id,
                 onAdd: () => showLinkEditor(
                   context,
                   widget.organization,

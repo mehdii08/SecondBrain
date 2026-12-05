@@ -96,7 +96,7 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
                 IconButton(
                   onPressed: _linkExisting,
                   tooltip: strings.linkExisting,
-                  icon: Icon(Icons.add, color: Color(0xFF194C7C)),
+                  icon: Icon(Icons.link, color: Color(0xFF194C7C)),
                 ),
               ],
             ),
@@ -141,7 +141,11 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
                 ),
             ],
             const SizedBox(height: 6),
-            DashedAction(label: strings.linkExisting, onPressed: _linkExisting),
+            DashedAction(
+              label: strings.linkExisting,
+              icon: Icons.link,
+              onPressed: _linkExisting,
+            ),
           ],
         ),
       );

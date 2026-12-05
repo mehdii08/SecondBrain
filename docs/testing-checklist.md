@@ -286,6 +286,10 @@ This checklist is for hands-on review of the features implemented in the local c
 
 - [ ] Inbox landing cards and empty state
 - [ ] Shared empty card for all five Inbox categories and the correct capture action for each
+- [ ] Inbox home and category plus buttons open Task, Note, File, Link, and Event
+- [ ] Upcoming and Library plus buttons open the same menu and save to Inbox, including with a project filter active
+- [ ] Project header and content list plus buttons open the same menu and save each type to that project
+- [ ] Projects tab keeps its Area and Project menu in both welcome and populated states
 - [ ] Add a first item or remove the last item and confirm the empty card updates
 - [ ] Create an Inbox task
 - [ ] Open and edit an Inbox task
@@ -323,7 +327,7 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Full 00:00–23:59 time grid with top and bottom inset
 - [ ] Current-time line and Go to now date/time positioning
 - [ ] Home Calendar project, Area, type, and status filters
-- [ ] Calendar + menu opens Task and Event choices
+- [ ] Calendar plus opens Task, Note, File, Link, and Event in home and project views
 - [ ] Create a task from Calendar with selected date and project placement
 - [ ] Create an event from Calendar with selected date and project placement
 - [ ] Event title, description, all-day schedule, start/end validation, color, and placement

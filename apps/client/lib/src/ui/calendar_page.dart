@@ -7,6 +7,7 @@ import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
+import 'content_add_menu.dart';
 import 'date_presentation.dart';
 import 'event_editor.dart';
 import 'project_tasks.dart';
@@ -423,33 +424,6 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
-  Future<void> _create(BuildContext context, String type) async {
-    if (type == 'task') {
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        constraints: const BoxConstraints(maxWidth: 430),
-        backgroundColor: appPageColor(context),
-        builder: (_) => TaskCaptureSheet(
-          projectId: widget.projectId,
-          organization: widget.organization,
-        ),
-      );
-    } else {
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        constraints: const BoxConstraints(maxWidth: 430),
-        backgroundColor: appPageColor(context),
-        builder: (_) => EventEditorSheet(
-          organization: widget.organization,
-          initialDate: _selectedDate,
-          initialProjectId: widget.projectId,
-        ),
-      );
-    }
-  }
-
   Future<void> _editTask(
     BuildContext context,
     TaskOccurrenceProjection occurrence,
@@ -596,13 +570,11 @@ class _CalendarPageState extends State<CalendarPage> {
                   ),
               ],
             ),
-            PopupMenuButton<String>(
-              icon: Icon(Icons.add, size: 31),
-              onSelected: (type) => _create(context, type),
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'task', child: Text(strings.newTask)),
-                PopupMenuItem(value: 'event', child: Text(strings.newEvent)),
-              ],
+            ContentAddMenu(
+              organization: widget.organization,
+              projectId: projectId,
+              eventDate: _selectedDate,
+              iconSize: 31,
             ),
           ],
         ),
@@ -653,7 +625,14 @@ class _CalendarPageState extends State<CalendarPage> {
                       child: ContentEmptyState(
                         message: strings.noEventsInProject,
                         actionLabel: strings.newEvent,
-                        onAdd: () => _create(context, 'event'),
+                        actionIcon: Icons.calendar_month_outlined,
+                        onAdd: () => showContentCapture(
+                          context,
+                          widget.organization,
+                          ContentKind.event,
+                          projectId: projectId,
+                          eventDate: _selectedDate,
+                        ),
                       ),
                     ),
                   ),

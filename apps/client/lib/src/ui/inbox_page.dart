@@ -5,6 +5,7 @@ import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
+import 'content_add_menu.dart';
 import 'date_presentation.dart';
 import 'event_editor.dart';
 import 'files_page.dart';
@@ -58,15 +59,24 @@ class _InboxPageState extends State<InboxPage> {
     );
   }
 
-  Future<void> openEventEditor({CalendarEvent? event}) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        constraints: const BoxConstraints(maxWidth: 430),
-        backgroundColor: appPageColor(context),
-        builder: (_) =>
-            EventEditorSheet(organization: widget.organization, event: event),
+  Future<void> openEventEditor({CalendarEvent? event}) {
+    if (event == null) {
+      return showContentCapture(
+        context,
+        widget.organization,
+        ContentKind.event,
+        projectId: null,
       );
+    }
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 430),
+      backgroundColor: appPageColor(context),
+      builder: (_) =>
+          EventEditorSheet(organization: widget.organization, event: event),
+    );
+  }
 
   Future<void> openNoteEditor({Note? note, NoteDraft? draft}) =>
       showNoteEditor(context, widget.organization, note: note, draft: draft);
@@ -354,6 +364,7 @@ class _InboxPageState extends State<InboxPage> {
       final inboxNoteDrafts = widget.organization.noteDrafts
           .where((draft) => draft.projectId == null)
           .toList();
+      final addMenu = ContentAddMenu(organization: widget.organization);
       if (openCategory == _InboxCategory.tasks) {
         return SafeArea(
           child: Column(
@@ -372,11 +383,7 @@ class _InboxPageState extends State<InboxPage> {
                     const SizedBox(width: 10),
                     Text(strings.inboxTasks, style: TextStyle(fontSize: 18)),
                     const Spacer(),
-                    IconButton(
-                      onPressed: () => openTaskEditor(),
-                      icon: Icon(Icons.add),
-                      tooltip: strings.newTask,
-                    ),
+                    addMenu,
                   ],
                 ),
               ),
@@ -396,6 +403,7 @@ class _InboxPageState extends State<InboxPage> {
                       ContentEmptyState(
                         message: strings.noInboxTasks,
                         actionLabel: strings.newTask,
+                        actionIcon: Icons.check_box_outlined,
                         onAdd: () => openTaskEditor(),
                       )
                     else
@@ -479,6 +487,7 @@ class _InboxPageState extends State<InboxPage> {
                               ),
                             DashedAction(
                               label: strings.newTask,
+                              icon: Icons.check_box_outlined,
                               onPressed: () => openTaskEditor(),
                             ),
                           ],
@@ -510,11 +519,7 @@ class _InboxPageState extends State<InboxPage> {
                     Text(strings.events, style: TextStyle(fontSize: 18)),
                     const Spacer(),
                     Text('${inboxEvents.length}'),
-                    IconButton(
-                      onPressed: () => openEventEditor(),
-                      icon: Icon(Icons.add),
-                      tooltip: strings.newEvent,
-                    ),
+                    addMenu,
                   ],
                 ),
               ),
@@ -534,6 +539,7 @@ class _InboxPageState extends State<InboxPage> {
                       ContentEmptyState(
                         message: strings.noInboxEvents,
                         actionLabel: strings.newEvent,
+                        actionIcon: Icons.calendar_month_outlined,
                         onAdd: () => openEventEditor(),
                       )
                     else
@@ -574,6 +580,7 @@ class _InboxPageState extends State<InboxPage> {
                               ),
                             DashedAction(
                               label: strings.newEvent,
+                              icon: Icons.calendar_month_outlined,
                               onPressed: () => openEventEditor(),
                             ),
                           ],
@@ -603,14 +610,7 @@ class _InboxPageState extends State<InboxPage> {
                     Text(strings.files, style: TextStyle(fontSize: 18)),
                     const Spacer(),
                     Text('${inboxFiles.length}'),
-                    IconButton(
-                      onPressed: () => showFileCaptureSheet(
-                        context,
-                        widget.organization,
-                        projectId: null,
-                      ),
-                      icon: Icon(Icons.add),
-                    ),
+                    addMenu,
                   ],
                 ),
               ),
@@ -619,6 +619,7 @@ class _InboxPageState extends State<InboxPage> {
                   organization: widget.organization,
                   attachments: inboxFiles,
                   heading: strings.files,
+                  addMenu: addMenu,
                   emptyMessage: strings.noInboxFiles,
                   onAdd: () => showFileCaptureSheet(
                     context,
@@ -654,8 +655,8 @@ class _InboxPageState extends State<InboxPage> {
                   organization: widget.organization,
                   links: inboxLinks,
                   heading: strings.links,
+                  addMenu: addMenu,
                   emptyMessage: strings.noInboxLinks,
-                  projectId: null,
                   onAdd: () => showLinkEditor(
                     context,
                     widget.organization,
@@ -688,6 +689,7 @@ class _InboxPageState extends State<InboxPage> {
               Expanded(
                 child: NotesListView(
                   heading: strings.notes,
+                  addMenu: addMenu,
                   emptyMessage: strings.noInboxNotes,
                   notes: inboxNotes,
                   drafts: inboxNoteDrafts,
@@ -709,15 +711,7 @@ class _InboxPageState extends State<InboxPage> {
           children: [
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 12, 0),
-              child: Row(
-                children: [
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () => openTaskEditor(),
-                    icon: Icon(Icons.add, size: 30),
-                  ),
-                ],
-              ),
+              child: Row(children: [const Spacer(), addMenu]),
             ),
             Expanded(
               child: ListView(

@@ -38,16 +38,16 @@ class LinksListView extends StatelessWidget {
     required this.links,
     required this.heading,
     required this.emptyMessage,
-    required this.projectId,
     required this.onAdd,
+    required this.addMenu,
   });
 
   final OrganizationController organization;
   final List<SavedLink> links;
   final String heading;
   final String emptyMessage;
-  final String? projectId;
   final VoidCallback onAdd;
+  final Widget addMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -69,11 +69,7 @@ class LinksListView extends StatelessWidget {
               '${links.length}',
               style: TextStyle(color: appMutedText(context)),
             ),
-            IconButton(
-              onPressed: onAdd,
-              tooltip: strings.addLink,
-              icon: Icon(Icons.add),
-            ),
+            addMenu,
           ],
         ),
         const SizedBox(height: 8),
@@ -81,6 +77,7 @@ class LinksListView extends StatelessWidget {
           ContentEmptyState(
             message: emptyMessage,
             actionLabel: strings.addLink,
+            actionIcon: Icons.link,
             onAdd: onAdd,
           )
         else

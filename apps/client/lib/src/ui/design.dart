@@ -98,10 +98,16 @@ final darkAppTheme = _appTheme(darkAppPalette, Brightness.dark);
 
 /// Rounded white action with the broken outline used by empty groups.
 class DashedAction extends StatelessWidget {
-  const DashedAction({super.key, required this.label, required this.onPressed});
+  const DashedAction({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon = Icons.add,
+  });
 
   final String label;
   final VoidCallback onPressed;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
@@ -117,7 +123,7 @@ class DashedAction extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.add, color: brandBlue, size: 23),
+              Icon(icon, color: brandBlue, size: 23),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
@@ -139,11 +145,13 @@ class ContentEmptyState extends StatelessWidget {
     super.key,
     required this.message,
     required this.actionLabel,
+    required this.actionIcon,
     required this.onAdd,
   });
 
   final String message;
   final String actionLabel;
+  final IconData actionIcon;
   final VoidCallback onAdd;
 
   @override
@@ -168,7 +176,11 @@ class ContentEmptyState extends StatelessWidget {
         Material(
           color: appSurfaceColor(context),
           borderRadius: BorderRadius.circular(20),
-          child: DashedAction(label: actionLabel, onPressed: onAdd),
+          child: DashedAction(
+            label: actionLabel,
+            icon: actionIcon,
+            onPressed: onAdd,
+          ),
         ),
       ],
     ),

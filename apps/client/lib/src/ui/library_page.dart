@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import 'design.dart';
+import 'content_add_menu.dart';
 import 'files_page.dart'
     show AttachmentThumbnail, openAttachmentPreview, showFileCaptureSheet;
 import 'links_page.dart' show showLinkEditor;
@@ -87,25 +88,7 @@ class _LibraryPageState extends State<LibraryPage> {
                       icon: Icon(Icons.filter_list),
                       tooltip: strings.libraryFilters,
                     ),
-                    PopupMenuButton<_LibraryKind>(
-                      icon: Icon(Icons.add, size: 30),
-                      tooltip: strings.add,
-                      onSelected: _createItem,
-                      itemBuilder: (_) => [
-                        PopupMenuItem(
-                          value: _LibraryKind.notes,
-                          child: Text(strings.newNote),
-                        ),
-                        PopupMenuItem(
-                          value: _LibraryKind.files,
-                          child: Text(strings.newFile),
-                        ),
-                        PopupMenuItem(
-                          value: _LibraryKind.links,
-                          child: Text(strings.addLink),
-                        ),
-                      ],
-                    ),
+                    ContentAddMenu(organization: widget.organization),
                   ],
                 ),
               ),
@@ -146,6 +129,7 @@ class _LibraryPageState extends State<LibraryPage> {
                         message: _emptyMessage(strings),
                         onCreate: () => _createItem(selectedKind),
                         createLabel: _createLabel(strings),
+                        createIcon: _kindIcon(selectedKind),
                       )
                     : ListView.builder(
                         padding: const EdgeInsetsDirectional.fromSTEB(
@@ -874,11 +858,13 @@ class _LibraryEmptyState extends StatelessWidget {
   const _LibraryEmptyState({
     required this.message,
     required this.createLabel,
+    required this.createIcon,
     required this.onCreate,
   });
 
   final String message;
   final String createLabel;
+  final IconData createIcon;
   final VoidCallback onCreate;
 
   @override
@@ -898,7 +884,7 @@ class _LibraryEmptyState extends StatelessWidget {
           const SizedBox(height: 14),
           FilledButton.icon(
             onPressed: onCreate,
-            icon: Icon(Icons.add),
+            icon: Icon(createIcon),
             label: Text(createLabel),
             style: FilledButton.styleFrom(backgroundColor: brandBlue),
           ),

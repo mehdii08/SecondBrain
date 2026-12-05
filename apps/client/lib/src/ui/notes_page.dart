@@ -48,6 +48,7 @@ class NotesListView extends StatelessWidget {
     required this.heading,
     required this.emptyMessage,
     required this.onCreate,
+    required this.addMenu,
     required this.onOpenNote,
     required this.onOpenDraft,
     this.folders = const [],
@@ -60,6 +61,7 @@ class NotesListView extends StatelessWidget {
   final String heading;
   final String emptyMessage;
   final VoidCallback onCreate;
+  final Widget addMenu;
   final ValueChanged<Note> onOpenNote;
   final ValueChanged<NoteDraft> onOpenDraft;
   final List<ProjectFolder> folders;
@@ -106,11 +108,7 @@ class NotesListView extends StatelessWidget {
               '${entries.length}',
               style: TextStyle(color: appMutedText(context)),
             ),
-            IconButton(
-              onPressed: onCreate,
-              tooltip: strings.newNote,
-              icon: Icon(Icons.add),
-            ),
+            addMenu,
           ],
         ),
         const SizedBox(height: 10),
@@ -118,6 +116,7 @@ class NotesListView extends StatelessWidget {
           ContentEmptyState(
             message: emptyMessage,
             actionLabel: strings.newNote,
+            actionIcon: Icons.sticky_note_2_outlined,
             onAdd: onCreate,
           )
         else

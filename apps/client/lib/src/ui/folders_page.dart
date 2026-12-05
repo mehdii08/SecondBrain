@@ -114,7 +114,7 @@ class _FolderPickerSheet extends StatelessWidget {
                           }
                         }
                       },
-                      icon: Icon(Icons.add, size: 19),
+                      icon: Icon(Icons.folder_outlined, size: 19),
                       label: Text(strings.newFolder),
                     ),
                   ],
@@ -229,7 +229,7 @@ class _FolderManagerSheet extends StatelessWidget {
                 title: strings.manageFolders,
                 onClose: () => Navigator.pop(context),
                 onSave: () => _createFolder(context, null),
-                saveIcon: Icons.add,
+                saveIcon: Icons.check,
               ),
               Expanded(
                 child: folders.isEmpty

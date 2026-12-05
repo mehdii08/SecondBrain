@@ -1117,6 +1117,21 @@ class AppLocalizationsFa extends AppLocalizations {
   String get add => 'افزودن';
 
   @override
+  String get addMenuTask => 'کار';
+
+  @override
+  String get addMenuNote => 'یادداشت';
+
+  @override
+  String get addMenuFile => 'فایل';
+
+  @override
+  String get addMenuLink => 'پیوند';
+
+  @override
+  String get addMenuEvent => 'رویداد';
+
+  @override
   String get systemLanguage => 'زبان دستگاه';
 
   @override

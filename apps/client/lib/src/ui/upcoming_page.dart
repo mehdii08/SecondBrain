@@ -5,6 +5,7 @@ import '../controllers/organization_controller.dart';
 import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 import 'design.dart';
+import 'content_add_menu.dart';
 import 'date_presentation.dart';
 import 'event_editor.dart';
 import 'project_tasks.dart';
@@ -154,15 +155,6 @@ class _UpcomingPageState extends State<UpcomingPage> {
       ),
     );
   }
-
-  Future<void> addTask() => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    constraints: const BoxConstraints(maxWidth: 430),
-    backgroundColor: appPageColor(context),
-    builder: (_) =>
-        TaskCaptureSheet(projectId: null, organization: widget.organization),
-  );
 
   Future<void> openEvent(
     CalendarEvent event, {
@@ -357,11 +349,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
                     icon: Icon(Icons.search),
                     tooltip: strings.search,
                   ),
-                  IconButton(
-                    onPressed: addTask,
-                    icon: Icon(Icons.add, size: 29),
-                    tooltip: strings.newTask,
-                  ),
+                  ContentAddMenu(organization: widget.organization),
                   IconButton(
                     tooltip: strings.clearFilters,
                     onPressed: () => setState(() {

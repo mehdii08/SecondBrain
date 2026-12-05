@@ -267,7 +267,7 @@ class _TripItinerarySectionState extends State<TripItinerarySection> {
                 IconButton(
                   tooltip: strings.addToItinerary,
                   onPressed: addEntry,
-                  icon: Icon(Icons.add, color: brandBlue),
+                  icon: Icon(Icons.event_note_outlined, color: brandBlue),
                 ),
                 IconButton(
                   tooltip: expanded
@@ -293,7 +293,7 @@ class _TripItinerarySectionState extends State<TripItinerarySection> {
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
                       onPressed: addEntry,
-                      icon: const Icon(Icons.add),
+                      icon: const Icon(Icons.event_note_outlined),
                       label: Text(strings.addToItinerary),
                     ),
                   ],

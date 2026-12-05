@@ -159,7 +159,7 @@ class _TripPlacesSectionState extends State<TripPlacesSection> {
                 IconButton(
                   tooltip: strings.addPlace,
                   onPressed: addPlace,
-                  icon: Icon(Icons.add, color: brandBlue),
+                  icon: Icon(Icons.location_on_outlined, color: brandBlue),
                 ),
                 IconButton(
                   tooltip: expanded
@@ -186,7 +186,7 @@ class _TripPlacesSectionState extends State<TripPlacesSection> {
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
                         onPressed: addPlace,
-                        icon: Icon(Icons.add),
+                        icon: Icon(Icons.location_on_outlined),
                         label: Text(strings.addPlace),
                       ),
                     ],

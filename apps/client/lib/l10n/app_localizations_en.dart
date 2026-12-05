@@ -1116,6 +1116,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add => 'Add';
 
   @override
+  String get addMenuTask => 'Task';
+
+  @override
+  String get addMenuNote => 'Note';
+
+  @override
+  String get addMenuFile => 'File';
+
+  @override
+  String get addMenuLink => 'Link';
+
+  @override
+  String get addMenuEvent => 'Event';
+
+  @override
   String get systemLanguage => 'System language';
 
   @override

@@ -198,6 +198,7 @@ class FilesListView extends StatelessWidget {
     required this.heading,
     required this.emptyMessage,
     required this.onAdd,
+    required this.addMenu,
   });
 
   final OrganizationController organization;
@@ -205,6 +206,7 @@ class FilesListView extends StatelessWidget {
   final String heading;
   final String emptyMessage;
   final VoidCallback onAdd;
+  final Widget addMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -242,11 +244,7 @@ class FilesListView extends StatelessWidget {
               '${attachments.length}',
               style: TextStyle(color: appMutedText(context)),
             ),
-            IconButton(
-              onPressed: onAdd,
-              tooltip: strings.newFile,
-              icon: Icon(Icons.add),
-            ),
+            addMenu,
           ],
         ),
         const SizedBox(height: 8),
@@ -254,6 +252,7 @@ class FilesListView extends StatelessWidget {
           ContentEmptyState(
             message: emptyMessage,
             actionLabel: strings.newFile,
+            actionIcon: Icons.attach_file,
             onAdd: onAdd,
           )
         else if (storage == null)

@@ -24,6 +24,7 @@ class ProjectTasksView extends StatelessWidget {
     required this.recurringOccurrences,
     required this.newestFirst,
     required this.onAdd,
+    required this.addMenu,
     required this.onToggle,
     required this.onOpen,
     this.folders = const [],
@@ -35,6 +36,7 @@ class ProjectTasksView extends StatelessWidget {
   final Map<String, TaskOccurrenceProjection> recurringOccurrences;
   final bool newestFirst;
   final VoidCallback onAdd;
+  final Widget addMenu;
   final ValueChanged<ProjectTaskRow> onToggle;
   final ValueChanged<ProjectTaskRow> onOpen;
   final List<ProjectFolder> folders;
@@ -54,6 +56,7 @@ class ProjectTasksView extends StatelessWidget {
               ContentEmptyState(
                 message: strings.noTasksInProject,
                 actionLabel: strings.newTask,
+                actionIcon: Icons.check_box_outlined,
                 onAdd: onAdd,
               ),
             ],
@@ -95,11 +98,7 @@ class ProjectTasksView extends StatelessWidget {
                 '${tasks.length}',
                 style: TextStyle(color: appMutedText(context)),
               ),
-              IconButton(
-                onPressed: onAdd,
-                icon: Icon(Icons.add),
-                tooltip: strings.newTask,
-              ),
+              addMenu,
             ],
           ),
           const SizedBox(height: 10),
@@ -823,7 +822,7 @@ class _SubtasksSection extends StatelessWidget {
             ),
           OutlinedButton.icon(
             onPressed: () => openEditor(context),
-            icon: Icon(Icons.add),
+            icon: Icon(Icons.check_box_outlined),
             label: Text(strings.addSubtask),
           ),
         ],

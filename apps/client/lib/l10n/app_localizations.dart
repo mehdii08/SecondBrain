@@ -2147,6 +2147,36 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get add;
 
+  /// No description provided for @addMenuTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get addMenuTask;
+
+  /// No description provided for @addMenuNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get addMenuNote;
+
+  /// No description provided for @addMenuFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get addMenuFile;
+
+  /// No description provided for @addMenuLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get addMenuLink;
+
+  /// No description provided for @addMenuEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get addMenuEvent;
+
   /// No description provided for @systemLanguage.
   ///
   /// In en, this message translates to:
