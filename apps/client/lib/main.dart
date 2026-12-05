@@ -34,10 +34,17 @@ Future<void> main() async {
       attachmentStorage: attachmentStorage,
     );
     final settings = SettingsController(SembastSettingsRepository(database));
-    await Future.wait([organization.initialize(), settings.initialize()]);
-    reminders.languageCode = settings.languageCode ?? 'en';
+    void updateReminderLanguage() {
+      reminders.languageCode =
+          settings.displayLanguageCode ??
+          SettingsController.defaultLanguageCode;
+    }
+
+    await settings.initialize();
+    updateReminderLanguage();
+    await organization.initialize();
     settings.addListener(() {
-      reminders.languageCode = settings.languageCode ?? 'en';
+      updateReminderLanguage();
       organization.refresh();
     });
     runApp(
@@ -77,9 +84,10 @@ class SecondBrainApp extends StatelessWidget {
     builder: (context, _) => MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Second Brain',
-      locale: settings.languageCode == null
-          ? null
-          : Locale(settings.languageCode!),
+      locale: switch (settings.displayLanguageCode) {
+        final language? => Locale(language),
+        null => null,
+      },
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

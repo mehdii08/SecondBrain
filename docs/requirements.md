@@ -60,7 +60,7 @@ The goal is a Flutter application for Android and web that closely follows the s
 ## Reminders, languages, and backup
 
 - Request notification permission when a reminder is first enabled and schedule local notifications for permitted alerts. Keep the task/event and reminder rule if permission is denied, with a clear disabled-alert state and settings link. Do not assume a particular Android scheduling API.
-- Provide English and Persian/Farsi UI. Persian uses right-to-left layout. Gregorian date display is the default in both languages; Jalali display is optional and never changes the underlying dates or reminder schedule.
+- Provide Persian and English UI, with Persian and right-to-left layout as the default. Jalali date display is the default and Gregorian remains available. Display preferences do not change stored dates or reminder schedules.
 - Provide full export/import of local records and original file bytes on Android and web. Validate imports before replacing local data, preserve a recoverable safety copy, and leave the workspace unchanged on import failure.
 
 ## Platform and data

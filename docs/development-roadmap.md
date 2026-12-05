@@ -5,7 +5,7 @@ This is the progress tracker and implementation order for building the [complete
 ## Current status
 
 - **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages pipeline; local Milestone 1 area/project creation, editing, and organization actions.
-- **Current focus:** Review the Calendar’s 24-hour labels, optional Gregorian dates, and 3-Day highlight on the local web app. Settings alignment, tinted content groups, and archived project deletion review remain open. Android checks remain paused at the user's request.
+- **Current focus:** Review the Persian, Jalali, and Light defaults and the hidden Settings options on the local web app. Calendar and Settings layout review remain open. Android checks remain paused at the user's request.
 - **Next:** Resume Milestone 6 Trip cover and packing list, then Journal project features. Milestone 5 hands-on review and Android checks remain open for when the user tests.
 - **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
 
@@ -176,3 +176,4 @@ This is the progress tracker and implementation order for building the [complete
 | 2026-12-05 | Added a localized toolbar toggle for secondary Gregorian dates in Jalali Day, 3-Day, and Week views. The date labels are hidden by default. | Localization generation, `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. The Wi-Fi preview serves the updated bundle. Phone interaction review remains pending. |
 | 2026-12-05 | Fixed Settings row alignment. Values and disclosure chevrons now sit at the trailing edge, and the chevron follows the reading direction. Saved the user's Persian Settings screenshot as a reference. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. The Wi-Fi preview serves the updated bundle. Phone layout review remains pending. |
 | 2026-12-05 | Switched the Calendar grid labels and current-time marker to 24-hour time while preserving localized digits. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. The Wi-Fi preview serves the updated bundle. Visual review remains pending. |
+| 2026-12-05 | Set Persian, Jalali, and Light as the defaults. Temporarily hid System Language and the Theme row behind visibility switches. Existing saved choices and backup compatibility are preserved. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. The Wi-Fi preview serves the updated bundle. Fresh-preference and existing-preference review remains pending. |

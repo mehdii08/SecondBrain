@@ -403,11 +403,15 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
 }
 
 class _MemorySettingsRepository implements SettingsRepository {
-  @override
-  Future<String?> loadLanguageCode() async => null;
+  String? _languageCode = 'en';
 
   @override
-  Future<void> saveLanguageCode(String? languageCode) async {}
+  Future<String?> loadLanguageCode() async => _languageCode;
+
+  @override
+  Future<void> saveLanguageCode(String? languageCode) async {
+    _languageCode = languageCode;
+  }
 }
 
 void main() {

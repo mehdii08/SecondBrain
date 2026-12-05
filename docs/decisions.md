@@ -18,7 +18,7 @@
 14. **Removal:** Deleting an area makes its projects independent. Projects are archived and restorable before an explicitly requested permanent deletion.
 15. **Local backup:** Include full export and import of local records and files before backend accounts exist.
 16. **Reminders:** Request notification permission when reminders are used and schedule local notifications. Do not prescribe Android AlarmManager or another implementation until technical design. Denied permission must not prevent saving the item.
-17. **Languages and calendars:** English is primary and Persian/Farsi is secondary with right-to-left layout. Gregorian display is the default in both; optional Jalali display does not change stored dates or schedules.
+17. **Languages and calendars:** Persian is the default with right-to-left layout, and English remains available. Jalali is the default display and Gregorian remains available. Display preferences do not change stored dates or schedules. System Language is temporarily hidden.
 
 ## Deferred until documentation is reviewed
 

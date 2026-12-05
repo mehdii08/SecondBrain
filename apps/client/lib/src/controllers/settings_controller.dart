@@ -5,12 +5,23 @@ import '../data/settings_repository.dart';
 class SettingsController extends ChangeNotifier {
   SettingsController(this.repository);
 
+  static const defaultLanguageCode = 'fa';
+  static const defaultCalendarSystem = 'jalali';
+  static const defaultThemeMode = 'light';
+
+  // These choices can be shown again without changing stored preferences.
+  static bool get showSystemLanguage => false;
+  static bool get showThemeSettings => false;
+
   final SettingsRepository repository;
   String? languageCode;
-  String calendarSystem = 'gregorian';
-  String themeMode = 'system';
+  String calendarSystem = defaultCalendarSystem;
+  String themeMode = defaultThemeMode;
   double textScale = 1;
   DateTime? lastBackupAt;
+
+  String? get displayLanguageCode =>
+      languageCode ?? (showSystemLanguage ? null : defaultLanguageCode);
 
   Future<void> initialize() async {
     languageCode = await repository.loadLanguageCode();
@@ -21,16 +32,18 @@ class SettingsController extends ChangeNotifier {
         ? await (calendarRepository as CalendarSettingsRepository)
               .loadCalendarSystem()
         : null;
-    calendarSystem = storedCalendarSystem == 'jalali' ? 'jalali' : 'gregorian';
+    calendarSystem = switch (storedCalendarSystem) {
+      'gregorian' || 'jalali' => storedCalendarSystem!,
+      _ => defaultCalendarSystem,
+    };
     final appearanceRepository = repository;
     final storedThemeMode = appearanceRepository is AppearanceSettingsRepository
         ? await (appearanceRepository as AppearanceSettingsRepository)
               .loadThemeMode()
         : null;
     themeMode = switch (storedThemeMode) {
-      'light' => 'light',
-      'dark' => 'dark',
-      _ => 'system',
+      'system' || 'light' || 'dark' => storedThemeMode!,
+      _ => defaultThemeMode,
     };
     final storedTextScale = appearanceRepository is AppearanceSettingsRepository
         ? await (appearanceRepository as AppearanceSettingsRepository)

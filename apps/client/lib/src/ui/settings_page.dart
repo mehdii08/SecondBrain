@@ -171,7 +171,7 @@ class _SettingsPageState extends State<SettingsPage> {
       final strings = AppLocalizations.of(context);
       final settings = widget.settings;
       final languages = <String?, String>{
-        null: strings.systemLanguage,
+        if (SettingsController.showSystemLanguage) null: strings.systemLanguage,
         'en': strings.english,
         'fa': strings.persian,
       };
@@ -224,7 +224,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     title: strings.language,
                     icon: Icons.language,
                     options: languages,
-                    current: settings.languageCode,
+                    current: settings.displayLanguageCode,
                     save: settings.setLanguageCode,
                   ),
                   _preferenceRow(
@@ -242,13 +242,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 icon: Icons.palette_outlined,
                 accent: const Color(0xFFA04AC5),
                 rows: [
-                  _preferenceRow(
-                    title: strings.theme,
-                    icon: Icons.palette_outlined,
-                    options: themes,
-                    current: settings.themeMode,
-                    save: settings.setThemeMode,
-                  ),
+                  if (SettingsController.showThemeSettings)
+                    _preferenceRow(
+                      title: strings.theme,
+                      icon: Icons.palette_outlined,
+                      options: themes,
+                      current: settings.themeMode,
+                      save: settings.setThemeMode,
+                    ),
                   _preferenceRow(
                     title: strings.textSize,
                     icon: Icons.text_fields,

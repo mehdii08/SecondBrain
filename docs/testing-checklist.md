@@ -16,14 +16,15 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Open Backup and restore and return to Settings
 - [ ] English labels and layout
 - [ ] Persian labels and right-to-left layout
-- [ ] Gregorian date display remains the default in English and Persian
-- [ ] Choose Jalali display and confirm date labels and month headings update
+- [ ] With fresh preferences, confirm Persian, Jalali, and Light are active
+- [ ] Confirm Language offers Persian and English and hides System Language
+- [ ] Choose Gregorian, then Jalali, and confirm date labels and month headings update
 - [ ] Select a date in the Jalali picker and confirm the same Gregorian day is saved
 - [ ] Switch calendar display back and confirm due dates, event times, reminders, and repeat dates are unchanged
 - [ ] Review Jalali date selection and Calendar navigation at month/year boundaries
 - [ ] Export/restore with Jalali selected and confirm the display preference is preserved
-- [ ] Follow the device theme by default, then switch to Light and Dark manually
-- [ ] Reopen the app and confirm the selected theme persists
+- [ ] Confirm the Theme row is hidden and previously saved themes are still applied
+- [ ] Reopen the app and confirm explicit language and calendar choices persist
 - [ ] Change text size to Large and Largest and confirm the layout remains usable across tabs and sheets
 - [ ] Confirm app text size combines with the device's text-size setting
 - [ ] Navigate the main tabs with a keyboard and confirm focus follows the visible reading order
@@ -31,7 +32,7 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Confirm task status is understandable from visible text and screen-reader labels without relying on color
 - [ ] Export/restore a backup and confirm theme and text-size preferences are preserved
 - [ ] Restore an older backup and confirm system theme and standard text size are used when preferences are absent
-- [ ] Review light/dark settings and accessible task-status cues in Persian right-to-left layout
+- [ ] Review light and dark palettes and accessible task-status cues in Persian right-to-left layout
 - [ ] Data remains separate between Android and web installations
 
 ## Areas and Projects
