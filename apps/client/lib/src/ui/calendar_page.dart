@@ -43,6 +43,7 @@ class _CalendarPageState extends State<CalendarPage> {
   final _timeController = ScrollController();
   late DateTime _selectedDate = _day(DateTime.now());
   _CalendarView _view = _CalendarView.threeDay;
+  bool _showGregorianDates = false;
   String _projectFilter = _allFilterValue;
   String _areaFilter = _allFilterValue;
   _CalendarTypeFilter _typeFilter = _CalendarTypeFilter.all;
@@ -519,6 +520,8 @@ class _CalendarPageState extends State<CalendarPage> {
         through: _projectionEnd,
       );
       final projectId = widget.projectId;
+      final usesJalali = AppDatePresentation.usesJalali(context);
+      final hasGregorianToggle = usesJalali && _view != _CalendarView.month;
       return Scaffold(
         appBar: AppBar(
           backgroundColor: appPageColor(context),
@@ -529,13 +532,32 @@ class _CalendarPageState extends State<CalendarPage> {
                   onPressed: () => Navigator.pop(context),
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 ),
-          title: Text(widget.title ?? strings.calendar),
+          titleSpacing: hasGregorianToggle ? 8 : null,
+          title: Text(
+            widget.title ?? strings.calendar,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           actions: [
             IconButton(
               tooltip: strings.goToNow,
               icon: Icon(Icons.event_available_outlined),
               onPressed: _goToNow,
             ),
+            if (hasGregorianToggle)
+              IconButton(
+                tooltip: _showGregorianDates
+                    ? strings.hideGregorianDates
+                    : strings.showGregorianDates,
+                isSelected: _showGregorianDates,
+                icon: const Icon(Icons.date_range_outlined),
+                selectedIcon: const Icon(
+                  Icons.date_range_rounded,
+                  color: brandBlue,
+                ),
+                onPressed: () =>
+                    setState(() => _showGregorianDates = !_showGregorianDates),
+              ),
             IconButton(
               tooltip: strings.calendarFilters,
               icon: Icon(
@@ -701,6 +723,8 @@ class _CalendarPageState extends State<CalendarPage> {
 
   Widget _buildDayHeaders(BuildContext context, double width) {
     final dates = _visibleDates;
+    final usesJalali = AppDatePresentation.usesJalali(context);
+    final localizations = MaterialLocalizations.of(context);
     final gutter = 56.0;
     final columnWidth = (width - gutter) / dates.length;
     final monthYear = AppDatePresentation.formatMonthYear(
@@ -734,17 +758,23 @@ class _CalendarPageState extends State<CalendarPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    AppDatePresentation.weekday(context, date),
-                    maxLines: 1,
-                    overflow: TextOverflow.clip,
-                    style: TextStyle(
-                      color: _day(date) == _day(DateTime.now())
-                          ? brandBlue
-                          : null,
-                      fontSize: 11,
+                  if (!usesJalali || _showGregorianDates)
+                    Text(
+                      usesJalali
+                          ? AppDatePresentation.localizeDigits(
+                              context,
+                              localizations.formatShortMonthDay(date),
+                            )
+                          : AppDatePresentation.weekday(context, date),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _day(date) == _day(DateTime.now())
+                            ? brandBlue
+                            : null,
+                        fontSize: 11,
+                      ),
                     ),
-                  ),
                   _DateCircle(
                     label: AppDatePresentation.localizeDigits(
                       context,

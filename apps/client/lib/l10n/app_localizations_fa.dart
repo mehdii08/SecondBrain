@@ -1195,6 +1195,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get gregorianCalendar => 'میلادی';
 
   @override
+  String get showGregorianDates => 'نمایش تاریخ‌های میلادی';
+
+  @override
+  String get hideGregorianDates => 'پنهان کردن تاریخ‌های میلادی';
+
+  @override
   String get jalaliCalendar => 'جلالی';
 
   @override

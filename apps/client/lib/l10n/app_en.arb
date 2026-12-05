@@ -417,6 +417,8 @@
   "localData": "Data",
   "calendarDisplay": "Calendar display",
   "gregorianCalendar": "Gregorian",
+  "showGregorianDates": "Show Gregorian dates",
+  "hideGregorianDates": "Hide Gregorian dates",
   "jalaliCalendar": "Jalali",
   "appearanceAccessibility": "Appearance & accessibility",
   "theme": "Theme",

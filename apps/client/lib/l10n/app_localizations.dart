@@ -2297,6 +2297,18 @@ abstract class AppLocalizations {
   /// **'Gregorian'**
   String get gregorianCalendar;
 
+  /// No description provided for @showGregorianDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Gregorian dates'**
+  String get showGregorianDates;
+
+  /// No description provided for @hideGregorianDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Gregorian dates'**
+  String get hideGregorianDates;
+
   /// No description provided for @jalaliCalendar.
   ///
   /// In en, this message translates to:

@@ -1193,6 +1193,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gregorianCalendar => 'Gregorian';
 
   @override
+  String get showGregorianDates => 'Show Gregorian dates';
+
+  @override
+  String get hideGregorianDates => 'Hide Gregorian dates';
+
+  @override
   String get jalaliCalendar => 'Jalali';
 
   @override

@@ -417,6 +417,8 @@
   "localData": "داده‌ها",
   "calendarDisplay": "تقویم نمایشی",
   "gregorianCalendar": "میلادی",
+  "showGregorianDates": "نمایش تاریخ‌های میلادی",
+  "hideGregorianDates": "پنهان کردن تاریخ‌های میلادی",
   "jalaliCalendar": "جلالی",
   "appearanceAccessibility": "نمایش و دسترس‌پذیری",
   "theme": "پوسته",

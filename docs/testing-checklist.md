@@ -328,6 +328,7 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Selected-date range band in 3-Day view
 - [ ] One continuous 3-Day band in Persian with Jalali dates and in English with Gregorian dates
 - [ ] 3-Day band and grid show the same three dates across a week boundary
+- [ ] Jalali Day, 3-Day, and Week open with Gregorian dates hidden and the toolbar icon toggles them
 - [ ] All-day row and timed task/event placement
 - [ ] Full 00:00–23:59 time grid with top and bottom inset
 - [ ] Current-time line and Go to now date/time positioning
