@@ -456,45 +456,45 @@ class _SettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final muted = appMutedText(context);
     final secondaryStyle = TextStyle(color: muted, fontSize: 13);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 60),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
-          child: Row(
-            children: [
-              Icon(icon, size: 28),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(title, style: const TextStyle(fontSize: 17)),
-                    if (subtitle != null)
-                      Text(subtitle!, style: secondaryStyle),
-                  ],
-                ),
-              ),
-              if (value != null) ...[
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    value!,
-                    textAlign: TextAlign.end,
-                    style: secondaryStyle,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                Icon(icon, size: 28),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, style: const TextStyle(fontSize: 17)),
+                      if (subtitle != null)
+                        Text(subtitle!, style: secondaryStyle),
+                    ],
                   ),
                 ),
+                if (value case final currentValue?) ...[
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth * .4,
+                    ),
+                    child: Text(
+                      currentValue,
+                      textAlign: TextAlign.end,
+                      style: secondaryStyle,
+                    ),
+                  ),
+                ],
+                const SizedBox(width: 6),
+                Icon(Icons.chevron_right, color: muted, size: 19),
               ],
-              const SizedBox(width: 6),
-              Icon(
-                rtl ? Icons.chevron_left : Icons.chevron_right,
-                color: muted,
-                size: 19,
-              ),
-            ],
+            ),
           ),
         ),
       ),

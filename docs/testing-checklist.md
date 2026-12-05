@@ -11,6 +11,7 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Four home tabs and navigation between them
 - [ ] Open the full Settings screen from Projects and return with Back
 - [ ] Review Settings groups in light and dark themes, Persian, and at the largest text size
+- [ ] Confirm Settings titles, values, and chevrons align correctly in Persian and mirror in English
 - [ ] Change a preference and confirm its new value appears while Settings stays open
 - [ ] Open Backup and restore and return to Settings
 - [ ] English labels and layout

@@ -59,3 +59,4 @@ These are copies of the screenshots shared during product discovery. File number
 | `35948.jpg` | Home Calendar: selected non-today date, 3-Day range, and timed-grid viewport |
 | `36095.jpg` | Settings appearance reference: full page with tinted groups and rounded rows |
 | `calendar-three-day-persian-rtl-before.png` | Local Persian and Jalali Calendar showing the original 3-Day highlight shape |
+| `settings-persian-rtl-before.png` | Local Persian Settings showing the original row alignment and chevron direction |
