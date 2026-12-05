@@ -5,7 +5,7 @@ This is the progress tracker and implementation order for building the [complete
 ## Current status
 
 - **Completed:** Product documentation and reference archive; Flutter Android/web scaffold; automated GitHub Pages pipeline; local Milestone 1 area/project creation, editing, and organization actions.
-- **Current focus:** Review Create and link for notes, events, files, and links in task details on the local web app. Settings and Calendar review remain open. Android checks remain paused at the user's request.
+- **Current focus:** Review synchronized event dates and Create and link on the local web app. Settings and Calendar review remain open. Android checks remain paused at the user's request.
 - **Next:** Resume Milestone 6 Trip cover and packing list, then Journal project features. Milestone 5 hands-on review and Android checks remain open for when the user tests.
 - **Review loop:** Feedback on the product specification can change future steps. Record a change in the specification and this roadmap together.
 
@@ -179,3 +179,4 @@ This is the progress tracker and implementation order for building the [complete
 | 2026-12-05 | Switched the Calendar grid labels and current-time marker to 24-hour time while preserving localized digits. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. The Wi-Fi preview serves the updated bundle. Visual review remains pending. |
 | 2026-12-05 | Set Persian, Jalali, and Light as the defaults. Temporarily hid System Language and the Theme row behind visibility switches. Existing saved choices and backup compatibility are preserved. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. The Wi-Fi preview serves the updated bundle. Fresh-preference and existing-preference review remains pending. |
 | 2026-12-05 | Added Create and link beside Link existing in task details for notes, events, files, and saved links. The new record and task relationship save together in the task's project or Inbox. | Localization generation, `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. The Wi-Fi preview serves the updated bundle. Hands-on creation and cancellation review remains pending. |
+| 2026-12-05 | Synced the start and end dates when either date changes in the full event editor. New events default to one day, with late-night times capped at the end of that day. Single occurrence date overrides retain the series duration. | `fvm flutter analyze`, `fvm flutter build web`, and `git diff --check` passed. The Wi-Fi preview serves the updated bundle. Hands-on event editing review remains pending. |

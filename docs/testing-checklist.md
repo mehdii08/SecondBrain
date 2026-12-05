@@ -344,6 +344,9 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Create a task from Calendar with selected date and project placement
 - [ ] Create an event from Calendar with selected date and project placement
 - [ ] Event title, description, all-day schedule, start/end validation, color, and placement
+- [ ] Change either date in a new or edited event and confirm both dates update to the same day
+- [ ] Confirm a late-night new event still defaults to one day and a valid time range
+- [ ] Confirm a previous multiday event keeps its dates when editing its title and uses one day when either date is changed
 - [ ] Project Calendar views and project-default item placement
 - [ ] Open and edit an item from Calendar
 

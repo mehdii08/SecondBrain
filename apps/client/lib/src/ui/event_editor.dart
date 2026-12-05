@@ -70,10 +70,9 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     final now = DateTime.now();
     final roundedHour = now.minute == 0 ? now.hour : now.hour + 1;
     final defaultStart = TimeOfDay(hour: roundedHour % 24, minute: 0);
-    final defaultEnd = TimeOfDay(hour: (roundedHour + 1) % 24, minute: 0);
     final defaultDate =
         widget.initialDate ??
-        (roundedHour >= 24 ? now.add(const Duration(days: 1)) : now);
+        DateTime(now.year, now.month, now.day + roundedHour ~/ 24);
     titleController.text = widget.occurrence?.title ?? event?.title ?? '';
     descriptionController.text = event?.description ?? '';
     projectId = event?.projectId ?? widget.initialProjectId;
@@ -84,12 +83,9 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
         _parseDate(widget.occurrence?.startDate ?? event?.startDate) ??
         defaultDate;
     endDate =
-        _parseDate(widget.occurrence?.endDate ?? event?.endDate) ??
-        (roundedHour % 24 == 23
-            ? defaultDate.add(const Duration(days: 1))
-            : defaultDate);
+        _parseDate(widget.occurrence?.endDate ?? event?.endDate) ?? startDate;
     startTime = _parseTime(event?.startTime) ?? defaultStart;
-    endTime = _parseTime(event?.endTime) ?? defaultEnd;
+    endTime = _parseTime(event?.endTime) ?? _suggestEndTime(startTime);
     colorValue = event?.colorValue ?? colors[5];
     recurrenceRule = event?.recurrenceRule;
     reminderOffsetsMinutes = List.of(event?.reminderOffsetsMinutes ?? const []);
@@ -112,6 +108,14 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
 
   String _timeString(TimeOfDay time) =>
       '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+
+  TimeOfDay _suggestEndTime(TimeOfDay start) {
+    final minutes = (start.hour * 60 + start.minute + 60).clamp(
+      0,
+      23 * 60 + 59,
+    );
+    return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+  }
 
   @override
   void dispose() {
@@ -223,15 +227,13 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     );
     if (value != null && mounted) {
       setState(() {
-        if (start) {
+        if (widget.occurrence != null) {
+          // A date override for a single occurrence retains the series duration.
           final duration = endDate.difference(startDate);
           startDate = value;
-          if (widget.occurrence != null) {
-            endDate = value.add(duration);
-          } else if (endDate.isBefore(startDate)) {
-            endDate = startDate;
-          }
+          endDate = value.add(duration);
         } else {
+          startDate = value;
           endDate = value;
         }
       });
@@ -262,11 +264,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
             endTime.minute,
           );
           if (!endAt.isAfter(startAt)) {
-            endDate = startDate;
-            endTime = TimeOfDay(
-              hour: (value.hour + 1) % 24,
-              minute: value.minute,
-            );
+            endTime = _suggestEndTime(value);
           }
         } else {
           endTime = value;
