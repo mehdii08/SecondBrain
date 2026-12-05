@@ -252,7 +252,7 @@ class FilesListView extends StatelessWidget {
           ContentEmptyState(
             message: emptyMessage,
             actionLabel: strings.newFile,
-            actionIcon: Icons.attach_file,
+            kind: ContentKind.file,
             onAdd: onAdd,
           )
         else if (storage == null)

@@ -9,8 +9,6 @@ import 'links_page.dart' show showLinkEditor;
 import 'notes_page.dart' show showNoteEditor;
 import 'project_tasks.dart' show TaskCaptureSheet;
 
-enum ContentKind { task, note, file, link, event }
-
 class ContentAddMenu extends StatelessWidget {
   const ContentAddMenu({
     super.key,
@@ -29,11 +27,11 @@ class ContentAddMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final options = [
-      (ContentKind.task, strings.addMenuTask, Icons.check_box_outlined),
-      (ContentKind.note, strings.addMenuNote, Icons.sticky_note_2_outlined),
-      (ContentKind.file, strings.addMenuFile, Icons.attach_file),
-      (ContentKind.link, strings.addMenuLink, Icons.link),
-      (ContentKind.event, strings.addMenuEvent, Icons.calendar_month_outlined),
+      (ContentKind.task, strings.addMenuTask),
+      (ContentKind.note, strings.addMenuNote),
+      (ContentKind.file, strings.addMenuFile),
+      (ContentKind.link, strings.addMenuLink),
+      (ContentKind.event, strings.addMenuEvent),
     ];
     return PopupMenuButton<ContentKind>(
       tooltip: strings.add,
@@ -46,12 +44,12 @@ class ContentAddMenu extends StatelessWidget {
         eventDate: eventDate,
       ),
       itemBuilder: (_) => [
-        for (final (kind, label, icon) in options)
+        for (final (kind, label) in options)
           PopupMenuItem(
             value: kind,
             child: Row(
               children: [
-                Icon(icon, size: 20),
+                Icon(kind.icon, size: 20),
                 const SizedBox(width: 12),
                 Flexible(child: Text(label)),
               ],

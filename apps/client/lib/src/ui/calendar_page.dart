@@ -625,7 +625,7 @@ class _CalendarPageState extends State<CalendarPage> {
                       child: ContentEmptyState(
                         message: strings.noEventsInProject,
                         actionLabel: strings.newEvent,
-                        actionIcon: Icons.calendar_month_outlined,
+                        kind: ContentKind.event,
                         onAdd: () => showContentCapture(
                           context,
                           widget.organization,

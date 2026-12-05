@@ -116,7 +116,7 @@ class NotesListView extends StatelessWidget {
           ContentEmptyState(
             message: emptyMessage,
             actionLabel: strings.newNote,
-            actionIcon: Icons.sticky_note_2_outlined,
+            kind: ContentKind.note,
             onAdd: onCreate,
           )
         else

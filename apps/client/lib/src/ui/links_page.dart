@@ -77,7 +77,7 @@ class LinksListView extends StatelessWidget {
           ContentEmptyState(
             message: emptyMessage,
             actionLabel: strings.addLink,
-            actionIcon: Icons.link,
+            kind: ContentKind.link,
             onAdd: onAdd,
           )
         else

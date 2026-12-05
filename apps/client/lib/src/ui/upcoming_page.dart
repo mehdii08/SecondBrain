@@ -336,6 +336,11 @@ class _UpcomingPageState extends State<UpcomingPage> {
           priorityFilter != null ||
           typeFilter != _UpcomingTypeFilter.all ||
           query.trim().isNotEmpty;
+      final emptyKind = switch (typeFilter) {
+        _UpcomingTypeFilter.tasks => ContentKind.task,
+        _UpcomingTypeFilter.events => ContentKind.event,
+        _UpcomingTypeFilter.all => null,
+      };
       return SafeArea(
         child: Column(
           children: [
@@ -432,7 +437,12 @@ class _UpcomingPageState extends State<UpcomingPage> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  if (groups.isEmpty)
+                  if (groups.isEmpty && emptyKind != null)
+                    ContentEmptyState.message(
+                      kind: emptyKind,
+                      message: strings.noMatchingUpcoming,
+                    )
+                  else if (groups.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 80),
                       child: Center(

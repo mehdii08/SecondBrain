@@ -14,6 +14,15 @@ const _relatedContentTypes = [
   ContentReferenceType.link,
 ];
 
+ContentKind? _emptyContentKind(ContentReferenceType? type) => switch (type) {
+  ContentReferenceType.task => ContentKind.task,
+  ContentReferenceType.note => ContentKind.note,
+  ContentReferenceType.file => ContentKind.file,
+  ContentReferenceType.link => ContentKind.link,
+  ContentReferenceType.event => ContentKind.event,
+  null => null,
+};
+
 Future<List<ContentReference>?> showRelatedItemsPicker(
   BuildContext context,
   OrganizationController organization, {
@@ -66,6 +75,7 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
                 selectedType == null || item.reference.type == selectedType,
           )
           .toList();
+      final emptyKind = _emptyContentKind(selectedType);
       return Container(
         width: double.infinity,
         margin: const EdgeInsetsDirectional.only(top: 14),
@@ -122,7 +132,15 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
                 ],
               ),
             ),
-            if (items.isEmpty)
+            if (items.isEmpty && emptyKind != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: ContentEmptyState.message(
+                  kind: emptyKind,
+                  message: strings.noRelatedItems,
+                ),
+              )
+            else if (items.isEmpty)
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(4, 12, 4, 8),
                 child: Text(
@@ -229,6 +247,7 @@ class _RelatedItemsPickerState extends State<_RelatedItemsPicker> {
                 item.subtitle.toLowerCase().contains(query),
           )
           .toList();
+      final emptyKind = _emptyContentKind(selectedType);
       return SafeArea(
         top: false,
         child: SizedBox(
@@ -294,12 +313,22 @@ class _RelatedItemsPickerState extends State<_RelatedItemsPicker> {
               ),
               Expanded(
                 child: items.isEmpty
-                    ? Center(
-                        child: Text(
-                          strings.noRelatedItems,
-                          style: TextStyle(color: appMutedText(context)),
-                        ),
-                      )
+                    ? emptyKind != null
+                          ? ListView(
+                              padding: const EdgeInsets.all(12),
+                              children: [
+                                ContentEmptyState.message(
+                                  kind: emptyKind,
+                                  message: strings.noRelatedItems,
+                                ),
+                              ],
+                            )
+                          : Center(
+                              child: Text(
+                                strings.noRelatedItems,
+                                style: TextStyle(color: appMutedText(context)),
+                              ),
+                            )
                     : ListView.builder(
                         padding: const EdgeInsetsDirectional.fromSTEB(
                           12,

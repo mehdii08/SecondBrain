@@ -14,7 +14,15 @@ import 'notes_page.dart' show showNoteEditor;
 const _inboxFilter = '__inbox__';
 const _noAreaFilter = '__no_area__';
 
-enum _LibraryKind { notes, files, links }
+enum _LibraryKind {
+  notes(ContentKind.note),
+  files(ContentKind.file),
+  links(ContentKind.link);
+
+  const _LibraryKind(this.contentKind);
+
+  final ContentKind contentKind;
+}
 
 enum _LibrarySort { recent, name, size }
 
@@ -129,7 +137,7 @@ class _LibraryPageState extends State<LibraryPage> {
                         message: _emptyMessage(strings),
                         onCreate: () => _createItem(selectedKind),
                         createLabel: _createLabel(strings),
-                        createIcon: _kindIcon(selectedKind),
+                        kind: selectedKind.contentKind,
                       )
                     : ListView.builder(
                         padding: const EdgeInsetsDirectional.fromSTEB(
@@ -324,7 +332,7 @@ class _LibraryPageState extends State<LibraryPage> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(_kindIcon(kind), size: 18),
+                          Icon(kind.contentKind.icon, size: 18),
                           const SizedBox(width: 5),
                           Text(label, maxLines: 1),
                           const SizedBox(width: 5),
@@ -476,12 +484,6 @@ class _LibraryPageState extends State<LibraryPage> {
     _LibraryKind.notes => strings.newNote,
     _LibraryKind.files => strings.newFile,
     _LibraryKind.links => strings.addLink,
-  };
-
-  IconData _kindIcon(_LibraryKind kind) => switch (kind) {
-    _LibraryKind.notes => Icons.sticky_note_2_outlined,
-    _LibraryKind.files => Icons.attach_file,
-    _LibraryKind.links => Icons.link,
   };
 }
 
@@ -858,13 +860,13 @@ class _LibraryEmptyState extends StatelessWidget {
   const _LibraryEmptyState({
     required this.message,
     required this.createLabel,
-    required this.createIcon,
+    required this.kind,
     required this.onCreate,
   });
 
   final String message;
   final String createLabel;
-  final IconData createIcon;
+  final ContentKind kind;
   final VoidCallback onCreate;
 
   @override
@@ -874,7 +876,7 @@ class _LibraryEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const DashedIcon(icon: Icons.library_books_outlined),
+          DashedIcon(kind: kind),
           const SizedBox(height: 16),
           Text(
             message,
@@ -884,9 +886,12 @@ class _LibraryEmptyState extends StatelessWidget {
           const SizedBox(height: 14),
           FilledButton.icon(
             onPressed: onCreate,
-            icon: Icon(createIcon),
+            icon: Icon(kind.icon),
             label: Text(createLabel),
-            style: FilledButton.styleFrom(backgroundColor: brandBlue),
+            style: FilledButton.styleFrom(
+              backgroundColor: kind.backdrop(context, strong: true),
+              foregroundColor: kind.accent(context),
+            ),
           ),
         ],
       ),

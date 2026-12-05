@@ -14,8 +14,6 @@ import 'links_page.dart';
 import 'project_tasks.dart';
 import 'recurrence_editor.dart';
 
-enum _InboxCategory { tasks, notes, files, links, events }
-
 enum _InboxNoteAction { move, delete }
 
 class InboxPage extends StatefulWidget {
@@ -27,7 +25,7 @@ class InboxPage extends StatefulWidget {
 }
 
 class _InboxPageState extends State<InboxPage> {
-  _InboxCategory? openCategory;
+  ContentKind? openCategory;
 
   Future<void> openTaskEditor({
     ProjectTask? task,
@@ -365,7 +363,7 @@ class _InboxPageState extends State<InboxPage> {
           .where((draft) => draft.projectId == null)
           .toList();
       final addMenu = ContentAddMenu(organization: widget.organization);
-      if (openCategory == _InboxCategory.tasks) {
+      if (openCategory == ContentKind.task) {
         return SafeArea(
           child: Column(
             children: [
@@ -403,7 +401,7 @@ class _InboxPageState extends State<InboxPage> {
                       ContentEmptyState(
                         message: strings.noInboxTasks,
                         actionLabel: strings.newTask,
-                        actionIcon: Icons.check_box_outlined,
+                        kind: ContentKind.task,
                         onAdd: () => openTaskEditor(),
                       )
                     else
@@ -500,7 +498,7 @@ class _InboxPageState extends State<InboxPage> {
           ),
         );
       }
-      if (openCategory == _InboxCategory.events) {
+      if (openCategory == ContentKind.event) {
         return SafeArea(
           child: Column(
             children: [
@@ -539,7 +537,7 @@ class _InboxPageState extends State<InboxPage> {
                       ContentEmptyState(
                         message: strings.noInboxEvents,
                         actionLabel: strings.newEvent,
-                        actionIcon: Icons.calendar_month_outlined,
+                        kind: ContentKind.event,
                         onAdd: () => openEventEditor(),
                       )
                     else
@@ -593,7 +591,7 @@ class _InboxPageState extends State<InboxPage> {
           ),
         );
       }
-      if (openCategory == _InboxCategory.files) {
+      if (openCategory == ContentKind.file) {
         return SafeArea(
           child: Column(
             children: [
@@ -632,7 +630,7 @@ class _InboxPageState extends State<InboxPage> {
           ),
         );
       }
-      if (openCategory == _InboxCategory.links) {
+      if (openCategory == ContentKind.link) {
         return SafeArea(
           child: Column(
             children: [
@@ -668,7 +666,7 @@ class _InboxPageState extends State<InboxPage> {
           ),
         );
       }
-      if (openCategory == _InboxCategory.notes) {
+      if (openCategory == ContentKind.note) {
         return SafeArea(
           child: Column(
             children: [
@@ -741,48 +739,37 @@ class _InboxPageState extends State<InboxPage> {
                       _InboxCard(
                         title: strings.tasks,
                         subtitle: strings.inboxTaskDescription,
-                        icon: Icons.check_box_outlined,
-                        color: const Color(0xFFB8D0FA),
-                        ink: const Color(0xFF3775CC),
+                        kind: ContentKind.task,
                         onTap: () =>
-                            setState(() => openCategory = _InboxCategory.tasks),
+                            setState(() => openCategory = ContentKind.task),
                       ),
                       _InboxCard(
                         title: strings.notes,
                         subtitle: strings.inboxNoteDescription,
-                        icon: Icons.sticky_note_2_outlined,
-                        color: const Color(0xFFF4DDAE),
-                        ink: const Color(0xFFA37832),
+                        kind: ContentKind.note,
                         onTap: () =>
-                            setState(() => openCategory = _InboxCategory.notes),
+                            setState(() => openCategory = ContentKind.note),
                       ),
                       _InboxCard(
                         title: strings.files,
                         subtitle: strings.inboxFileDescription,
-                        icon: Icons.attach_file,
-                        color: const Color(0xFFB3DDCC),
-                        ink: const Color(0xFF398A69),
+                        kind: ContentKind.file,
                         onTap: () =>
-                            setState(() => openCategory = _InboxCategory.files),
+                            setState(() => openCategory = ContentKind.file),
                       ),
                       _InboxCard(
                         title: strings.links,
                         subtitle: strings.inboxLinkDescription,
-                        icon: Icons.link,
-                        color: const Color(0xFFD0C2ED),
-                        ink: const Color(0xFF7556A9),
+                        kind: ContentKind.link,
                         onTap: () =>
-                            setState(() => openCategory = _InboxCategory.links),
+                            setState(() => openCategory = ContentKind.link),
                       ),
                       _InboxCard(
                         title: strings.events,
                         subtitle: strings.inboxEventDescription,
-                        icon: Icons.calendar_month_outlined,
-                        color: const Color(0xFFF3C8D1),
-                        ink: const Color(0xFFAD526A),
-                        onTap: () => setState(
-                          () => openCategory = _InboxCategory.events,
-                        ),
+                        kind: ContentKind.event,
+                        onTap: () =>
+                            setState(() => openCategory = ContentKind.event),
                       ),
                     ],
                   ),
@@ -823,21 +810,17 @@ class _InboxCard extends StatelessWidget {
   const _InboxCard({
     required this.title,
     required this.subtitle,
-    required this.icon,
-    required this.color,
-    required this.ink,
+    required this.kind,
     required this.onTap,
   });
   final String title;
   final String subtitle;
-  final IconData icon;
-  final Color color;
-  final Color ink;
+  final ContentKind kind;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: color,
+    color: kind.backdrop(context, strong: true),
     borderRadius: BorderRadius.circular(28),
     child: InkWell(
       onTap: onTap,
@@ -854,7 +837,7 @@ class _InboxCard extends StatelessWidget {
                 color: appSurfaceColor(context).withValues(alpha: 0.27),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: ink, size: 27),
+              child: Icon(kind.icon, color: kind.accent(context), size: 27),
             ),
             const Spacer(),
             Text(
@@ -864,7 +847,7 @@ class _InboxCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style: TextStyle(fontSize: 14, color: ink.withValues(alpha: 0.8)),
+              style: TextStyle(fontSize: 14, color: kind.accent(context)),
             ),
           ],
         ),

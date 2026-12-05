@@ -96,6 +96,33 @@ ThemeData _appTheme(AppPalette palette, Brightness brightness) {
 final lightAppTheme = _appTheme(lightAppPalette, Brightness.light);
 final darkAppTheme = _appTheme(darkAppPalette, Brightness.dark);
 
+enum ContentKind {
+  task(0xFFB8D0FA, 0xFF3775CC, Icons.check_box_outlined),
+  note(0xFFF4DDAE, 0xFFA37832, Icons.sticky_note_2_outlined),
+  file(0xFFB3DDCC, 0xFF398A69, Icons.attach_file),
+  link(0xFFD0C2ED, 0xFF7556A9, Icons.link),
+  event(0xFFF3C8D1, 0xFFAD526A, Icons.calendar_month_outlined);
+
+  const ContentKind(this._tint, this._ink, this.icon);
+
+  final int _tint;
+  final int _ink;
+  final IconData icon;
+
+  Color accent(BuildContext context) =>
+      Color.lerp(Color(_ink), Theme.of(context).colorScheme.onSurface, .4)!;
+
+  Color backdrop(BuildContext context, {bool strong = false}) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final tint = Color(dark ? _ink : _tint);
+    final opacity = dark ? (strong ? .48 : .24) : (strong ? 1.0 : .46);
+    return Color.alphaBlend(
+      tint.withValues(alpha: opacity),
+      appSurfaceColor(context),
+    );
+  }
+}
+
 /// Rounded white action with the broken outline used by empty groups.
 class DashedAction extends StatelessWidget {
   const DashedAction({
@@ -103,15 +130,19 @@ class DashedAction extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon = Icons.add,
+    this.accent,
   });
 
   final String label;
   final VoidCallback onPressed;
   final IconData icon;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _DashedOutlinePainter(color: appOutlineColor(context)),
+    painter: _DashedOutlinePainter(
+      color: accent?.withValues(alpha: .45) ?? appOutlineColor(context),
+    ),
     child: Material(
       color: Colors.transparent,
       child: InkWell(
@@ -123,13 +154,16 @@ class DashedAction extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: brandBlue, size: 23),
+              Icon(icon, color: accent ?? brandBlue, size: 23),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 14, color: appMutedText(context)),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: accent ?? appMutedText(context),
+                  ),
                 ),
               ),
             ],
@@ -143,23 +177,30 @@ class DashedAction extends StatelessWidget {
 class ContentEmptyState extends StatelessWidget {
   const ContentEmptyState({
     super.key,
+    required this.kind,
     required this.message,
     required this.actionLabel,
-    required this.actionIcon,
     required this.onAdd,
   });
 
+  const ContentEmptyState.message({
+    super.key,
+    required this.kind,
+    required this.message,
+  }) : actionLabel = null,
+       onAdd = null;
+
+  final ContentKind kind;
   final String message;
-  final String actionLabel;
-  final IconData actionIcon;
-  final VoidCallback onAdd;
+  final String? actionLabel;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: appSubtleSurfaceColor(context),
+      color: kind.backdrop(context),
       borderRadius: BorderRadius.circular(26),
-      border: Border.all(color: appOutlineColor(context)),
+      border: Border.all(color: kind.accent(context).withValues(alpha: .24)),
     ),
     padding: const EdgeInsets.all(7),
     child: Column(
@@ -170,39 +211,44 @@ class ContentEmptyState extends StatelessWidget {
           child: Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(color: appMutedText(context)),
+            style: TextStyle(color: kind.accent(context)),
           ),
         ),
-        Material(
-          color: appSurfaceColor(context),
-          borderRadius: BorderRadius.circular(20),
-          child: DashedAction(
-            label: actionLabel,
-            icon: actionIcon,
-            onPressed: onAdd,
+        if ((actionLabel, onAdd) case (final label?, final action?))
+          Material(
+            color: appSurfaceColor(context),
+            borderRadius: BorderRadius.circular(20),
+            child: DashedAction(
+              label: label,
+              icon: kind.icon,
+              accent: kind.accent(context),
+              onPressed: action,
+            ),
           ),
-        ),
       ],
     ),
   );
 }
 
 class DashedIcon extends StatelessWidget {
-  const DashedIcon({super.key, required this.icon});
+  const DashedIcon({super.key, required this.kind});
 
-  final IconData icon;
+  final ContentKind kind;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _DashedOutlinePainter(radius: 24, color: appOutlineColor(context)),
+    painter: _DashedOutlinePainter(
+      radius: 24,
+      color: kind.accent(context).withValues(alpha: .45),
+    ),
     child: Container(
       width: 84,
       height: 84,
       decoration: BoxDecoration(
-        color: appSubtleSurfaceColor(context),
+        color: kind.backdrop(context),
         borderRadius: BorderRadius.circular(24),
       ),
-      child: Icon(icon, size: 37, color: appOutlineColor(context)),
+      child: Icon(kind.icon, size: 37, color: kind.accent(context)),
     ),
   );
 }
@@ -234,7 +280,8 @@ class _DashedOutlinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DashedOutlinePainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.radius != radius;
 }
 
 const appearanceColors = <Color>[

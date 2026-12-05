@@ -56,7 +56,7 @@ class ProjectTasksView extends StatelessWidget {
               ContentEmptyState(
                 message: strings.noTasksInProject,
                 actionLabel: strings.newTask,
-                actionIcon: Icons.check_box_outlined,
+                kind: ContentKind.task,
                 onAdd: onAdd,
               ),
             ],
@@ -772,7 +772,7 @@ class _SubtasksSection extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF8EF),
+        color: ContentKind.task.backdrop(context),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -780,7 +780,10 @@ class _SubtasksSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.check_box_outlined, color: Color(0xFF39A96B)),
+              Icon(
+                ContentKind.task.icon,
+                color: ContentKind.task.accent(context),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -822,7 +825,10 @@ class _SubtasksSection extends StatelessWidget {
             ),
           OutlinedButton.icon(
             onPressed: () => openEditor(context),
-            icon: Icon(Icons.check_box_outlined),
+            icon: Icon(ContentKind.task.icon),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: ContentKind.task.accent(context),
+            ),
             label: Text(strings.addSubtask),
           ),
         ],

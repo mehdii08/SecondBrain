@@ -286,6 +286,7 @@ This checklist is for hands-on review of the features implemented in the local c
 
 - [ ] Inbox landing cards and empty state
 - [ ] Shared empty card for all five Inbox categories and the correct capture action for each
+- [ ] Match each empty state's color to its Inbox card across projects, Library, and views filtered to one type in both themes
 - [ ] Inbox home and category plus buttons open Task, Note, File, Link, and Event
 - [ ] Upcoming and Library plus buttons open the same menu and save to Inbox, including with a project filter active
 - [ ] Project header and content list plus buttons open the same menu and save each type to that project
