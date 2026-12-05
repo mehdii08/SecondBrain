@@ -39,6 +39,7 @@ class _CalendarPageState extends State<CalendarPage> {
   static const _firstHour = 0;
   static const _lastHour = 23;
   static const _hourHeight = 76.0;
+  static const _threeDayCount = 3;
   final _timeController = ScrollController();
   late DateTime _selectedDate = _day(DateTime.now());
   _CalendarView _view = _CalendarView.threeDay;
@@ -79,8 +80,12 @@ class _CalendarPageState extends State<CalendarPage> {
   List<DateTime> get _visibleDates => switch (_view) {
     _CalendarView.day => [_selectedDate],
     _CalendarView.threeDay => List.generate(
-      3,
-      (index) => _selectedDate.add(Duration(days: index)),
+      _threeDayCount,
+      (index) => DateTime(
+        _selectedDate.year,
+        _selectedDate.month,
+        _selectedDate.day + index,
+      ),
     ),
     _CalendarView.week => List.generate(
       7,
@@ -114,8 +119,10 @@ class _CalendarPageState extends State<CalendarPage> {
     setState(() {
       _selectedDate = switch (_view) {
         _CalendarView.day => _selectedDate.add(Duration(days: direction)),
-        _CalendarView.threeDay => _selectedDate.add(
-          Duration(days: direction * 3),
+        _CalendarView.threeDay => DateTime(
+          _selectedDate.year,
+          _selectedDate.month,
+          _selectedDate.day + direction * _threeDayCount,
         ),
         _CalendarView.week => _selectedDate.add(Duration(days: direction * 7)),
         _CalendarView.month => AppDatePresentation.shiftMonth(
@@ -610,69 +617,84 @@ class _CalendarPageState extends State<CalendarPage> {
     BuildContext context,
     MaterialLocalizations localizations,
   ) {
-    final weekStart = _weekStart(_selectedDate);
-    final days = List.generate(7, (i) => weekStart.add(Duration(days: i)));
+    const weekLength = DateTime.daysPerWeek;
+    final showRange = _view == _CalendarView.threeDay;
+    final firstWeekday = AppDatePresentation.firstWeekday(context);
+    final selectedIndex =
+        (_selectedDate.weekday - firstWeekday + weekLength) % weekLength;
+    // Slide the strip near the end of the week so the full range fits.
+    final lastRangeStart = weekLength - _threeDayCount;
+    final rangeStart = selectedIndex > lastRangeStart
+        ? lastRangeStart
+        : selectedIndex;
+    final startOffset = showRange ? selectedIndex - rangeStart : 0;
+    final days = List.generate(
+      weekLength,
+      (index) => DateTime(
+        _selectedDate.year,
+        _selectedDate.month,
+        _selectedDate.day - selectedIndex + startOffset + index,
+      ),
+    );
     final weekdays = localizations.narrowWeekdays;
     final today = _day(DateTime.now());
-    final rangeEnd = _selectedDate.add(const Duration(days: 3));
     return SizedBox(
       height: 58,
-      child: Row(
-        children: [
-          for (final date in days)
-            Expanded(
-              child: Builder(
-                builder: (context) {
-                  final isInThreeDayRange =
-                      _view == _CalendarView.threeDay &&
-                      !date.isBefore(_selectedDate) &&
-                      date.isBefore(rangeEnd);
-                  final isToday = _day(date) == today;
-                  final isSelected = _day(date) == _selectedDate;
-                  return InkWell(
-                    onTap: () => setState(() => _selectedDate = date),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: isInThreeDayRange
-                            ? const Color(0xFFE2E2E8)
-                            : null,
-                        borderRadius: BorderRadius.horizontal(
-                          left: isInThreeDayRange && isSelected
-                              ? const Radius.circular(20)
-                              : Radius.zero,
-                          right:
-                              isInThreeDayRange &&
-                                  _day(date) ==
-                                      _day(
-                                        rangeEnd.subtract(
-                                          const Duration(days: 1),
-                                        ),
-                                      )
-                              ? const Radius.circular(20)
-                              : Radius.zero,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final cellWidth = constraints.maxWidth / weekLength;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (showRange)
+                PositionedDirectional(
+                  start: rangeStart * cellWidth,
+                  width: _threeDayCount * cellWidth,
+                  top: 0,
+                  bottom: 0,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: .09),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
+              Material(
+                type: MaterialType.transparency,
+                child: Row(
+                  children: [
+                    for (final date in days)
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => setState(() => _selectedDate = date),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(weekdays[date.weekday % weekLength]),
+                              const SizedBox(height: 3),
+                              _DateCircle(
+                                label: AppDatePresentation.localizeDigits(
+                                  context,
+                                  '${AppDatePresentation.dayNumber(context, date)}',
+                                ),
+                                selected:
+                                    date == today ||
+                                    DateUtils.isSameDay(date, _selectedDate),
+                                selectedColor: date == today
+                                    ? brandBlue
+                                    : Colors.black,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(weekdays[(date.weekday) % 7]),
-                          const SizedBox(height: 3),
-                          _DateCircle(
-                            label: AppDatePresentation.localizeDigits(
-                              context,
-                              '${AppDatePresentation.dayNumber(context, date)}',
-                            ),
-                            selected: isToday || isSelected,
-                            selectedColor: isToday ? brandBlue : Colors.black,
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+                  ],
+                ),
               ),
-            ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

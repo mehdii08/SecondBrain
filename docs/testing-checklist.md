@@ -326,6 +326,8 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Horizontal date navigation and vertical time-grid scrolling
 - [ ] Date strip selection, today marker, and non-today selection marker
 - [ ] Selected-date range band in 3-Day view
+- [ ] One continuous 3-Day band in Persian with Jalali dates and in English with Gregorian dates
+- [ ] 3-Day band and grid show the same three dates across a week boundary
 - [ ] All-day row and timed task/event placement
 - [ ] Full 00:00–23:59 time grid with top and bottom inset
 - [ ] Current-time line and Go to now date/time positioning
