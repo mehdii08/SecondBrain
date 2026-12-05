@@ -226,7 +226,6 @@
   "noInboxTasks": "No tasks in your Inbox yet.",
   "noFilesInProject": "No files in this project",
   "noLinksInProject": "No links in this project",
-  "noEventsInProject": "No events in this project",
   "newTask": "New Task",
   "sortTasks": "Sort tasks",
   "taskTitleHint": "What needs to be done?",

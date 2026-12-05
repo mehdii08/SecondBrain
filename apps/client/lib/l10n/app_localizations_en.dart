@@ -677,9 +677,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noLinksInProject => 'No links in this project';
 
   @override
-  String get noEventsInProject => 'No events in this project';
-
-  @override
   String get newTask => 'New Task';
 
   @override

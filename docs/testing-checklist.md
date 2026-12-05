@@ -57,8 +57,10 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Confirm deleting the final project reveals the appropriate empty Projects state
 - [ ] Review permanent project deletion confirmation and actions in Persian right-to-left layout
 - [ ] Empty Project Tasks screen and New Task action
-- [ ] Shared empty card for Project Notes, Files, Links, and Calendar with the correct project in each add flow
-- [ ] Project Calendar with scheduled tasks and no events, then add a first event and confirm the card disappears
+- [ ] Shared empty card for Project Notes, Files, and Links with the correct project in each add flow
+- [ ] Project Calendar opens directly to the grid when there are no events
+- [ ] Populated project and Inbox groups keep each type's empty-state color
+- [ ] Each populated group plus opens only that group's creation flow
 
 ## Trip projects
 
@@ -287,9 +289,9 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Inbox landing cards and empty state
 - [ ] Shared empty card for all five Inbox categories and the correct capture action for each
 - [ ] Match each empty state's color to its Inbox card across projects, Library, and views filtered to one type in both themes
-- [ ] Inbox home and category plus buttons open Task, Note, File, Link, and Event
+- [ ] Inbox home and category app bar plus buttons open Task, Note, File, Link, and Event
 - [ ] Upcoming and Library plus buttons open the same menu and save to Inbox, including with a project filter active
-- [ ] Project header and content list plus buttons open the same menu and save each type to that project
+- [ ] Project app bar plus opens the five-option menu and saves each type to that project
 - [ ] Projects tab keeps its Area and Project menu in both welcome and populated states
 - [ ] Add a first item or remove the last item and confirm the empty card updates
 - [ ] Create an Inbox task

@@ -677,9 +677,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noLinksInProject => 'پیوندی در این پروژه نیست';
 
   @override
-  String get noEventsInProject => 'رویدادی در این پروژه نیست';
-
-  @override
   String get newTask => 'کار جدید';
 
   @override

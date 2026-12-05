@@ -1343,12 +1343,6 @@ abstract class AppLocalizations {
   /// **'No links in this project'**
   String get noLinksInProject;
 
-  /// No description provided for @noEventsInProject.
-  ///
-  /// In en, this message translates to:
-  /// **'No events in this project'**
-  String get noEventsInProject;
-
   /// No description provided for @newTask.
   ///
   /// In en, this message translates to:

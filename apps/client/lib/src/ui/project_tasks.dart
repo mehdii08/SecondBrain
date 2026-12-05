@@ -24,7 +24,6 @@ class ProjectTasksView extends StatelessWidget {
     required this.recurringOccurrences,
     required this.newestFirst,
     required this.onAdd,
-    required this.addMenu,
     required this.onToggle,
     required this.onOpen,
     this.folders = const [],
@@ -36,7 +35,6 @@ class ProjectTasksView extends StatelessWidget {
   final Map<String, TaskOccurrenceProjection> recurringOccurrences;
   final bool newestFirst;
   final VoidCallback onAdd;
-  final Widget addMenu;
   final ValueChanged<ProjectTaskRow> onToggle;
   final ValueChanged<ProjectTaskRow> onOpen;
   final List<ProjectFolder> folders;
@@ -46,25 +44,6 @@ class ProjectTasksView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    if (tasks.isEmpty) {
-      return SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.fromSTEB(8, 24, 8, 20),
-          child: Column(
-            children: [
-              ?header,
-              ContentEmptyState(
-                message: strings.noTasksInProject,
-                actionLabel: strings.newTask,
-                kind: ContentKind.task,
-                onAdd: onAdd,
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     final sorted =
         tasks
             .map(
@@ -84,66 +63,72 @@ class ProjectTasksView extends StatelessWidget {
         padding: const EdgeInsetsDirectional.fromSTEB(10, 22, 10, 24),
         children: [
           ?header,
-          Row(
-            children: [
-              Text(
-                strings.tasks,
-                style: TextStyle(
-                  fontSize: 21,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '${tasks.length}',
-                style: TextStyle(color: appMutedText(context)),
-              ),
-              addMenu,
-            ],
-          ),
-          const SizedBox(height: 10),
-          for (final row in sorted)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 7),
-              child: Material(
-                color: appSurfaceColor(context),
-                borderRadius: BorderRadius.circular(22),
-                child: ListTile(
-                  onTap: () => onOpen(row),
-                  leading: Checkbox(
-                    value: row.displayTask.isDone,
-                    onChanged: (_) => onToggle(row),
+          if (sorted.isEmpty)
+            ContentEmptyState(
+              message: strings.noTasksInProject,
+              actionLabel: strings.newTask,
+              kind: ContentKind.task,
+              onAdd: onAdd,
+            )
+          else
+            ContentGroup(
+              kind: ContentKind.task,
+              child: Column(
+                children: [
+                  ContentGroupHeading(
+                    kind: ContentKind.task,
+                    title: strings.tasks,
+                    count: sorted.length,
+                    addLabel: strings.newTask,
+                    onAdd: onAdd,
                   ),
-                  title: Text(
-                    row.displayTask.title,
-                    style: TextStyle(
-                      decoration: row.displayTask.isDone
-                          ? TextDecoration.lineThrough
-                          : null,
-                    ),
-                  ),
-                  subtitle: row.task.description.isEmpty
-                      ? _TaskMetadata(
-                          task: row.displayTask,
-                          folderName: _folderName(row.task.folderId),
-                          tagNames: _tagNames(row.task.tagIds),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              row.task.description,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                  for (final (index, row) in sorted.indexed)
+                    Padding(
+                      padding: EdgeInsets.only(top: index == 0 ? 0 : 7),
+                      child: Material(
+                        color: appSurfaceColor(context),
+                        borderRadius: BorderRadius.circular(22),
+                        child: ListTile(
+                          onTap: () => onOpen(row),
+                          leading: Checkbox(
+                            value: row.displayTask.isDone,
+                            onChanged: (_) => onToggle(row),
+                          ),
+                          title: Text(
+                            row.displayTask.title,
+                            style: TextStyle(
+                              decoration: row.displayTask.isDone
+                                  ? TextDecoration.lineThrough
+                                  : null,
                             ),
-                            _TaskMetadata(
-                              task: row.displayTask,
-                              folderName: _folderName(row.task.folderId),
-                              tagNames: _tagNames(row.task.tagIds),
-                            ),
-                          ],
+                          ),
+                          subtitle: row.task.description.isEmpty
+                              ? _TaskMetadata(
+                                  task: row.displayTask,
+                                  folderName: _folderName(row.task.folderId),
+                                  tagNames: _tagNames(row.task.tagIds),
+                                )
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      row.task.description,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    _TaskMetadata(
+                                      task: row.displayTask,
+                                      folderName: _folderName(
+                                        row.task.folderId,
+                                      ),
+                                      tagNames: _tagNames(row.task.tagIds),
+                                    ),
+                                  ],
+                                ),
                         ),
-                ),
+                      ),
+                    ),
+                ],
               ),
             ),
         ],

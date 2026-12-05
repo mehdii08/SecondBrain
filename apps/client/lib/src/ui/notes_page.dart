@@ -48,7 +48,6 @@ class NotesListView extends StatelessWidget {
     required this.heading,
     required this.emptyMessage,
     required this.onCreate,
-    required this.addMenu,
     required this.onOpenNote,
     required this.onOpenDraft,
     this.folders = const [],
@@ -61,7 +60,6 @@ class NotesListView extends StatelessWidget {
   final String heading;
   final String emptyMessage;
   final VoidCallback onCreate;
-  final Widget addMenu;
   final ValueChanged<Note> onOpenNote;
   final ValueChanged<NoteDraft> onOpenDraft;
   final List<ProjectFolder> folders;
@@ -97,21 +95,6 @@ class NotesListView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 22, 12, 24),
       children: [
-        Row(
-          children: [
-            Text(
-              heading,
-              style: TextStyle(fontSize: 21, color: Color(0xFF55545B)),
-            ),
-            const Spacer(),
-            Text(
-              '${entries.length}',
-              style: TextStyle(color: appMutedText(context)),
-            ),
-            addMenu,
-          ],
-        ),
-        const SizedBox(height: 10),
         if (entries.isEmpty)
           ContentEmptyState(
             message: emptyMessage,
@@ -120,35 +103,53 @@ class NotesListView extends StatelessWidget {
             onAdd: onCreate,
           )
         else
-          Container(
-            decoration: BoxDecoration(
-              color: appSurfaceColor(context),
-              borderRadius: BorderRadius.circular(22),
-            ),
+          ContentGroup(
+            kind: ContentKind.note,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var index = 0; index < entries.length; index++) ...[
-                  _NoteRow(
-                    entry: entries[index],
-                    onTap: () {
-                      final entry = entries[index];
-                      if (entry.note != null) {
-                        onOpenNote(entry.note!);
-                      } else {
-                        onOpenDraft(entry.draft!);
-                      }
-                    },
-                    onLongPress:
-                        entries[index].note == null || onLongPressNote == null
-                        ? null
-                        : () => onLongPressNote!(entries[index].note!),
+                ContentGroupHeading(
+                  kind: ContentKind.note,
+                  title: heading,
+                  count: entries.length,
+                  addLabel: strings.newNote,
+                  onAdd: onCreate,
+                ),
+                Material(
+                  color: appSurfaceColor(context),
+                  borderRadius: BorderRadius.circular(20),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      for (var index = 0; index < entries.length; index++) ...[
+                        _NoteRow(
+                          entry: entries[index],
+                          onTap: () {
+                            final entry = entries[index];
+                            if (entry.note != null) {
+                              onOpenNote(entry.note!);
+                            } else {
+                              onOpenDraft(entry.draft!);
+                            }
+                          },
+                          onLongPress:
+                              entries[index].note == null ||
+                                  onLongPressNote == null
+                              ? null
+                              : () => onLongPressNote!(entries[index].note!),
+                        ),
+                        if (index != entries.length - 1)
+                          const Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: 14,
+                              end: 14,
+                            ),
+                            child: Divider(height: 1),
+                          ),
+                      ],
+                    ],
                   ),
-                  if (index != entries.length - 1)
-                    const Padding(
-                      padding: EdgeInsetsDirectional.only(start: 14, end: 14),
-                      child: Divider(height: 1),
-                    ),
-                ],
+                ),
               ],
             ),
           ),

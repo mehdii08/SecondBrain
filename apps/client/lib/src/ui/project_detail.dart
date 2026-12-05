@@ -282,7 +282,6 @@ class _ProjectDetailState extends State<ProjectDetail> {
                           .toList(),
                       recurringOccurrences: nextRecurringOccurrences,
                       newestFirst: newestTasksFirst,
-                      addMenu: addMenu,
                       onAdd: showTaskCapture,
                       onOpen: (row) =>
                           showTaskEditor(row.task, occurrence: row.occurrence),
@@ -352,7 +351,6 @@ class _ProjectDetailState extends State<ProjectDetail> {
             : selectedTab == 1
             ? NotesListView(
                 heading: strings.notes,
-                addMenu: addMenu,
                 emptyMessage: strings.noNotesInProject,
                 notes: widget.organization.notes
                     .where((note) => note.projectId == project.id)
@@ -381,7 +379,6 @@ class _ProjectDetailState extends State<ProjectDetail> {
                     .where((file) => file.projectId == project.id)
                     .toList(),
                 heading: strings.files,
-                addMenu: addMenu,
                 emptyMessage: strings.noFilesInProject,
                 onAdd: () => showFileCaptureSheet(
                   context,
@@ -395,7 +392,6 @@ class _ProjectDetailState extends State<ProjectDetail> {
                     .where((link) => link.projectId == project.id)
                     .toList(),
                 heading: strings.links,
-                addMenu: addMenu,
                 emptyMessage: strings.noLinksInProject,
                 onAdd: () => showLinkEditor(
                   context,

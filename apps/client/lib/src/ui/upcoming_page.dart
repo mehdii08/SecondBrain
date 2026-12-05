@@ -488,40 +488,69 @@ class _UpcomingPageState extends State<UpcomingPage> {
                         ],
                       ),
                     ),
-                    for (final item in items)
-                      if (item.task case final task?)
-                        _UpcomingTaskTile(
-                          occurrence: task,
-                          project: widget.organization.projects
-                              .where((p) => p.id == task.series.projectId)
-                              .firstOrNull,
-                          onOpen: () => openTask(task.series, occurrence: task),
-                          onToggle: () async {
-                            await _setOccurrenceStatus(task, TaskStatus.done);
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context)
-                              ..hideCurrentSnackBar()
-                              ..showSnackBar(
-                                SnackBar(
-                                  content: Text(strings.taskStatusDone),
-                                  action: SnackBarAction(
-                                    label: strings.undo,
-                                    onPressed: () =>
-                                        _setOccurrenceStatus(task, task.status),
+                    for (final sameKind in _consecutiveKinds(items))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: ContentGroup(
+                          kind: sameKind.first.kind,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final (index, item) in sameKind.indexed)
+                                if (item.task case final task?)
+                                  _UpcomingTaskTile(
+                                    hasPrecedingItem: index > 0,
+                                    occurrence: task,
+                                    project: widget.organization.projects
+                                        .where(
+                                          (p) => p.id == task.series.projectId,
+                                        )
+                                        .firstOrNull,
+                                    onOpen: () =>
+                                        openTask(task.series, occurrence: task),
+                                    onToggle: () async {
+                                      await _setOccurrenceStatus(
+                                        task,
+                                        TaskStatus.done,
+                                      );
+                                      if (!context.mounted) return;
+                                      ScaffoldMessenger.of(context)
+                                        ..hideCurrentSnackBar()
+                                        ..showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              strings.taskStatusDone,
+                                            ),
+                                            action: SnackBarAction(
+                                              label: strings.undo,
+                                              onPressed: () =>
+                                                  _setOccurrenceStatus(
+                                                    task,
+                                                    task.status,
+                                                  ),
+                                            ),
+                                          ),
+                                        );
+                                    },
+                                  )
+                                else if (item.event case final event?)
+                                  _UpcomingEventTile(
+                                    hasPrecedingItem: index > 0,
+                                    occurrence: event,
+                                    project: widget.organization.projects
+                                        .where(
+                                          (p) => p.id == event.series.projectId,
+                                        )
+                                        .firstOrNull,
+                                    onOpen: () => openEvent(
+                                      event.series,
+                                      occurrence: event,
+                                    ),
                                   ),
-                                ),
-                              );
-                          },
-                        )
-                      else if (item.event case final event?)
-                        _UpcomingEventTile(
-                          occurrence: event,
-                          project: widget.organization.projects
-                              .where((p) => p.id == event.series.projectId)
-                              .firstOrNull,
-                          onOpen: () =>
-                              openEvent(event.series, occurrence: event),
+                            ],
+                          ),
                         ),
+                      ),
                     const SizedBox(height: 18),
                   ],
                 ],
@@ -554,12 +583,14 @@ class _FilterChip extends StatelessWidget {
 class _UpcomingTaskTile extends StatelessWidget {
   const _UpcomingTaskTile({
     required this.occurrence,
+    required this.hasPrecedingItem,
     required this.project,
     required this.onOpen,
     required this.onToggle,
   });
   final TaskOccurrenceProjection occurrence;
   final Project? project;
+  final bool hasPrecedingItem;
   final VoidCallback onOpen;
   final VoidCallback onToggle;
   @override
@@ -567,7 +598,7 @@ class _UpcomingTaskTile extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final task = occurrence.series;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
+      padding: EdgeInsets.only(top: hasPrecedingItem ? 7 : 0),
       child: Material(
         color: appSurfaceColor(context),
         borderRadius: BorderRadius.circular(22),
@@ -603,12 +634,14 @@ class _UpcomingTaskTile extends StatelessWidget {
 class _UpcomingEventTile extends StatelessWidget {
   const _UpcomingEventTile({
     required this.occurrence,
+    required this.hasPrecedingItem,
     required this.project,
     required this.onOpen,
   });
 
   final EventOccurrenceProjection occurrence;
   final Project? project;
+  final bool hasPrecedingItem;
   final VoidCallback onOpen;
 
   @override
@@ -619,7 +652,7 @@ class _UpcomingEventTile extends StatelessWidget {
         ? strings.allDay
         : '${event.startTime ?? ''} – ${event.endTime ?? ''}';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
+      padding: EdgeInsets.only(top: hasPrecedingItem ? 7 : 0),
       child: Material(
         color: appSurfaceColor(context),
         borderRadius: BorderRadius.circular(22),
@@ -650,6 +683,20 @@ class _UpcomingEventTile extends StatelessWidget {
   }
 }
 
+// Keep the day's chronological order when neighboring items share a tint.
+List<List<_UpcomingItem>> _consecutiveKinds(List<_UpcomingItem> items) {
+  final groups = <List<_UpcomingItem>>[];
+  for (final item in items) {
+    final current = groups.lastOrNull;
+    if (current != null && current.first.kind == item.kind) {
+      current.add(item);
+    } else {
+      groups.add([item]);
+    }
+  }
+  return groups;
+}
+
 class _UpcomingItem {
   const _UpcomingItem.task(TaskOccurrenceProjection value)
     : task = value,
@@ -660,6 +707,8 @@ class _UpcomingItem {
 
   final TaskOccurrenceProjection? task;
   final EventOccurrenceProjection? event;
+
+  ContentKind get kind => task == null ? ContentKind.event : ContentKind.task;
 
   String get title => task?.title ?? event!.title;
 

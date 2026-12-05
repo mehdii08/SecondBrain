@@ -39,7 +39,6 @@ class LinksListView extends StatelessWidget {
     required this.heading,
     required this.emptyMessage,
     required this.onAdd,
-    required this.addMenu,
   });
 
   final OrganizationController organization;
@@ -47,7 +46,6 @@ class LinksListView extends StatelessWidget {
   final String heading;
   final String emptyMessage;
   final VoidCallback onAdd;
-  final Widget addMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -55,24 +53,6 @@ class LinksListView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 24),
       children: [
-        Row(
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 12),
-              child: Text(
-                heading,
-                style: TextStyle(fontSize: 21, color: Color(0xFF55545B)),
-              ),
-            ),
-            const Spacer(),
-            Text(
-              '${links.length}',
-              style: TextStyle(color: appMutedText(context)),
-            ),
-            addMenu,
-          ],
-        ),
-        const SizedBox(height: 8),
         if (links.isEmpty)
           ContentEmptyState(
             message: emptyMessage,
@@ -81,11 +61,29 @@ class LinksListView extends StatelessWidget {
             onAdd: onAdd,
           )
         else
-          for (final link in links)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _SavedLinkCard(link: link, organization: organization),
+          ContentGroup(
+            kind: ContentKind.link,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ContentGroupHeading(
+                  kind: ContentKind.link,
+                  title: heading,
+                  count: links.length,
+                  addLabel: strings.addLink,
+                  onAdd: onAdd,
+                ),
+                for (final (index, link) in links.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: index == 0 ? 0 : 7),
+                    child: _SavedLinkCard(
+                      link: link,
+                      organization: organization,
+                    ),
+                  ),
+              ],
             ),
+          ),
       ],
     );
   }

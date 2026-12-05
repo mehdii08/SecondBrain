@@ -389,14 +389,6 @@ class _InboxPageState extends State<InboxPage> {
                 child: ListView(
                   padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 20),
                   children: [
-                    Text(
-                      strings.inboxTasks,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
                     if (tasks.isEmpty)
                       ContentEmptyState(
                         message: strings.noInboxTasks,
@@ -405,15 +397,19 @@ class _InboxPageState extends State<InboxPage> {
                         onAdd: () => openTaskEditor(),
                       )
                     else
-                      Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE5F6EA),
-                          borderRadius: BorderRadius.circular(26),
-                        ),
-                        padding: const EdgeInsets.all(7),
+                      ContentGroup(
+                        kind: ContentKind.task,
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            for (final task in tasks)
+                            ContentGroupHeading(
+                              kind: ContentKind.task,
+                              title: strings.inboxTasks,
+                              count: tasks.length,
+                              addLabel: strings.newTask,
+                              onAdd: () => openTaskEditor(),
+                            ),
+                            for (final (index, task) in tasks.indexed)
                               Builder(
                                 builder: (context) {
                                   final occurrence =
@@ -424,7 +420,9 @@ class _InboxPageState extends State<InboxPage> {
                                   );
                                   final displayTask = row.displayTask;
                                   return Padding(
-                                    padding: const EdgeInsets.only(bottom: 6),
+                                    padding: EdgeInsets.only(
+                                      top: index == 0 ? 0 : 7,
+                                    ),
                                     child: GestureDetector(
                                       onLongPress: () => showTaskActions(task),
                                       child: Material(
@@ -483,11 +481,6 @@ class _InboxPageState extends State<InboxPage> {
                                   );
                                 },
                               ),
-                            DashedAction(
-                              label: strings.newTask,
-                              icon: Icons.check_box_outlined,
-                              onPressed: () => openTaskEditor(),
-                            ),
                           ],
                         ),
                       ),
@@ -525,14 +518,6 @@ class _InboxPageState extends State<InboxPage> {
                 child: ListView(
                   padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 20),
                   children: [
-                    Text(
-                      strings.events,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
                     if (inboxEvents.isEmpty)
                       ContentEmptyState(
                         message: strings.noInboxEvents,
@@ -541,17 +526,23 @@ class _InboxPageState extends State<InboxPage> {
                         onAdd: () => openEventEditor(),
                       )
                     else
-                      Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFEEF2),
-                          borderRadius: BorderRadius.circular(26),
-                        ),
-                        padding: const EdgeInsets.all(7),
+                      ContentGroup(
+                        kind: ContentKind.event,
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            for (final event in inboxEvents)
+                            ContentGroupHeading(
+                              kind: ContentKind.event,
+                              title: strings.events,
+                              count: inboxEvents.length,
+                              addLabel: strings.newEvent,
+                              onAdd: () => openEventEditor(),
+                            ),
+                            for (final (index, event) in inboxEvents.indexed)
                               Padding(
-                                padding: const EdgeInsets.only(bottom: 6),
+                                padding: EdgeInsets.only(
+                                  top: index == 0 ? 0 : 7,
+                                ),
                                 child: GestureDetector(
                                   onLongPress: () => showEventActions(event),
                                   child: Material(
@@ -576,11 +567,6 @@ class _InboxPageState extends State<InboxPage> {
                                   ),
                                 ),
                               ),
-                            DashedAction(
-                              label: strings.newEvent,
-                              icon: Icons.calendar_month_outlined,
-                              onPressed: () => openEventEditor(),
-                            ),
                           ],
                         ),
                       ),
@@ -617,7 +603,6 @@ class _InboxPageState extends State<InboxPage> {
                   organization: widget.organization,
                   attachments: inboxFiles,
                   heading: strings.files,
-                  addMenu: addMenu,
                   emptyMessage: strings.noInboxFiles,
                   onAdd: () => showFileCaptureSheet(
                     context,
@@ -645,6 +630,8 @@ class _InboxPageState extends State<InboxPage> {
                     Icon(Icons.link_outlined),
                     const SizedBox(width: 10),
                     Text(strings.links, style: TextStyle(fontSize: 18)),
+                    const Spacer(),
+                    addMenu,
                   ],
                 ),
               ),
@@ -653,7 +640,6 @@ class _InboxPageState extends State<InboxPage> {
                   organization: widget.organization,
                   links: inboxLinks,
                   heading: strings.links,
-                  addMenu: addMenu,
                   emptyMessage: strings.noInboxLinks,
                   onAdd: () => showLinkEditor(
                     context,
@@ -681,13 +667,14 @@ class _InboxPageState extends State<InboxPage> {
                     Icon(Icons.sticky_note_2_outlined),
                     const SizedBox(width: 10),
                     Text(strings.inbox, style: TextStyle(fontSize: 18)),
+                    const Spacer(),
+                    addMenu,
                   ],
                 ),
               ),
               Expanded(
                 child: NotesListView(
                   heading: strings.notes,
-                  addMenu: addMenu,
                   emptyMessage: strings.noInboxNotes,
                   notes: inboxNotes,
                   drafts: inboxNoteDrafts,

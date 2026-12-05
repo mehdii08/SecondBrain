@@ -121,6 +121,74 @@ enum ContentKind {
       appSurfaceColor(context),
     );
   }
+
+  BoxDecoration groupDecoration(BuildContext context) => BoxDecoration(
+    color: backdrop(context),
+    borderRadius: BorderRadius.circular(26),
+    border: Border.all(color: accent(context).withValues(alpha: .24)),
+  );
+}
+
+class ContentGroup extends StatelessWidget {
+  const ContentGroup({super.key, required this.kind, required this.child});
+
+  final ContentKind kind;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    decoration: kind.groupDecoration(context),
+    padding: const EdgeInsets.all(7),
+    child: child,
+  );
+}
+
+class ContentGroupHeading extends StatelessWidget {
+  const ContentGroupHeading({
+    super.key,
+    required this.kind,
+    required this.title,
+    required this.count,
+    required this.addLabel,
+    required this.onAdd,
+  });
+
+  final ContentKind kind;
+  final String title;
+  final int count;
+  final String addLabel;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = kind.accent(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 8),
+      child: Row(
+        children: [
+          Icon(kind.icon, size: 20, color: accent),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: accent,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Text('$count', style: TextStyle(color: accent)),
+          IconButton(
+            tooltip: addLabel,
+            onPressed: onAdd,
+            icon: Icon(Icons.add, color: accent),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Rounded white action with the broken outline used by empty groups.
@@ -196,13 +264,8 @@ class ContentEmptyState extends StatelessWidget {
   final VoidCallback? onAdd;
 
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: kind.backdrop(context),
-      borderRadius: BorderRadius.circular(26),
-      border: Border.all(color: kind.accent(context).withValues(alpha: .24)),
-    ),
-    padding: const EdgeInsets.all(7),
+  Widget build(BuildContext context) => ContentGroup(
+    kind: kind,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

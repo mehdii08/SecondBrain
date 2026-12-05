@@ -14,13 +14,12 @@ const _relatedContentTypes = [
   ContentReferenceType.link,
 ];
 
-ContentKind? _emptyContentKind(ContentReferenceType? type) => switch (type) {
+ContentKind _contentKind(ContentReferenceType type) => switch (type) {
   ContentReferenceType.task => ContentKind.task,
   ContentReferenceType.note => ContentKind.note,
   ContentReferenceType.file => ContentKind.file,
   ContentReferenceType.link => ContentKind.link,
   ContentReferenceType.event => ContentKind.event,
-  null => null,
 };
 
 Future<List<ContentReference>?> showRelatedItemsPicker(
@@ -75,7 +74,8 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
                 selectedType == null || item.reference.type == selectedType,
           )
           .toList();
-      final emptyKind = _emptyContentKind(selectedType);
+      final type = selectedType;
+      final emptyKind = type == null ? null : _contentKind(type);
       return Container(
         width: double.infinity,
         margin: const EdgeInsetsDirectional.only(top: 14),
@@ -151,11 +151,17 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
             else ...[
               const SizedBox(height: 6),
               for (final item in items)
-                _RelatedItemCard(
-                  item: item,
-                  storage: widget.organization.attachmentStorage,
-                  onTap: () => widget.onOpen(item.reference),
-                  onRemove: () => _remove(item.reference),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: ContentGroup(
+                    kind: _contentKind(item.reference.type),
+                    child: _RelatedItemCard(
+                      item: item,
+                      storage: widget.organization.attachmentStorage,
+                      onTap: () => widget.onOpen(item.reference),
+                      onRemove: () => _remove(item.reference),
+                    ),
+                  ),
                 ),
             ],
             const SizedBox(height: 6),
@@ -247,7 +253,8 @@ class _RelatedItemsPickerState extends State<_RelatedItemsPicker> {
                 item.subtitle.toLowerCase().contains(query),
           )
           .toList();
-      final emptyKind = _emptyContentKind(selectedType);
+      final type = selectedType;
+      final emptyKind = type == null ? null : _contentKind(type);
       return SafeArea(
         top: false,
         child: SizedBox(

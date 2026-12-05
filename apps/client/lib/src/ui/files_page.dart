@@ -198,7 +198,6 @@ class FilesListView extends StatelessWidget {
     required this.heading,
     required this.emptyMessage,
     required this.onAdd,
-    required this.addMenu,
   });
 
   final OrganizationController organization;
@@ -206,7 +205,6 @@ class FilesListView extends StatelessWidget {
   final String heading;
   final String emptyMessage;
   final VoidCallback onAdd;
-  final Widget addMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -227,27 +225,6 @@ class FilesListView extends StatelessWidget {
               style: TextStyle(fontSize: 12, color: appMutedText(context)),
             ),
           ),
-        Row(
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 12),
-              child: Text(
-                heading,
-                style: TextStyle(
-                  fontSize: 21,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            ),
-            const Spacer(),
-            Text(
-              '${attachments.length}',
-              style: TextStyle(color: appMutedText(context)),
-            ),
-            addMenu,
-          ],
-        ),
-        const SizedBox(height: 8),
         if (attachments.isEmpty)
           ContentEmptyState(
             message: emptyMessage,
@@ -255,30 +232,43 @@ class FilesListView extends StatelessWidget {
             kind: ContentKind.file,
             onAdd: onAdd,
           )
-        else if (storage == null)
-          Text(strings.fileUnavailable)
         else
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: appSurfaceColor(context),
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: attachments.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 0.88,
-              ),
-              itemBuilder: (context, index) => _AttachmentCard(
-                attachment: attachments[index],
-                storage: storage,
-                organization: organization,
-              ),
+          ContentGroup(
+            kind: ContentKind.file,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ContentGroupHeading(
+                  kind: ContentKind.file,
+                  title: heading,
+                  count: attachments.length,
+                  addLabel: strings.newFile,
+                  onAdd: onAdd,
+                ),
+                if (storage == null)
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(strings.fileUnavailable),
+                  )
+                else
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: attachments.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                          childAspectRatio: 0.88,
+                        ),
+                    itemBuilder: (context, index) => _AttachmentCard(
+                      attachment: attachments[index],
+                      storage: storage,
+                      organization: organization,
+                    ),
+                  ),
+              ],
             ),
           ),
       ],

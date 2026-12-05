@@ -512,12 +512,6 @@ class _CalendarPageState extends State<CalendarPage> {
         through: _projectionEnd,
       );
       final projectId = widget.projectId;
-      final showEmptyEvents =
-          projectId != null &&
-          _showsEvents &&
-          !widget.organization.events.any(
-            (event) => event.projectId == projectId,
-          );
       return Scaffold(
         appBar: AppBar(
           backgroundColor: appPageColor(context),
@@ -579,67 +573,34 @@ class _CalendarPageState extends State<CalendarPage> {
           ],
         ),
         body: LayoutBuilder(
-          builder: (context, constraints) {
-            final calendar = GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragEnd: (details) {
-                final velocity = details.primaryVelocity;
-                if (velocity != null && velocity != 0) {
-                  _shift(velocity < 0 ? 1 : -1);
-                }
-              },
-              child: _view == _CalendarView.month
-                  ? _buildMonth(context, localizations, constraints.maxWidth)
-                  : Column(
-                      children: [
-                        _buildDateStrip(context, localizations),
-                        _buildDayHeaders(context, constraints.maxWidth),
-                        _buildAllDayRow(context, strings, constraints.maxWidth),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 8, bottom: 12),
-                            child: _buildTimeGrid(
-                              context,
-                              localizations,
-                              constraints.maxWidth,
-                            ),
+          builder: (context, constraints) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragEnd: (details) {
+              final velocity = details.primaryVelocity;
+              if (velocity != null && velocity != 0) {
+                _shift(velocity < 0 ? 1 : -1);
+              }
+            },
+            child: _view == _CalendarView.month
+                ? _buildMonth(context, localizations, constraints.maxWidth)
+                : Column(
+                    children: [
+                      _buildDateStrip(context, localizations),
+                      _buildDayHeaders(context, constraints.maxWidth),
+                      _buildAllDayRow(context, strings, constraints.maxWidth),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 8, bottom: 12),
+                          child: _buildTimeGrid(
+                            context,
+                            localizations,
+                            constraints.maxWidth,
                           ),
                         ),
-                      ],
-                    ),
-            );
-            return Column(
-              children: [
-                if (showEmptyEvents)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: constraints.maxHeight * .42,
-                    ),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        12,
-                        8,
-                        12,
-                        8,
                       ),
-                      child: ContentEmptyState(
-                        message: strings.noEventsInProject,
-                        actionLabel: strings.newEvent,
-                        kind: ContentKind.event,
-                        onAdd: () => showContentCapture(
-                          context,
-                          widget.organization,
-                          ContentKind.event,
-                          projectId: projectId,
-                          eventDate: _selectedDate,
-                        ),
-                      ),
-                    ),
+                    ],
                   ),
-                Expanded(key: const ValueKey('calendar-grid'), child: calendar),
-              ],
-            );
-          },
+          ),
         ),
       );
     },

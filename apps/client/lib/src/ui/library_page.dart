@@ -139,26 +139,60 @@ class _LibraryPageState extends State<LibraryPage> {
                         createLabel: _createLabel(strings),
                         kind: selectedKind.contentKind,
                       )
-                    : ListView.builder(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          12,
-                          12,
-                          12,
-                          24,
-                        ),
-                        itemCount: entries.length,
-                        itemBuilder: (context, index) => _LibraryResultCard(
-                          entry: entries[index],
-                          organization: widget.organization,
-                          onOpen: () => _openEntry(entries[index]),
-                          onEditLink: entries[index].kind == _LibraryKind.links
-                              ? () => showLinkEditor(
-                                  context,
-                                  widget.organization,
-                                  link: entries[index].link,
-                                )
-                              : null,
-                        ),
+                    : CustomScrollView(
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              12,
+                              12,
+                              12,
+                              24,
+                            ),
+                            sliver: DecoratedSliver(
+                              decoration: selectedKind.contentKind
+                                  .groupDecoration(context),
+                              sliver: SliverPadding(
+                                padding: const EdgeInsets.all(7),
+                                sliver: SliverMainAxisGroup(
+                                  slivers: [
+                                    SliverToBoxAdapter(
+                                      child: ContentGroupHeading(
+                                        kind: selectedKind.contentKind,
+                                        title: switch (selectedKind) {
+                                          _LibraryKind.notes => strings.notes,
+                                          _LibraryKind.files => strings.files,
+                                          _LibraryKind.links => strings.links,
+                                        },
+                                        count: entries.length,
+                                        addLabel: _createLabel(strings),
+                                        onAdd: () => _createItem(selectedKind),
+                                      ),
+                                    ),
+                                    SliverList.builder(
+                                      itemCount: entries.length,
+                                      itemBuilder: (context, index) {
+                                        final entry = entries[index];
+                                        return _LibraryResultCard(
+                                          entry: entry,
+                                          organization: widget.organization,
+                                          onOpen: () => _openEntry(entry),
+                                          onEditLink:
+                                              entry.kind == _LibraryKind.links
+                                              ? () => showLinkEditor(
+                                                  context,
+                                                  widget.organization,
+                                                  link: entry.link,
+                                                )
+                                              : null,
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
               ),
             ],
