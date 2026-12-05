@@ -907,6 +907,7 @@ class _CalendarPageState extends State<CalendarPage> {
                       child: Text(
                         localizations.formatTimeOfDay(
                           TimeOfDay(hour: hour % 24, minute: 0),
+                          alwaysUse24HourFormat: true,
                         ),
                         style: TextStyle(
                           fontSize: 11,
@@ -931,6 +932,7 @@ class _CalendarPageState extends State<CalendarPage> {
                           child: Text(
                             localizations.formatTimeOfDay(
                               TimeOfDay.fromDateTime(now),
+                              alwaysUse24HourFormat: true,
                             ),
                             style: TextStyle(color: Colors.white, fontSize: 10),
                           ),

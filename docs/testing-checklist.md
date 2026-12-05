@@ -332,6 +332,7 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Jalali Day, 3-Day, and Week open with Gregorian dates hidden and the toolbar icon toggles them
 - [ ] All-day row and timed task/event placement
 - [ ] Full 00:00–23:59 time grid with top and bottom inset
+- [ ] Calendar grid and current-time marker display 24-hour time in English and Persian
 - [ ] Current-time line and Go to now date/time positioning
 - [ ] Home Calendar project, Area, type, and status filters
 - [ ] Calendar plus opens Task, Note, File, Link, and Event in home and project views
