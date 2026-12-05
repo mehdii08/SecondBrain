@@ -335,8 +335,62 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
     }
   }
 
-  String? get folderPickerProjectId =>
-      widget.task?.projectId ?? widget.projectId;
+  Future<void> _chooseFolder(String projectId) async {
+    final choice = await showProjectFolderPicker(
+      context,
+      widget.organization,
+      projectId: projectId,
+      selectedFolderId: folderId,
+    );
+    if (choice != null && mounted) {
+      setState(() => folderId = choice.folderId);
+    }
+  }
+
+  Widget? _folderRow(AppLocalizations strings) {
+    final task = widget.task;
+    final projectId = task == null ? widget.projectId : task.projectId;
+    if (projectId == null && task == null) return null;
+
+    final parentTaskId = widget.parentTaskId ?? task?.parentTaskId;
+    final canChoose =
+        projectId != null && parentTaskId == null && widget.occurrence == null;
+    final String detail;
+    if (projectId == null) {
+      detail = strings.taskFolderInboxHint;
+    } else {
+      final parent = widget.organization.tasks
+          .where((item) => item.id == parentTaskId)
+          .firstOrNull;
+      final currentFolderId = parent == null ? folderId : parent.folderId;
+      final folderName =
+          widget.organization.folders
+              .where(
+                (folder) =>
+                    folder.id == currentFolderId &&
+                    folder.projectId == projectId,
+              )
+              .firstOrNull
+              ?.name ??
+          strings.unsorted;
+      detail = parentTaskId != null
+          ? strings.taskFolderInherited(folderName)
+          : widget.occurrence != null
+          ? strings.taskFolderSeries(folderName)
+          : folderName;
+    }
+    return Card(
+      margin: const EdgeInsetsDirectional.only(top: 12, bottom: 4),
+      color: appSurfaceColor(context),
+      child: ListTile(
+        leading: const Icon(Icons.folder_outlined),
+        title: Text(strings.folder),
+        subtitle: Text(detail),
+        trailing: canChoose ? const Icon(Icons.chevron_right) : null,
+        onTap: canChoose && !saving ? () => _chooseFolder(projectId) : null,
+      ),
+    );
+  }
 
   Future<void> deleteCurrentTask() async {
     final task = widget.task;
@@ -489,6 +543,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                     style: TextStyle(color: appMutedText(context)),
                   ),
                 ),
+              ?_folderRow(strings),
               if (widget.task != null && widget.task!.parentTaskId == null) ...[
                 if (widget.occurrence == null) ...[
                   const SizedBox(height: 18),
@@ -515,30 +570,6 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                   spacing: 8,
                   runSpacing: 4,
                   children: [
-                    if (folderPickerProjectId != null &&
-                        widget.parentTaskId == null &&
-                        widget.task?.parentTaskId == null)
-                      ActionChip(
-                        avatar: Icon(Icons.folder_outlined, size: 18),
-                        label: Text(
-                          widget.organization.folders
-                                  .where((folder) => folder.id == folderId)
-                                  .firstOrNull
-                                  ?.name ??
-                              strings.unsorted,
-                        ),
-                        onPressed: () async {
-                          final choice = await showProjectFolderPicker(
-                            context,
-                            widget.organization,
-                            projectId: folderPickerProjectId!,
-                            selectedFolderId: folderId,
-                          );
-                          if (choice != null && mounted) {
-                            setState(() => folderId = choice.folderId);
-                          }
-                        },
-                      ),
                     ActionChip(
                       avatar: Icon(Icons.sell_outlined, size: 18),
                       label: Text(

@@ -471,6 +471,24 @@ abstract class AppLocalizations {
   /// **'Folder'**
   String get folder;
 
+  /// No description provided for @taskFolderInboxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move this task to a project to assign a folder.'**
+  String get taskFolderInboxHint;
+
+  /// No description provided for @taskFolderInherited.
+  ///
+  /// In en, this message translates to:
+  /// **'{folder} (from parent task)'**
+  String taskFolderInherited(String folder);
+
+  /// No description provided for @taskFolderSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'{folder}. Edit the entire series to change the folder.'**
+  String taskFolderSeries(String folder);
+
   /// No description provided for @selectFolder.
   ///
   /// In en, this message translates to:

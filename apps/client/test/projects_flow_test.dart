@@ -372,6 +372,18 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
 
   @override
   Future<void> saveTask(ProjectTask task) async {
+    final previous = tasks.where((item) => item.id == task.id).firstOrNull;
+    if (previous != null &&
+        task.parentTaskId == null &&
+        previous.projectId == task.projectId &&
+        previous.folderId != task.folderId) {
+      for (var index = 0; index < tasks.length; index++) {
+        final item = tasks[index];
+        if (item.parentTaskId == task.id && item.projectId == task.projectId) {
+          tasks[index] = item.copyWith(folderId: task.folderId);
+        }
+      }
+    }
     tasks.removeWhere((value) => value.id == task.id);
     tasks.add(task);
   }

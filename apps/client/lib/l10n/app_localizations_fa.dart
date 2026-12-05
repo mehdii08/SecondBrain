@@ -207,6 +207,20 @@ class AppLocalizationsFa extends AppLocalizations {
   String get folder => 'پوشه';
 
   @override
+  String get taskFolderInboxHint =>
+      'برای تعیین پوشه، این کار را به یک پروژه منتقل کنید.';
+
+  @override
+  String taskFolderInherited(String folder) {
+    return '$folder (از کار اصلی)';
+  }
+
+  @override
+  String taskFolderSeries(String folder) {
+    return '$folder. برای تغییر پوشه، کل مجموعه را ویرایش کنید.';
+  }
+
+  @override
   String get selectFolder => 'انتخاب پوشه';
 
   @override

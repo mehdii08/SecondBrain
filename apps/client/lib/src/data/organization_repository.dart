@@ -1151,18 +1151,6 @@ class SembastOrganizationRepository
       }
     }
     await _validateTagAssignments(task.projectId, task.tagIds);
-    if (task.parentTaskId != null) {
-      final parent = await _tasks.record(task.parentTaskId!).get(database);
-      if (parent == null || parent['parentTaskId'] != null) {
-        throw ArgumentError('Subtasks can only be one level deep.');
-      }
-      if (parent['projectId'] != task.projectId) {
-        throw ArgumentError('A subtask must stay with its parent.');
-      }
-      if (parent['folderId'] != task.folderId) {
-        throw ArgumentError('A subtask must stay in its parent folder.');
-      }
-    }
     final date = task.dueDate;
     if (date != null) {
       if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date)) {
@@ -1190,7 +1178,41 @@ class SembastOrganizationRepository
     )) {
       throw ArgumentError('Reminder offsets must be between 0 and 365 days.');
     }
-    await _tasks.record(task.id).put(database, task.toMap());
+    await database.transaction((txn) async {
+      final record = _tasks.record(task.id);
+      if (task.parentTaskId case final parentTaskId?) {
+        final parent = await _tasks.record(parentTaskId).get(txn);
+        if (parent == null || parent['parentTaskId'] != null) {
+          throw ArgumentError('Subtasks can only be one level deep.');
+        }
+        if (parent['projectId'] != task.projectId) {
+          throw ArgumentError('A subtask must stay with its parent.');
+        }
+        if (parent['folderId'] != task.folderId) {
+          throw ArgumentError('A subtask must stay in its parent folder.');
+        }
+      } else {
+        final previous = await record.get(txn);
+        if (previous != null &&
+            previous['projectId'] == task.projectId &&
+            previous['folderId'] != task.folderId) {
+          await _tasks.update(
+            txn,
+            {
+              'folderId': task.folderId,
+              'updatedAt': task.updatedAt.toUtc().toIso8601String(),
+            },
+            finder: Finder(
+              filter: Filter.and([
+                Filter.equals('parentTaskId', task.id),
+                Filter.equals('projectId', task.projectId),
+              ]),
+            ),
+          );
+        }
+      }
+      await record.put(txn, task.toMap());
+    });
   }
 
   @override

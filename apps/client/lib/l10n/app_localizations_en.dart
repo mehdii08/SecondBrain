@@ -206,6 +206,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get folder => 'Folder';
 
   @override
+  String get taskFolderInboxHint =>
+      'Move this task to a project to assign a folder.';
+
+  @override
+  String taskFolderInherited(String folder) {
+    return '$folder (from parent task)';
+  }
+
+  @override
+  String taskFolderSeries(String folder) {
+    return '$folder. Edit the entire series to change the folder.';
+  }
+
+  @override
   String get selectFolder => 'Select Folder';
 
   @override

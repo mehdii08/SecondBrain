@@ -33,6 +33,7 @@
 
 - **SecondBrain rule:** Folder names are unique among siblings in the same project, ignoring letter case. Moving a folder into itself or one of its descendants is rejected. Deleting a folder moves its child folders and contained items to the selected parent or project root and offers undo when the local changes can be restored.
 - **SecondBrain rule:** Project content editors expose a folder selector; `Unsorted` means the project root. Content rows identify their assigned folder. Inbox items cannot have a project folder. Moving an assigned item to a different project warns that its folder assignment will be cleared, since folder IDs belong to one project.
+- **SecondBrain rule:** The task editor shows a labeled Folder row below the description. Inbox tasks explain that a project is required. Subtasks inherit their parent task's folder, and recurring occurrences inherit the series folder. Changing a parent task's folder also updates its subtasks.
 
 - **Reference:** Projects by Area shows an Unsorted projects group and tinted area cards with counts. The project form allows No area. Project status is separate from task status.
 - **Reference:** An area with zero projects shows a zero count and a dashed **New project in [area] area** action (`35864`). The empty Unsorted group is omitted when at least one area exists. **SecondBrain rule:** This action opens New Project with the area preselected; collapsing the area hides the action.

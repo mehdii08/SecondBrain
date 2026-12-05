@@ -109,6 +109,9 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Prevent moving a folder into itself or one of its descendants
 - [ ] Reorder folders among siblings
 - [ ] Assign a task to a folder from task capture
+- [ ] Find the labeled Folder row near the top of the task editor and save an assignment
+- [ ] Move a parent task to another folder and confirm its subtasks follow
+- [ ] Confirm the Folder row explains the project requirement in Inbox and series placement for a single occurrence
 - [ ] Change a task back to Unsorted within its Project
 - [ ] See the folder name on a task row
 - [ ] Delete a folder and move tasks/child folders to its parent

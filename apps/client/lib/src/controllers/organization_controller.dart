@@ -944,6 +944,12 @@ class OrganizationController extends ChangeNotifier {
   }
 
   Future<void> updateTask(ProjectTask task) async {
+    if (task.parentTaskId case final parentTaskId?) {
+      final parent = tasks.where((item) => item.id == parentTaskId).firstOrNull;
+      if (parent != null && parent.projectId == task.projectId) {
+        task = task.copyWith(folderId: parent.folderId);
+      }
+    }
     final selectedFolder = task.folderId == null
         ? null
         : folders.where((folder) => folder.id == task.folderId).firstOrNull;
