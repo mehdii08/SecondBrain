@@ -12,6 +12,7 @@ abstract class OrganizationRepository {
   Future<void> saveArea(Area area);
   Future<void> deleteArea(String areaId);
   Future<void> saveProject(Project project);
+  Future<List<String>> deleteArchivedProject(String projectId);
   Future<void> saveFolder(ProjectFolder folder);
   Future<void> saveTag(ProjectTag tag);
   Future<void> deleteTag(String tagId);
@@ -350,6 +351,159 @@ class SembastOrganizationRepository
       throw StateError('The selected area no longer exists.');
     }
     await _projects.record(project.id).put(database, project.toMap());
+  }
+
+  @override
+  Future<List<String>> deleteArchivedProject(String projectId) async {
+    return database.transaction((txn) async {
+      final project = await _projects.record(projectId).get(txn);
+      if (project == null) return const [];
+      if (project['archivedAt'] == null) {
+        throw StateError('Only archived projects can be deleted permanently.');
+      }
+
+      Future<List<RecordSnapshot<String, Map<String, Object?>>>> recordsFor(
+        StoreRef<String, Map<String, Object?>> store,
+      ) => store.find(
+        txn,
+        finder: Finder(filter: Filter.equals('projectId', projectId)),
+      );
+
+      final taskRecords = await recordsFor(_tasks);
+      final noteRecords = await recordsFor(_notes);
+      final draftRecords = await recordsFor(_noteDrafts);
+      final attachmentRecords = await recordsFor(_attachments);
+      final linkRecords = await recordsFor(_links);
+      final eventRecords = await recordsFor(_events);
+      final placeRecords = await recordsFor(_tripPlaces);
+      final folderRecords = await recordsFor(_folders);
+      final tagRecords = await recordsFor(_tags);
+
+      final taskIds = taskRecords.map((record) => record.key).toSet();
+      final noteIds = noteRecords.map((record) => record.key).toSet();
+      final attachmentIds = attachmentRecords
+          .map((record) => record.key)
+          .toSet();
+      final linkIds = linkRecords.map((record) => record.key).toSet();
+      final eventIds = eventRecords.map((record) => record.key).toSet();
+      final placeIds = placeRecords.map((record) => record.key).toSet();
+
+      final removedReferences = <ContentReference>{
+        for (final id in taskIds)
+          ContentReference(type: ContentReferenceType.task, id: id),
+        for (final id in noteIds)
+          ContentReference(type: ContentReferenceType.note, id: id),
+        for (final id in attachmentIds)
+          ContentReference(type: ContentReferenceType.file, id: id),
+        for (final id in linkIds)
+          ContentReference(type: ContentReferenceType.link, id: id),
+        for (final id in eventIds)
+          ContentReference(type: ContentReferenceType.event, id: id),
+      };
+
+      // Remove project-file embeds from surviving notes and drafts. If a note
+      // contained only deleted images, remove it and its relationships too.
+      for (final record in await _notes.find(txn)) {
+        final note = Note.fromMap(record.key, record.value);
+        if (note.projectId == projectId ||
+            !note.attachmentIds.any(attachmentIds.contains)) {
+          continue;
+        }
+        final remainingIds = note.attachmentIds
+            .where((id) => !attachmentIds.contains(id))
+            .toList();
+        final updated = note.copyWith(
+          richContent: _removeFileEmbeds(note.richContent, attachmentIds),
+          attachmentIds: remainingIds,
+          updatedAt: DateTime.now().toUtc(),
+        );
+        if (updated.title.isEmpty && remainingIds.isEmpty) {
+          noteIds.add(note.id);
+          removedReferences.add(
+            ContentReference(type: ContentReferenceType.note, id: note.id),
+          );
+          await _notes.record(note.id).delete(txn);
+        } else {
+          await _notes.record(note.id).put(txn, updated.toMap());
+        }
+      }
+      for (final record in await _noteDrafts.find(txn)) {
+        final draft = NoteDraft.fromMap(record.key, record.value);
+        if (draft.projectId == projectId ||
+            !draft.attachmentIds.any(attachmentIds.contains)) {
+          continue;
+        }
+        final remainingIds = draft.attachmentIds
+            .where((id) => !attachmentIds.contains(id))
+            .toList();
+        final updated = draft.copyWith(
+          richContent: _removeFileEmbeds(draft.richContent, attachmentIds),
+          attachmentIds: remainingIds,
+          updatedAt: DateTime.now().toUtc(),
+        );
+        if (updated.content.trim().isEmpty && remainingIds.isEmpty) {
+          await _noteDrafts.record(draft.id).delete(txn);
+        } else {
+          await _noteDrafts.record(draft.id).put(txn, updated.toMap());
+        }
+      }
+
+      await _removeRelationshipsFor(txn, removedReferences);
+
+      final deletedContentIds = {
+        TripItineraryContentType.task: taskIds,
+        TripItineraryContentType.event: eventIds,
+        TripItineraryContentType.place: placeIds,
+        TripItineraryContentType.note: noteIds,
+      };
+      for (final record in await _tripItinerary.find(txn)) {
+        final entry = TripItineraryEntry.fromMap(record.key, record.value);
+        if (entry.projectId == projectId ||
+            (deletedContentIds[entry.contentType]?.contains(entry.contentId) ??
+                false)) {
+          await _tripItinerary.record(record.key).delete(txn);
+        }
+      }
+
+      final deletedSeriesIds = {...taskIds, ...eventIds};
+      if (deletedSeriesIds.isNotEmpty) {
+        for (final record in await _occurrences.find(txn)) {
+          if (deletedSeriesIds.contains(record.value['seriesId'])) {
+            await _occurrences.record(record.key).delete(txn);
+          }
+        }
+      }
+
+      for (final record in taskRecords) {
+        await _tasks.record(record.key).delete(txn);
+      }
+      for (final record in noteRecords) {
+        await _notes.record(record.key).delete(txn);
+      }
+      for (final record in draftRecords) {
+        await _noteDrafts.record(record.key).delete(txn);
+      }
+      for (final record in attachmentRecords) {
+        await _attachments.record(record.key).delete(txn);
+      }
+      for (final record in linkRecords) {
+        await _links.record(record.key).delete(txn);
+      }
+      for (final record in eventRecords) {
+        await _events.record(record.key).delete(txn);
+      }
+      for (final record in placeRecords) {
+        await _tripPlaces.record(record.key).delete(txn);
+      }
+      for (final record in folderRecords) {
+        await _folders.record(record.key).delete(txn);
+      }
+      for (final record in tagRecords) {
+        await _tags.record(record.key).delete(txn);
+      }
+      await _projects.record(projectId).delete(txn);
+      return attachmentIds.toList(growable: false);
+    });
   }
 
   @override
@@ -1178,4 +1332,12 @@ String? _removeFileEmbed(String? richContent, String attachmentId) {
   } on Object {
     return null;
   }
+}
+
+String? _removeFileEmbeds(String? richContent, Set<String> attachmentIds) {
+  var result = richContent;
+  for (final attachmentId in attachmentIds) {
+    result = _removeFileEmbed(result, attachmentId);
+  }
+  return result;
 }

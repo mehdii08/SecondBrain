@@ -1263,6 +1263,44 @@ abstract class AppLocalizations {
   /// **'No archived projects'**
   String get noArchivedProjects;
 
+  /// No description provided for @projectDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete project?'**
+  String get projectDeleteConfirmTitle;
+
+  /// No description provided for @projectDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes “{projectName}” and its content. Tasks: {taskCount}; notes and drafts: {noteCount}; files: {fileCount}; links: {linkCount}; events: {eventCount}; places: {placeCount}. Related items outside this project will remain, but their links to it will be removed. This cannot be undone.'**
+  String projectDeleteConfirmMessage(
+    String projectName,
+    int taskCount,
+    int noteCount,
+    int fileCount,
+    int linkCount,
+    int eventCount,
+    int placeCount,
+  );
+
+  /// No description provided for @projectDeleteBackupFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up first'**
+  String get projectDeleteBackupFirst;
+
+  /// No description provided for @projectDeletePermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get projectDeletePermanently;
+
+  /// No description provided for @projectDeletedFileCleanupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The project was deleted, but some local file data could not be removed.'**
+  String get projectDeletedFileCleanupFailed;
+
   /// No description provided for @moveUp.
   ///
   /// In en, this message translates to:

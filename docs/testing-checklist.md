@@ -43,6 +43,15 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Move and reorder Projects
 - [ ] Delete an Area while keeping its Projects independent
 - [ ] Archive and restore a Project
+- [ ] Open the permanent-delete confirmation from beside Restore
+- [ ] Cancel permanent project deletion and confirm the archived project and content remain
+- [ ] Choose Back up first and confirm backup export opens before any deletion
+- [ ] Permanently delete an archived project and verify the confirmation lists its content counts
+- [ ] Confirm project folders, tags, tasks, notes/drafts, files, links, events, Trip places, repeat history, and itinerary entries are removed
+- [ ] Confirm file bytes and note embeds owned by the deleted project are cleaned up
+- [ ] Confirm unrelated Inbox/project records and the project's Area remain, with links to deleted content removed
+- [ ] Confirm deleting the final project reveals the appropriate empty Projects state
+- [ ] Review permanent project deletion confirmation and actions in Persian right-to-left layout
 - [ ] Empty Project Tasks screen and New Task action
 
 ## Trip projects

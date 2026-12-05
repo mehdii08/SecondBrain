@@ -70,6 +70,98 @@ class _ProjectsPageState extends State<ProjectsPage> {
     }
   }
 
+  Future<void> confirmPermanentProjectDeletion(
+    Project project,
+    BuildContext sheetContext,
+  ) async {
+    final strings = AppLocalizations.of(context);
+    final taskCount = widget.organization.tasks
+        .where((item) => item.projectId == project.id)
+        .length;
+    final noteCount = {
+      for (final item in widget.organization.notes)
+        if (item.projectId == project.id) item.id,
+      for (final item in widget.organization.noteDrafts)
+        if (item.projectId == project.id) item.id,
+    }.length;
+    final fileCount = widget.organization.attachments
+        .where((item) => item.projectId == project.id)
+        .length;
+    final linkCount = widget.organization.links
+        .where((item) => item.projectId == project.id)
+        .length;
+    final eventCount = widget.organization.events
+        .where((item) => item.projectId == project.id)
+        .length;
+    final placeCount = widget.organization.tripPlaces
+        .where((item) => item.projectId == project.id)
+        .length;
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.projectDeleteConfirmTitle),
+        content: Text(
+          strings.projectDeleteConfirmMessage(
+            project.name,
+            taskCount,
+            noteCount,
+            fileCount,
+            linkCount,
+            eventCount,
+            placeCount,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(strings.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, 'backup'),
+            child: Text(strings.projectDeleteBackupFirst),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, 'delete'),
+            child: Text(
+              strings.projectDeletePermanently,
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice == 'backup') {
+      if (sheetContext.mounted) Navigator.pop(sheetContext);
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => BackupPage(
+            organization: widget.organization,
+            settings: widget.settings,
+          ),
+        ),
+      );
+      return;
+    }
+
+    try {
+      await widget.organization.deleteArchivedProject(project);
+      if (sheetContext.mounted) Navigator.pop(sheetContext);
+    } on ArchivedProjectFileCleanupException {
+      if (sheetContext.mounted) Navigator.pop(sheetContext);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.projectDeletedFileCleanupFailed)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+      }
+    }
+  }
+
   Future<void> moveProject(Project project) async {
     final strings = AppLocalizations.of(context);
     final destination = await showModalBottomSheet<String>(
@@ -287,15 +379,33 @@ class _ProjectsPageState extends State<ProjectsPage> {
                         colorValue: project.colorValue,
                         shade: project.shade,
                       ),
-                      trailing: TextButton(
-                        onPressed: () async {
-                          await runMutation(
-                            () =>
-                                widget.organization.setArchived(project, false),
-                          );
-                          if (sheetContext.mounted) Navigator.pop(sheetContext);
-                        },
-                        child: Text(strings.restore),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextButton(
+                            onPressed: () async {
+                              await runMutation(
+                                () => widget.organization.setArchived(
+                                  project,
+                                  false,
+                                ),
+                              );
+                              if (sheetContext.mounted) {
+                                Navigator.pop(sheetContext);
+                              }
+                            },
+                            child: Text(strings.restore),
+                          ),
+                          IconButton(
+                            tooltip: strings.projectDeletePermanently,
+                            color: Colors.red,
+                            onPressed: () => confirmPermanentProjectDeletion(
+                              project,
+                              sheetContext,
+                            ),
+                            icon: Icon(Icons.delete_outline),
+                          ),
+                        ],
                       ),
                     ),
                   const SizedBox(height: 16),

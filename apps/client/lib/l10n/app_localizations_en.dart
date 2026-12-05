@@ -630,6 +630,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noArchivedProjects => 'No archived projects';
 
   @override
+  String get projectDeleteConfirmTitle => 'Permanently delete project?';
+
+  @override
+  String projectDeleteConfirmMessage(
+    String projectName,
+    int taskCount,
+    int noteCount,
+    int fileCount,
+    int linkCount,
+    int eventCount,
+    int placeCount,
+  ) {
+    return 'This permanently deletes “$projectName” and its content. Tasks: $taskCount; notes and drafts: $noteCount; files: $fileCount; links: $linkCount; events: $eventCount; places: $placeCount. Related items outside this project will remain, but their links to it will be removed. This cannot be undone.';
+  }
+
+  @override
+  String get projectDeleteBackupFirst => 'Back up first';
+
+  @override
+  String get projectDeletePermanently => 'Delete permanently';
+
+  @override
+  String get projectDeletedFileCleanupFailed =>
+      'The project was deleted, but some local file data could not be removed.';
+
+  @override
   String get moveUp => 'Move up';
 
   @override

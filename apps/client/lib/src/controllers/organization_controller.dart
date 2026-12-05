@@ -10,6 +10,10 @@ import '../domain/recurrence.dart';
 import '../domain/recurrence_projection.dart';
 import '../services/reminder_service.dart';
 
+class ArchivedProjectFileCleanupException implements Exception {
+  const ArchivedProjectFileCleanupException();
+}
+
 class OrganizationController extends ChangeNotifier {
   OrganizationController(
     this.repository, {
@@ -481,6 +485,32 @@ class OrganizationController extends ChangeNotifier {
     await updateProject(
       project.copyWith(archivedAt: archived ? DateTime.now().toUtc() : null),
     );
+  }
+
+  Future<void> deleteArchivedProject(Project project) async {
+    if (!project.isArchived) {
+      throw StateError('Only archived projects can be deleted permanently.');
+    }
+    final projectAttachments = attachments.where(
+      (attachment) => attachment.projectId == project.id,
+    );
+    if (projectAttachments.isNotEmpty && attachmentStorage == null) {
+      throw StateError('Local attachment storage is not configured.');
+    }
+
+    final attachmentIds = await repository.deleteArchivedProject(project.id);
+    Object? cleanupFailure;
+    for (final id in attachmentIds) {
+      try {
+        await attachmentStorage!.delete(id);
+      } catch (exception) {
+        cleanupFailure ??= exception;
+      }
+    }
+    await refresh();
+    if (cleanupFailure != null) {
+      throw const ArchivedProjectFileCleanupException();
+    }
   }
 
   Future<NoteDraft> openNoteDraft({Note? note, String? projectId}) async {

@@ -60,6 +60,68 @@ class _MemoryOrganizationRepository implements OrganizationRepository {
   }
 
   @override
+  Future<List<String>> deleteArchivedProject(String projectId) async {
+    final project = projects
+        .where((value) => value.id == projectId)
+        .firstOrNull;
+    if (project == null) return const [];
+    if (!project.isArchived) {
+      throw StateError('Only archived projects can be deleted permanently.');
+    }
+    final taskIds = tasks
+        .where((value) => value.projectId == projectId)
+        .map((value) => value.id)
+        .toSet();
+    final noteIds = notes
+        .where((value) => value.projectId == projectId)
+        .map((value) => value.id)
+        .toSet();
+    final fileIds = attachments
+        .where((value) => value.projectId == projectId)
+        .map((value) => value.id)
+        .toSet();
+    final linkIds = links
+        .where((value) => value.projectId == projectId)
+        .map((value) => value.id)
+        .toSet();
+    final eventIds = events
+        .where((value) => value.projectId == projectId)
+        .map((value) => value.id)
+        .toSet();
+    final removedReferences = <ContentReference>{
+      for (final id in taskIds)
+        ContentReference(type: ContentReferenceType.task, id: id),
+      for (final id in noteIds)
+        ContentReference(type: ContentReferenceType.note, id: id),
+      for (final id in fileIds)
+        ContentReference(type: ContentReferenceType.file, id: id),
+      for (final id in linkIds)
+        ContentReference(type: ContentReferenceType.link, id: id),
+      for (final id in eventIds)
+        ContentReference(type: ContentReferenceType.event, id: id),
+    };
+    relationships.removeWhere(
+      (value) =>
+          removedReferences.contains(value.first) ||
+          removedReferences.contains(value.second),
+    );
+    tasks.removeWhere((value) => value.projectId == projectId);
+    notes.removeWhere((value) => value.projectId == projectId);
+    noteDrafts.removeWhere((value) => value.projectId == projectId);
+    attachments.removeWhere((value) => value.projectId == projectId);
+    links.removeWhere((value) => value.projectId == projectId);
+    events.removeWhere((value) => value.projectId == projectId);
+    folders.removeWhere((value) => value.projectId == projectId);
+    tags.removeWhere((value) => value.projectId == projectId);
+    occurrences.removeWhere(
+      (value) =>
+          taskIds.contains(value.seriesId) || eventIds.contains(value.seriesId),
+    );
+    projects.removeWhere((value) => value.id == projectId);
+    return fileIds.toList(growable: false);
+  }
+
+  @override
   Future<void> saveFolder(ProjectFolder folder) async {
     folders.removeWhere((value) => value.id == folder.id);
     folders.add(folder);

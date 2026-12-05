@@ -630,6 +630,32 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noArchivedProjects => 'پروژه بایگانی‌شده‌ای نیست';
 
   @override
+  String get projectDeleteConfirmTitle => 'پروژه برای همیشه حذف شود؟';
+
+  @override
+  String projectDeleteConfirmMessage(
+    String projectName,
+    int taskCount,
+    int noteCount,
+    int fileCount,
+    int linkCount,
+    int eventCount,
+    int placeCount,
+  ) {
+    return 'پروژهٔ «$projectName» و محتوای آن برای همیشه حذف می‌شود. کارها: $taskCount؛ یادداشت‌ها و پیش‌نویس‌ها: $noteCount؛ فایل‌ها: $fileCount؛ پیوندها: $linkCount؛ رویدادها: $eventCount؛ مکان‌ها: $placeCount. موارد خارج از این پروژه باقی می‌مانند، اما پیوندشان به این پروژه حذف می‌شود. این کار بازگشت‌پذیر نیست.';
+  }
+
+  @override
+  String get projectDeleteBackupFirst => 'ابتدا پشتیبان‌گیری';
+
+  @override
+  String get projectDeletePermanently => 'حذف برای همیشه';
+
+  @override
+  String get projectDeletedFileCleanupFailed =>
+      'پروژه حذف شد، اما پاک‌کردن بعضی از فایل‌های محلی کامل نشد.';
+
+  @override
   String get moveUp => 'انتقال به بالا';
 
   @override
