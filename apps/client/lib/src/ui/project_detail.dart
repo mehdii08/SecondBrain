@@ -162,13 +162,6 @@ class _ProjectDetailState extends State<ProjectDetail> {
         Icons.link,
         Icons.calendar_today_outlined,
       ];
-      final messages = [
-        strings.noTasks,
-        strings.noNotes,
-        strings.noFiles,
-        strings.noLinks,
-        strings.noCalendarItems,
-      ];
       return Scaffold(
         appBar: selectedTab == 4
             ? null
@@ -409,57 +402,25 @@ class _ProjectDetailState extends State<ProjectDetail> {
                     .where((file) => file.projectId == project.id)
                     .toList(),
                 heading: strings.files,
-                emptyMessage: strings.noFiles,
+                emptyMessage: strings.noFilesInProject,
                 onAdd: () => showFileCaptureSheet(
                   context,
                   widget.organization,
                   projectId: project.id,
                 ),
               )
-            : selectedTab == 3
-            ? LinksListView(
+            : LinksListView(
                 organization: widget.organization,
                 links: widget.organization.links
                     .where((link) => link.projectId == project.id)
                     .toList(),
                 heading: strings.links,
-                emptyMessage: strings.noLinks,
+                emptyMessage: strings.noLinksInProject,
                 projectId: project.id,
                 onAdd: () => showLinkEditor(
                   context,
                   widget.organization,
                   projectId: project.id,
-                ),
-              )
-            : SafeArea(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(12, 38, 12, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            labels[selectedTab],
-                            style: TextStyle(
-                              fontSize: 21,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                          const Spacer(),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      Expanded(
-                        child: Center(
-                          child: Text(
-                            messages[selectedTab],
-                            style: TextStyle(color: appMutedText(context)),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
         bottomNavigationBar: SafeArea(

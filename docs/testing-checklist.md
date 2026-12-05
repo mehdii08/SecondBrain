@@ -57,6 +57,8 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Confirm deleting the final project reveals the appropriate empty Projects state
 - [ ] Review permanent project deletion confirmation and actions in Persian right-to-left layout
 - [ ] Empty Project Tasks screen and New Task action
+- [ ] Shared empty card for Project Notes, Files, Links, and Calendar with the correct project in each add flow
+- [ ] Project Calendar with scheduled tasks and no events, then add a first event and confirm the card disappears
 
 ## Trip projects
 
@@ -283,6 +285,8 @@ This checklist is for hands-on review of the features implemented in the local c
 ## Inbox and moving items
 
 - [ ] Inbox landing cards and empty state
+- [ ] Shared empty card for all five Inbox categories and the correct capture action for each
+- [ ] Add a first item or remove the last item and confirm the empty card updates
 - [ ] Create an Inbox task
 - [ ] Open and edit an Inbox task
 - [ ] Long-press an Inbox task to open item actions

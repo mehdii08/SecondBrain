@@ -78,15 +78,10 @@ class LinksListView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (links.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Center(
-              child: Text(
-                emptyMessage,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: appMutedText(context)),
-              ),
-            ),
+          ContentEmptyState(
+            message: emptyMessage,
+            actionLabel: strings.addLink,
+            onAdd: onAdd,
           )
         else
           for (final link in links)

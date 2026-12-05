@@ -668,8 +668,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTasksInProject => 'No tasks in this project';
 
   @override
-  String get tasksStayHere =>
-      'Tasks you add here stay on the Tasks tab. Group them later with folders.';
+  String get noInboxTasks => 'No tasks in your Inbox yet.';
+
+  @override
+  String get noFilesInProject => 'No files in this project';
+
+  @override
+  String get noLinksInProject => 'No links in this project';
+
+  @override
+  String get noEventsInProject => 'No events in this project';
 
   @override
   String get newTask => 'New Task';

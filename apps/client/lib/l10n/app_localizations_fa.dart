@@ -668,8 +668,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noTasksInProject => 'کاری در این پروژه نیست';
 
   @override
-  String get tasksStayHere =>
-      'کارهایی که اینجا اضافه می‌کنید در برگه کارها می‌مانند. بعداً می‌توانید آن‌ها را با پوشه‌ها گروه‌بندی کنید.';
+  String get noInboxTasks => 'هنوز کاری در صندوق ورودی نیست.';
+
+  @override
+  String get noFilesInProject => 'فایلی در این پروژه نیست';
+
+  @override
+  String get noLinksInProject => 'پیوندی در این پروژه نیست';
+
+  @override
+  String get noEventsInProject => 'رویدادی در این پروژه نیست';
 
   @override
   String get newTask => 'کار جدید';

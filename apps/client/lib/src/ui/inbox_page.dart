@@ -392,91 +392,98 @@ class _InboxPageState extends State<InboxPage> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE5F6EA),
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                      padding: const EdgeInsets.all(7),
-                      child: Column(
-                        children: [
-                          for (final task in tasks)
-                            Builder(
-                              builder: (context) {
-                                final occurrence =
-                                    activeInboxOccurrences[task.id];
-                                final row = ProjectTaskRow(
-                                  task: task,
-                                  occurrence: occurrence,
-                                );
-                                final displayTask = row.displayTask;
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 6),
-                                  child: GestureDetector(
-                                    onLongPress: () => showTaskActions(task),
-                                    child: Material(
-                                      color: appSurfaceColor(context),
-                                      borderRadius: BorderRadius.circular(20),
-                                      child: ListTile(
-                                        onTap: () => openTaskEditor(
-                                          task: task,
-                                          occurrence: occurrence,
-                                        ),
-                                        leading: Checkbox(
-                                          value: displayTask.isDone,
-                                          onChanged: (_) async {
-                                            if (occurrence != null) {
-                                              await widget.organization
-                                                  .setTaskOccurrenceStatus(
-                                                    occurrence,
-                                                    TaskStatus.done,
-                                                  );
-                                            } else {
-                                              await widget.organization
-                                                  .setTaskDone(
-                                                    task,
-                                                    !task.isDone,
-                                                  );
-                                            }
-                                          },
-                                        ),
-                                        title: Text(
-                                          displayTask.title,
-                                          style: TextStyle(
-                                            decoration: displayTask.isDone
-                                                ? TextDecoration.lineThrough
-                                                : null,
+                    if (tasks.isEmpty)
+                      ContentEmptyState(
+                        message: strings.noInboxTasks,
+                        actionLabel: strings.newTask,
+                        onAdd: () => openTaskEditor(),
+                      )
+                    else
+                      Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE5F6EA),
+                          borderRadius: BorderRadius.circular(26),
+                        ),
+                        padding: const EdgeInsets.all(7),
+                        child: Column(
+                          children: [
+                            for (final task in tasks)
+                              Builder(
+                                builder: (context) {
+                                  final occurrence =
+                                      activeInboxOccurrences[task.id];
+                                  final row = ProjectTaskRow(
+                                    task: task,
+                                    occurrence: occurrence,
+                                  );
+                                  final displayTask = row.displayTask;
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 6),
+                                    child: GestureDetector(
+                                      onLongPress: () => showTaskActions(task),
+                                      child: Material(
+                                        color: appSurfaceColor(context),
+                                        borderRadius: BorderRadius.circular(20),
+                                        child: ListTile(
+                                          onTap: () => openTaskEditor(
+                                            task: task,
+                                            occurrence: occurrence,
                                           ),
-                                        ),
-                                        subtitle: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            if (displayTask.dueDate != null)
-                                              Text(
-                                                '${AppDatePresentation.formatShortDate(context, DateTime.parse(displayTask.dueDate!))}${displayTask.dueTime == null ? '' : ' · ${displayTask.dueTime}'}',
-                                              ),
-                                            Text(
-                                              statusLabel(
-                                                strings,
-                                                displayTask.status,
-                                              ),
+                                          leading: Checkbox(
+                                            value: displayTask.isDone,
+                                            onChanged: (_) async {
+                                              if (occurrence != null) {
+                                                await widget.organization
+                                                    .setTaskOccurrenceStatus(
+                                                      occurrence,
+                                                      TaskStatus.done,
+                                                    );
+                                              } else {
+                                                await widget.organization
+                                                    .setTaskDone(
+                                                      task,
+                                                      !task.isDone,
+                                                    );
+                                              }
+                                            },
+                                          ),
+                                          title: Text(
+                                            displayTask.title,
+                                            style: TextStyle(
+                                              decoration: displayTask.isDone
+                                                  ? TextDecoration.lineThrough
+                                                  : null,
                                             ),
-                                          ],
+                                          ),
+                                          subtitle: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              if (displayTask.dueDate != null)
+                                                Text(
+                                                  '${AppDatePresentation.formatShortDate(context, DateTime.parse(displayTask.dueDate!))}${displayTask.dueTime == null ? '' : ' · ${displayTask.dueTime}'}',
+                                                ),
+                                              Text(
+                                                statusLabel(
+                                                  strings,
+                                                  displayTask.status,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              },
+                                  );
+                                },
+                              ),
+                            DashedAction(
+                              label: strings.newTask,
+                              onPressed: () => openTaskEditor(),
                             ),
-                          DashedAction(
-                            label: strings.newTask,
-                            onPressed: () => openTaskEditor(),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -523,55 +530,55 @@ class _InboxPageState extends State<InboxPage> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFEEF2),
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                      padding: const EdgeInsets.all(7),
-                      child: Column(
-                        children: [
-                          for (final event in inboxEvents)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: GestureDetector(
-                                onLongPress: () => showEventActions(event),
-                                child: Material(
-                                  color: appSurfaceColor(context),
-                                  borderRadius: BorderRadius.circular(20),
-                                  child: ListTile(
-                                    onTap: () => openEventEditor(event: event),
-                                    leading: Icon(
-                                      Icons.calendar_month_outlined,
-                                      color: Color(event.colorValue),
-                                    ),
-                                    title: Text(event.title),
-                                    subtitle: Text(
-                                      _eventScheduleLabel(
-                                        context,
-                                        strings,
-                                        event,
+                    if (inboxEvents.isEmpty)
+                      ContentEmptyState(
+                        message: strings.noInboxEvents,
+                        actionLabel: strings.newEvent,
+                        onAdd: () => openEventEditor(),
+                      )
+                    else
+                      Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFEEF2),
+                          borderRadius: BorderRadius.circular(26),
+                        ),
+                        padding: const EdgeInsets.all(7),
+                        child: Column(
+                          children: [
+                            for (final event in inboxEvents)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: GestureDetector(
+                                  onLongPress: () => showEventActions(event),
+                                  child: Material(
+                                    color: appSurfaceColor(context),
+                                    borderRadius: BorderRadius.circular(20),
+                                    child: ListTile(
+                                      onTap: () =>
+                                          openEventEditor(event: event),
+                                      leading: Icon(
+                                        Icons.calendar_month_outlined,
+                                        color: Color(event.colorValue),
+                                      ),
+                                      title: Text(event.title),
+                                      subtitle: Text(
+                                        _eventScheduleLabel(
+                                          context,
+                                          strings,
+                                          event,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
+                            DashedAction(
+                              label: strings.newEvent,
+                              onPressed: () => openEventEditor(),
                             ),
-                          if (inboxEvents.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Text(
-                                strings.noInboxEvents,
-                                style: TextStyle(color: appMutedText(context)),
-                              ),
-                            ),
-                          DashedAction(
-                            label: strings.newEvent,
-                            onPressed: () => openEventEditor(),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

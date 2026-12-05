@@ -51,68 +51,10 @@ class ProjectTasksView extends StatelessWidget {
           child: Column(
             children: [
               ?header,
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsetsDirectional.fromSTEB(20, 29, 20, 24),
-                decoration: BoxDecoration(
-                  color: appSurfaceColor(context),
-                  borderRadius: BorderRadius.circular(26),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.045),
-                      blurRadius: 22,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    const DashedIcon(icon: Icons.check_box_outlined),
-                    const SizedBox(height: 17),
-                    Text(
-                      strings.noTasksInProject,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 9),
-                    Text(
-                      strings.tasksStayHere,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: appMutedText(context),
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    FilledButton.icon(
-                      onPressed: onAdd,
-                      icon: Icon(Icons.add, size: 23),
-                      label: Text(strings.newTask),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF087CF2),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          18,
-                          10,
-                          20,
-                          10,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        textStyle: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              ContentEmptyState(
+                message: strings.noTasksInProject,
+                actionLabel: strings.newTask,
+                onAdd: onAdd,
               ),
             ],
           ),

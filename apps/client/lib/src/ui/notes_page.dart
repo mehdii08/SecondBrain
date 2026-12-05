@@ -115,34 +115,10 @@ class NotesListView extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         if (entries.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 28, 20, 24),
-            decoration: BoxDecoration(
-              color: appSurfaceColor(context),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              children: [
-                const DashedIcon(icon: Icons.sticky_note_2_outlined),
-                const SizedBox(height: 16),
-                Text(
-                  emptyMessage,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 18),
-                FilledButton.icon(
-                  onPressed: onCreate,
-                  icon: Icon(Icons.add),
-                  label: Text(strings.newNote),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: brandBlue,
-                    foregroundColor: Colors.white,
-                  ),
-                ),
-              ],
-            ),
+          ContentEmptyState(
+            message: emptyMessage,
+            actionLabel: strings.newNote,
+            onAdd: onCreate,
           )
         else
           Container(

@@ -1325,11 +1325,29 @@ abstract class AppLocalizations {
   /// **'No tasks in this project'**
   String get noTasksInProject;
 
-  /// No description provided for @tasksStayHere.
+  /// No description provided for @noInboxTasks.
   ///
   /// In en, this message translates to:
-  /// **'Tasks you add here stay on the Tasks tab. Group them later with folders.'**
-  String get tasksStayHere;
+  /// **'No tasks in your Inbox yet.'**
+  String get noInboxTasks;
+
+  /// No description provided for @noFilesInProject.
+  ///
+  /// In en, this message translates to:
+  /// **'No files in this project'**
+  String get noFilesInProject;
+
+  /// No description provided for @noLinksInProject.
+  ///
+  /// In en, this message translates to:
+  /// **'No links in this project'**
+  String get noLinksInProject;
+
+  /// No description provided for @noEventsInProject.
+  ///
+  /// In en, this message translates to:
+  /// **'No events in this project'**
+  String get noEventsInProject;
 
   /// No description provided for @newTask.
   ///

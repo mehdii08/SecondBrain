@@ -134,6 +134,47 @@ class DashedAction extends StatelessWidget {
   );
 }
 
+class ContentEmptyState extends StatelessWidget {
+  const ContentEmptyState({
+    super.key,
+    required this.message,
+    required this.actionLabel,
+    required this.onAdd,
+  });
+
+  final String message;
+  final String actionLabel;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: appSubtleSurfaceColor(context),
+      borderRadius: BorderRadius.circular(26),
+      border: Border.all(color: appOutlineColor(context)),
+    ),
+    padding: const EdgeInsets.all(7),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: appMutedText(context)),
+          ),
+        ),
+        Material(
+          color: appSurfaceColor(context),
+          borderRadius: BorderRadius.circular(20),
+          child: DashedAction(label: actionLabel, onPressed: onAdd),
+        ),
+      ],
+    ),
+  );
+}
+
 class DashedIcon extends StatelessWidget {
   const DashedIcon({super.key, required this.icon});
 
