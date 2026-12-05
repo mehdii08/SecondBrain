@@ -752,10 +752,14 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Restore'), 150);
     await tester.tap(find.text('Restore').last);
     await tester.pumpAndSettle();
     expect(organization.projects.single.id, originalId);
     expect(organization.projects.single.isArchived, isFalse);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
     expect(find.text('Vinsta'), findsOneWidget);
 
     await tester.longPress(find.text('Personal'));

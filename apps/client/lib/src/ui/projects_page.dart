@@ -6,10 +6,10 @@ import '../controllers/settings_controller.dart';
 import '../domain/organization.dart';
 import 'design.dart';
 import 'empty_projects_home.dart';
-import 'backup_page.dart';
 import 'library_page.dart';
 import 'organization_forms.dart';
 import 'project_detail.dart';
+import 'settings_page.dart';
 
 class ProjectsPage extends StatefulWidget {
   const ProjectsPage({
@@ -67,98 +67,6 @@ class _ProjectsPageState extends State<ProjectsPage> {
     );
     if (confirmed == true) {
       await runMutation(() => widget.organization.deleteArea(area));
-    }
-  }
-
-  Future<void> confirmPermanentProjectDeletion(
-    Project project,
-    BuildContext sheetContext,
-  ) async {
-    final strings = AppLocalizations.of(context);
-    final taskCount = widget.organization.tasks
-        .where((item) => item.projectId == project.id)
-        .length;
-    final noteCount = {
-      for (final item in widget.organization.notes)
-        if (item.projectId == project.id) item.id,
-      for (final item in widget.organization.noteDrafts)
-        if (item.projectId == project.id) item.id,
-    }.length;
-    final fileCount = widget.organization.attachments
-        .where((item) => item.projectId == project.id)
-        .length;
-    final linkCount = widget.organization.links
-        .where((item) => item.projectId == project.id)
-        .length;
-    final eventCount = widget.organization.events
-        .where((item) => item.projectId == project.id)
-        .length;
-    final placeCount = widget.organization.tripPlaces
-        .where((item) => item.projectId == project.id)
-        .length;
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings.projectDeleteConfirmTitle),
-        content: Text(
-          strings.projectDeleteConfirmMessage(
-            project.name,
-            taskCount,
-            noteCount,
-            fileCount,
-            linkCount,
-            eventCount,
-            placeCount,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(strings.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, 'backup'),
-            child: Text(strings.projectDeleteBackupFirst),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, 'delete'),
-            child: Text(
-              strings.projectDeletePermanently,
-              style: TextStyle(color: Colors.red),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || choice == null) return;
-    if (choice == 'backup') {
-      if (sheetContext.mounted) Navigator.pop(sheetContext);
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder: (_) => BackupPage(
-            organization: widget.organization,
-            settings: widget.settings,
-          ),
-        ),
-      );
-      return;
-    }
-
-    try {
-      await widget.organization.deleteArchivedProject(project);
-      if (sheetContext.mounted) Navigator.pop(sheetContext);
-    } on ArchivedProjectFileCleanupException {
-      if (sheetContext.mounted) Navigator.pop(sheetContext);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(strings.projectDeletedFileCleanupFailed)),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
-      }
     }
   }
 
@@ -248,175 +156,14 @@ class _ProjectsPageState extends State<ProjectsPage> {
     }
   }
 
-  Future<void> openSettings() async {
-    final strings = AppLocalizations.of(context);
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      constraints: const BoxConstraints(maxWidth: 430),
-      backgroundColor: appPageColor(context),
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(sheetContext).height * .86,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SheetHeading(
-                    title: strings.settings,
-                    onClose: () => Navigator.pop(sheetContext),
-                  ),
-                  SectionLabel(strings.language),
-                  for (final choice in <String?>[null, 'en', 'fa'])
-                    ListTile(
-                      tileColor: appSurfaceColor(context),
-                      title: Text(switch (choice) {
-                        null => strings.systemLanguage,
-                        'en' => strings.english,
-                        _ => strings.persian,
-                      }),
-                      trailing: widget.settings.languageCode == choice
-                          ? Icon(Icons.check, color: brandBlue)
-                          : null,
-                      onTap: () async {
-                        await widget.settings.setLanguageCode(choice);
-                        if (sheetContext.mounted) Navigator.pop(sheetContext);
-                      },
-                    ),
-                  SectionLabel(strings.calendarDisplay),
-                  for (final choice in const ['gregorian', 'jalali'])
-                    ListTile(
-                      tileColor: appSurfaceColor(context),
-                      title: Text(
-                        choice == 'gregorian'
-                            ? strings.gregorianCalendar
-                            : strings.jalaliCalendar,
-                      ),
-                      trailing: widget.settings.calendarSystem == choice
-                          ? Icon(Icons.check, color: brandBlue)
-                          : null,
-                      onTap: () async {
-                        await widget.settings.setCalendarSystem(choice);
-                        if (sheetContext.mounted) Navigator.pop(sheetContext);
-                      },
-                    ),
-                  SectionLabel(strings.appearanceAccessibility),
-                  SectionLabel(strings.theme),
-                  for (final choice in const ['system', 'light', 'dark'])
-                    ListTile(
-                      tileColor: appSurfaceColor(context),
-                      title: Text(switch (choice) {
-                        'light' => strings.lightTheme,
-                        'dark' => strings.darkTheme,
-                        _ => strings.systemTheme,
-                      }),
-                      trailing: widget.settings.themeMode == choice
-                          ? Icon(Icons.check, color: brandBlue)
-                          : null,
-                      onTap: () async {
-                        await widget.settings.setThemeMode(choice);
-                        if (sheetContext.mounted) Navigator.pop(sheetContext);
-                      },
-                    ),
-                  SectionLabel(strings.textSize),
-                  for (final choice in const [1.0, 1.15, 1.3])
-                    ListTile(
-                      tileColor: appSurfaceColor(context),
-                      title: Text(switch (choice) {
-                        1.15 => strings.largeTextSize,
-                        1.3 => strings.largestTextSize,
-                        _ => strings.standardTextSize,
-                      }),
-                      trailing: widget.settings.textScale == choice
-                          ? Icon(Icons.check, color: brandBlue)
-                          : null,
-                      onTap: () async {
-                        await widget.settings.setTextScale(choice);
-                        if (sheetContext.mounted) Navigator.pop(sheetContext);
-                      },
-                    ),
-                  SectionLabel(strings.localData),
-                  ListTile(
-                    tileColor: appSurfaceColor(context),
-                    leading: Icon(Icons.backup_outlined, color: brandBlue),
-                    title: Text(strings.backupAndRestore),
-                    subtitle: Text(strings.backupRestoreDescription),
-                    trailing: Icon(Icons.chevron_right),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      Navigator.of(context).push<void>(
-                        MaterialPageRoute<void>(
-                          builder: (_) => BackupPage(
-                            organization: widget.organization,
-                            settings: widget.settings,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  SectionLabel(strings.archivedProjects),
-                  if (widget.organization.projects.every(
-                    (project) => !project.isArchived,
-                  ))
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(strings.noArchivedProjects),
-                    ),
-                  for (final project in widget.organization.projects.where(
-                    (item) => item.isArchived,
-                  ))
-                    ListTile(
-                      tileColor: appSurfaceColor(context),
-                      title: Text(project.name),
-                      leading: IconTile(
-                        iconKey: project.iconKey,
-                        colorValue: project.colorValue,
-                        shade: project.shade,
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          TextButton(
-                            onPressed: () async {
-                              await runMutation(
-                                () => widget.organization.setArchived(
-                                  project,
-                                  false,
-                                ),
-                              );
-                              if (sheetContext.mounted) {
-                                Navigator.pop(sheetContext);
-                              }
-                            },
-                            child: Text(strings.restore),
-                          ),
-                          IconButton(
-                            tooltip: strings.projectDeletePermanently,
-                            color: Colors.red,
-                            onPressed: () => confirmPermanentProjectDeletion(
-                              project,
-                              sheetContext,
-                            ),
-                            icon: Icon(Icons.delete_outline),
-                          ),
-                        ],
-                      ),
-                    ),
-                  const SizedBox(height: 16),
-                ],
-              ),
-            ),
-          ),
-        ),
+  Future<void> openSettings() => Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => SettingsPage(
+        organization: widget.organization,
+        settings: widget.settings,
       ),
-    );
-  }
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(

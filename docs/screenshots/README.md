@@ -57,3 +57,4 @@ These are copies of the screenshots shared during product discovery. File number
 | `35864.jpg` | Empty area group: zero count and dashed New project action |
 | `35865.jpg` | Empty project Tasks tab: explanation card and New Task action |
 | `35948.jpg` | Home Calendar: selected non-today date, 3-Day range, and timed-grid viewport |
+| `36095.jpg` | Settings appearance reference: full page with tinted groups and rounded rows |

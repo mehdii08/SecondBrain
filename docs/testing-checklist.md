@@ -9,6 +9,10 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Confirm Android launcher label and icon in English and Persian device locales
 - [ ] Install the HTTPS web app from Android Chrome and confirm the Second Brain home-screen name, icon, and standalone launch
 - [ ] Four home tabs and navigation between them
+- [ ] Open the full Settings screen from Projects and return with Back
+- [ ] Review Settings groups in light and dark themes, Persian, and at the largest text size
+- [ ] Change a preference and confirm its new value appears while Settings stays open
+- [ ] Open Backup and restore and return to Settings
 - [ ] English labels and layout
 - [ ] Persian labels and right-to-left layout
 - [ ] Gregorian date display remains the default in English and Persian
