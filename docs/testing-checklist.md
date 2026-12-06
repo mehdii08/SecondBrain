@@ -391,6 +391,7 @@ This checklist is for hands-on review of the features implemented in the local c
 
 - [ ] Select preset and custom reminder offsets for a task
 - [ ] Select preset and custom reminder offsets for an event
+- [ ] Event editor shows every configured reminder and supports editing or removing them individually
 - [ ] On Android, the first reminder tap opens the Android system notification permission prompt directly
 - [ ] On web, review the first-use notification permission explanation and browser request
 - [ ] On Android 12+, exact Alarms & reminders access request and denied-state settings action

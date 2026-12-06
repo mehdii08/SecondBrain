@@ -124,6 +124,28 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     super.dispose();
   }
 
+  Future<void> editReminder(int currentOffset) async {
+    final value = await showReminderOffsetEditor(
+      context,
+      currentMinutes: currentOffset,
+    );
+    if (value == null || !mounted) return;
+    final updated =
+        reminderOffsetsMinutes
+            .where((offset) => offset != currentOffset)
+            .toSet()
+          ..add(value);
+    setState(() => reminderOffsetsMinutes = updated.toList()..sort());
+  }
+
+  void removeReminder(int offset) {
+    setState(() {
+      reminderOffsetsMinutes = reminderOffsetsMinutes
+          .where((value) => value != offset)
+          .toList();
+    });
+  }
+
   Future<void> chooseProject() async {
     final selected = await showModalBottomSheet<String?>(
       context: context,
@@ -609,6 +631,39 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
                             }
                           },
                         ),
+                        for (final offset in (List<int>.of(
+                          reminderOffsetsMinutes,
+                        )..sort()))
+                          ListTile(
+                            dense: true,
+                            visualDensity: VisualDensity.compact,
+                            contentPadding: EdgeInsetsDirectional.only(
+                              start: 72,
+                              end: 4,
+                            ),
+                            leading: Icon(
+                              Icons.notifications_none,
+                              color: brandBlue,
+                              size: 20,
+                            ),
+                            title: Text(reminderOffsetLabel(strings, offset)),
+                            onTap: () => editReminder(offset),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  tooltip: strings.edit,
+                                  onPressed: () => editReminder(offset),
+                                  icon: Icon(Icons.edit_outlined),
+                                ),
+                                IconButton(
+                                  tooltip: strings.delete,
+                                  onPressed: () => removeReminder(offset),
+                                  icon: Icon(Icons.delete_outline),
+                                ),
+                              ],
+                            ),
+                          ),
                       ],
                     ],
                   ],

@@ -16,6 +16,29 @@ Future<List<int>?> showReminderPicker(
   builder: (_) => ReminderPickerSheet(current: current, service: service),
 );
 
+Future<int?> showReminderOffsetEditor(
+  BuildContext context, {
+  required int currentMinutes,
+}) => showDialog<int>(
+  context: context,
+  builder: (_) => _CustomReminderDialog(initialMinutes: currentMinutes),
+);
+
+String reminderOffsetLabel(AppLocalizations strings, int offset) =>
+    switch (offset) {
+      0 => strings.onTime,
+      5 => strings.fiveMinutesBefore,
+      15 => strings.fifteenMinutesBefore,
+      30 => strings.thirtyMinutesBefore,
+      60 => strings.oneHourBefore,
+      1440 => strings.oneDayBefore,
+      _ => strings.customReminderDuration(
+        offset ~/ 1440,
+        (offset % 1440) ~/ 60,
+        offset % 60,
+      ),
+    };
+
 class ReminderPickerSheet extends StatefulWidget {
   const ReminderPickerSheet({
     super.key,
@@ -240,22 +263,8 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
     );
   }
 
-  String _label(AppLocalizations strings, int offset) => switch (offset) {
-    0 => strings.onTime,
-    5 => strings.fiveMinutesBefore,
-    15 => strings.fifteenMinutesBefore,
-    30 => strings.thirtyMinutesBefore,
-    60 => strings.oneHourBefore,
-    1440 => strings.oneDayBefore,
-    _ => _customLabel(strings, offset),
-  };
-
-  String _customLabel(AppLocalizations strings, int offset) {
-    final days = offset ~/ 1440;
-    final hours = (offset % 1440) ~/ 60;
-    final minutes = offset % 60;
-    return strings.customReminderDuration(days, hours, minutes);
-  }
+  String _label(AppLocalizations strings, int offset) =>
+      reminderOffsetLabel(strings, offset);
 }
 
 class _PermissionNotice extends StatelessWidget {
@@ -286,16 +295,27 @@ class _PermissionNotice extends StatelessWidget {
 }
 
 class _CustomReminderDialog extends StatefulWidget {
-  const _CustomReminderDialog();
+  const _CustomReminderDialog({this.initialMinutes = 60});
+
+  final int initialMinutes;
 
   @override
   State<_CustomReminderDialog> createState() => _CustomReminderDialogState();
 }
 
 class _CustomReminderDialogState extends State<_CustomReminderDialog> {
-  int days = 0;
-  int hours = 1;
-  int minutes = 0;
+  late int days;
+  late int hours;
+  late int minutes;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialMinutes.clamp(0, 364 * 1440 + 1439);
+    days = initial ~/ 1440;
+    hours = (initial % 1440) ~/ 60;
+    minutes = initial % 60;
+  }
 
   @override
   Widget build(BuildContext context) {
