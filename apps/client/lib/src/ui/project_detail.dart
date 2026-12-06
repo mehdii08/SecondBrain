@@ -15,6 +15,7 @@ import 'notes_page.dart';
 import 'links_page.dart';
 import 'organization_forms.dart';
 import 'project_tasks.dart';
+import 'project_export_page.dart';
 import 'recurrence_editor.dart';
 import 'trip_places.dart';
 import 'trip_itinerary.dart';
@@ -196,11 +197,20 @@ class _ProjectDetailState extends State<ProjectDetail> {
                           widget.organization,
                           project: project,
                         );
-                      } else {
+                      } else if (action == 'folders') {
                         showProjectFolderManager(
                           context,
                           widget.organization,
                           projectId: project.id,
+                        );
+                      } else if (action == 'export') {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ProjectExportPage(
+                              project: project,
+                              organization: widget.organization,
+                            ),
+                          ),
                         );
                       }
                     },
@@ -212,6 +222,10 @@ class _ProjectDetailState extends State<ProjectDetail> {
                       PopupMenuItem(
                         value: 'edit',
                         child: Text(strings.editProject),
+                      ),
+                      PopupMenuItem(
+                        value: 'export',
+                        child: Text(strings.exportProject),
                       ),
                     ],
                   ),

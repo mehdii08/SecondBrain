@@ -241,6 +241,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noProjectFolders => 'No folders yet';
 
   @override
+  String get exportProject => 'Export project';
+
+  @override
+  String get exportProjectDescription =>
+      'Choose folders and content to save as an offline, readable ZIP.';
+
+  @override
+  String get exportFolderSelection => 'Folders to include';
+
+  @override
+  String get exportSelectAll => 'Select all';
+
+  @override
+  String get exportClearSelection => 'Clear selection';
+
+  @override
+  String get exportUnfiledItems => 'Unfiled items';
+
+  @override
+  String get exportContentTypes => 'Content types';
+
+  @override
+  String get exportIncludeRelated =>
+      'Include content related to included tasks';
+
+  @override
+  String get exportIncludeRelatedDescription =>
+      'Related items are included once, even when stored elsewhere.';
+
+  @override
+  String get exportIncludeCompleted => 'Include completed and skipped tasks';
+
+  @override
+  String get exportProjectAction => 'Export ZIP';
+
+  @override
+  String get exportProjectBusy => 'Preparing export…';
+
+  @override
+  String get saveProjectExport => 'Save project export';
+
+  @override
+  String get projectExported => 'Project export saved.';
+
+  @override
+  String get projectExportFailed => 'Project export could not be saved.';
+
+  @override
+  String get projectExportMissingFiles =>
+      'Some selected files are missing from local storage. No export was saved.';
+
+  @override
+  String get projectExportNoFolders => 'This project has no folders.';
+
+  @override
+  String get exportedOn => 'Exported on';
+
+  @override
+  String get exportLocation => 'Location';
+
+  @override
+  String get exportRelatedContent => 'Related content';
+
+  @override
+  String get exportDraft => 'Draft';
+
+  @override
   String get folderName => 'Folder name';
 
   @override

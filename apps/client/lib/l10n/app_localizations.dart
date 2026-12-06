@@ -531,6 +531,132 @@ abstract class AppLocalizations {
   /// **'No folders yet'**
   String get noProjectFolders;
 
+  /// No description provided for @exportProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Export project'**
+  String get exportProject;
+
+  /// No description provided for @exportProjectDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folders and content to save as an offline, readable ZIP.'**
+  String get exportProjectDescription;
+
+  /// No description provided for @exportFolderSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders to include'**
+  String get exportFolderSelection;
+
+  /// No description provided for @exportSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get exportSelectAll;
+
+  /// No description provided for @exportClearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get exportClearSelection;
+
+  /// No description provided for @exportUnfiledItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfiled items'**
+  String get exportUnfiledItems;
+
+  /// No description provided for @exportContentTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Content types'**
+  String get exportContentTypes;
+
+  /// No description provided for @exportIncludeRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Include content related to included tasks'**
+  String get exportIncludeRelated;
+
+  /// No description provided for @exportIncludeRelatedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Related items are included once, even when stored elsewhere.'**
+  String get exportIncludeRelatedDescription;
+
+  /// No description provided for @exportIncludeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Include completed and skipped tasks'**
+  String get exportIncludeCompleted;
+
+  /// No description provided for @exportProjectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export ZIP'**
+  String get exportProjectAction;
+
+  /// No description provided for @exportProjectBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing export…'**
+  String get exportProjectBusy;
+
+  /// No description provided for @saveProjectExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Save project export'**
+  String get saveProjectExport;
+
+  /// No description provided for @projectExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Project export saved.'**
+  String get projectExported;
+
+  /// No description provided for @projectExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Project export could not be saved.'**
+  String get projectExportFailed;
+
+  /// No description provided for @projectExportMissingFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Some selected files are missing from local storage. No export was saved.'**
+  String get projectExportMissingFiles;
+
+  /// No description provided for @projectExportNoFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'This project has no folders.'**
+  String get projectExportNoFolders;
+
+  /// No description provided for @exportedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported on'**
+  String get exportedOn;
+
+  /// No description provided for @exportLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get exportLocation;
+
+  /// No description provided for @exportRelatedContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Related content'**
+  String get exportRelatedContent;
+
+  /// No description provided for @exportDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get exportDraft;
+
   /// No description provided for @folderName.
   ///
   /// In en, this message translates to:

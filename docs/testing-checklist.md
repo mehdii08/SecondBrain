@@ -130,6 +130,21 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Undo that folder deletion and confirm every content type returns to the deleted folder
 - [ ] Move a folder-assigned file or link to another project and confirm the warning and folder clearing
 
+## Project content export
+
+- [ ] Open Export from the project overflow menu and confirm all folders and Unfiled items start selected
+- [ ] Select and clear nested folders; confirm parent checkbox shows partial selection when only some descendants are selected
+- [ ] Select Unfiled items independently of folders
+- [ ] Turn each content type on and off and confirm only selected types appear in the export
+- [ ] Confirm completed and skipped tasks are included by default and can be excluded
+- [ ] Include related content for a task when the related note, file, link, or event lives in another folder, project, or Inbox
+- [ ] Link one item to multiple included tasks and confirm the export contains that item once and references it from each task
+- [ ] Export notes with embedded files and confirm attachments open from the offline HTML
+- [ ] Confirm external saved links remain clickable and the export does not fetch remote page content
+- [ ] Confirm missing local file bytes prevent export and do not produce a partial ZIP
+- [ ] Open the ZIP's index.html offline and review task hierarchy, dates, folder paths, related content, and attachments in English and Persian/Jalali
+- [ ] Save the project ZIP on Android and download it on web; confirm source records are unchanged
+
 ## Tags
 
 - [ ] Create a project tag and confirm it is available only in that project

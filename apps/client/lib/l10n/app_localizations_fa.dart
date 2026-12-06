@@ -242,6 +242,72 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noProjectFolders => 'هنوز پوشه‌ای نیست';
 
   @override
+  String get exportProject => 'خروجی از پروژه';
+
+  @override
+  String get exportProjectDescription =>
+      'پوشه‌ها و محتوا را برای ذخیره در یک فایل ZIP خوانا و آفلاین انتخاب کنید.';
+
+  @override
+  String get exportFolderSelection => 'پوشه‌های خروجی';
+
+  @override
+  String get exportSelectAll => 'انتخاب همه';
+
+  @override
+  String get exportClearSelection => 'پاک کردن انتخاب';
+
+  @override
+  String get exportUnfiledItems => 'موارد دسته‌بندی‌نشده';
+
+  @override
+  String get exportContentTypes => 'نوع محتوا';
+
+  @override
+  String get exportIncludeRelated => 'افزودن محتوای مرتبط با کارهای انتخاب‌شده';
+
+  @override
+  String get exportIncludeRelatedDescription =>
+      'موارد مرتبط، حتی اگر جای دیگری ذخیره شده باشند، فقط یک بار افزوده می‌شوند.';
+
+  @override
+  String get exportIncludeCompleted => 'افزودن کارهای انجام‌شده و ردشده';
+
+  @override
+  String get exportProjectAction => 'خروجی ZIP';
+
+  @override
+  String get exportProjectBusy => 'در حال آماده‌سازی خروجی…';
+
+  @override
+  String get saveProjectExport => 'ذخیرهٔ خروجی پروژه';
+
+  @override
+  String get projectExported => 'خروجی پروژه ذخیره شد.';
+
+  @override
+  String get projectExportFailed => 'ذخیرهٔ خروجی پروژه انجام نشد.';
+
+  @override
+  String get projectExportMissingFiles =>
+      'بعضی فایل‌های انتخاب‌شده در حافظهٔ محلی نیستند. خروجی ذخیره نشد.';
+
+  @override
+  String get projectExportNoFolders => 'این پروژه پوشه‌ای ندارد.';
+
+  @override
+  String get exportedOn => 'تاریخ خروجی';
+
+  @override
+  String get exportLocation => 'محل ذخیره';
+
+  @override
+  String get exportRelatedContent => 'محتوای مرتبط';
+
+  @override
+  String get exportDraft => 'پیش‌نویس';
+
+  @override
   String get folderName => 'نام پوشه';
 
   @override
