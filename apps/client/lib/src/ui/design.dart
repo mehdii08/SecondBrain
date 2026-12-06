@@ -10,7 +10,32 @@ extension ReplacingSnackBars on ScaffoldMessengerState {
   void showReplacingSnackBar(SnackBar snackBar) {
     clearSnackBars();
     removeCurrentSnackBar();
-    showSnackBar(snackBar);
+    // Flutter persists SnackBars with actions by default. Keep Undo/Open
+    // actions available briefly, but make every app message transient.
+    showSnackBar(
+      SnackBar(
+        key: snackBar.key,
+        content: snackBar.content,
+        backgroundColor: snackBar.backgroundColor,
+        elevation: snackBar.elevation,
+        margin: snackBar.margin,
+        padding: snackBar.padding,
+        width: snackBar.width,
+        shape: snackBar.shape,
+        hitTestBehavior: snackBar.hitTestBehavior,
+        behavior: snackBar.behavior,
+        action: snackBar.action,
+        actionOverflowThreshold: snackBar.actionOverflowThreshold,
+        showCloseIcon: snackBar.showCloseIcon,
+        closeIconColor: snackBar.closeIconColor,
+        duration: const Duration(seconds: 4),
+        persist: false,
+        animation: snackBar.animation,
+        onVisible: snackBar.onVisible,
+        dismissDirection: snackBar.dismissDirection,
+        clipBehavior: snackBar.clipBehavior,
+      ),
+    );
   }
 }
 

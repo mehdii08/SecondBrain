@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as timezone_data;
 import 'package:timezone/timezone.dart' as timezone;
@@ -9,7 +10,7 @@ import 'package:timezone/timezone.dart' as timezone;
 import '../domain/organization.dart';
 import '../domain/recurrence_projection.dart';
 
-enum ReminderPermissionState { granted, denied, unavailable }
+enum ReminderPermissionState { granted, denied, exactAlarmDenied, unavailable }
 
 class ReminderDueNotice {
   const ReminderDueNotice({required this.title, required this.payload});
@@ -45,6 +46,15 @@ class ReminderService {
     _initialized = true;
     try {
       timezone_data.initializeTimeZones();
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        final timezoneName = await const MethodChannel(
+          'com.mehdii08.second_brain/device_timezone',
+        ).invokeMethod<String>('getLocalTimezone');
+        if (timezoneName == null || timezoneName.isEmpty) {
+          throw StateError('Android did not return its local timezone.');
+        }
+        timezone.setLocalLocation(timezone.getLocation(timezoneName));
+      }
       final initialized = await _plugin.initialize(
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('ic_launcher'),
@@ -110,14 +120,17 @@ class ReminderService {
             : ReminderPermissionState.denied;
       }
       if (defaultTargetPlatform == TargetPlatform.android) {
-        final enabled = await _plugin
+        final android = _plugin
             .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin
-            >()
-            ?.areNotificationsEnabled();
-        return enabled == true
-            ? ReminderPermissionState.granted
-            : ReminderPermissionState.denied;
+            >();
+        if (android == null) return ReminderPermissionState.unavailable;
+        final enabled = await android.areNotificationsEnabled();
+        if (enabled != true) return ReminderPermissionState.denied;
+        if (await android.canScheduleExactNotifications() == false) {
+          return ReminderPermissionState.exactAlarmDenied;
+        }
+        return ReminderPermissionState.granted;
       }
     } catch (_) {
       return ReminderPermissionState.unavailable;
@@ -151,9 +164,14 @@ class ReminderService {
         if (android == null) return ReminderPermissionState.unavailable;
         final requested = await android.requestNotificationsPermission();
         final enabled = requested ?? await android.areNotificationsEnabled();
-        return enabled == true
-            ? ReminderPermissionState.granted
-            : ReminderPermissionState.denied;
+        if (enabled != true) return ReminderPermissionState.denied;
+        if (await android.canScheduleExactNotifications() == false) {
+          final exactGranted = await android.requestExactAlarmsPermission();
+          if (exactGranted != true) {
+            return ReminderPermissionState.exactAlarmDenied;
+          }
+        }
+        return await permissionState();
       }
     } catch (_) {
       return ReminderPermissionState.unavailable;
@@ -164,12 +182,25 @@ class ReminderService {
   Future<void> openNotificationSettings() async {
     if (kIsWeb) return;
     if (defaultTargetPlatform == TargetPlatform.android) {
-      await _plugin
+      final android = _plugin
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.openAppNotificationSettings();
+          >();
+      if (android == null) return;
+      if (await permissionState() == ReminderPermissionState.exactAlarmDenied) {
+        await android.requestExactAlarmsPermission();
+      } else {
+        await android.openAppNotificationSettings();
+      }
     }
+  }
+
+  Future<ReminderPermissionState> refreshPermissionAndReschedule() async {
+    final state = await permissionState();
+    if (state == ReminderPermissionState.granted && _latestSnapshot != null) {
+      await synchronize(_latestSnapshot!);
+    }
+    return state;
   }
 
   Future<void> synchronize(OrganizationSnapshot snapshot) async {
@@ -234,7 +265,7 @@ class ReminderService {
             enableVibration: true,
           ),
         ),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         payload: candidate.payload,
       );
     }

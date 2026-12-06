@@ -126,7 +126,8 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
     }
     await widget.service.openNotificationSettings();
     permissionRequestAttempted = false;
-    await _loadPermission();
+    final value = await widget.service.refreshPermissionAndReschedule();
+    if (mounted) setState(() => permission = value);
   }
 
   @override
@@ -135,7 +136,9 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
     final ordered = selected.toList()..sort();
     final webFallback = widget.service.isWeb && ordered.isNotEmpty;
     final needsSettings =
-        ordered.isNotEmpty && permission == ReminderPermissionState.denied;
+        ordered.isNotEmpty &&
+        (permission == ReminderPermissionState.denied ||
+            permission == ReminderPermissionState.exactAlarmDenied);
     final unsupported =
         ordered.isNotEmpty && permission == ReminderPermissionState.unavailable;
     return SafeArea(
@@ -208,7 +211,9 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
             if (needsSettings) ...[
               const SizedBox(height: 12),
               _PermissionNotice(
-                message: strings.reminderPermissionDenied,
+                message: permission == ReminderPermissionState.exactAlarmDenied
+                    ? strings.exactAlarmPermissionDenied
+                    : strings.reminderPermissionDenied,
                 action: strings.notificationSettings,
                 onTap: _openSettings,
               ),

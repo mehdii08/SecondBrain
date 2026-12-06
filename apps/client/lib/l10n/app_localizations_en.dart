@@ -1170,7 +1170,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderPermissionExplanation =>
-      'Second Brain uses notifications to alert you about scheduled tasks and events. You can still save reminders if you do not allow notifications.';
+      'Second Brain uses notifications and Android alarm access to alert you about scheduled tasks and events at the right time, including when the app is closed. You can still save reminders if you do not allow them.';
 
   @override
   String get allowNotifications => 'Allow notifications';
@@ -1181,6 +1181,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderPermissionDenied =>
       'Your reminder is saved, but alerts are disabled. Allow notifications in system settings.';
+
+  @override
+  String get exactAlarmPermissionDenied =>
+      'Notifications are allowed, but Android\'s Alarms & reminders access is off. Enable it so alerts can arrive on time.';
 
   @override
   String get reminderNotificationsUnavailable =>

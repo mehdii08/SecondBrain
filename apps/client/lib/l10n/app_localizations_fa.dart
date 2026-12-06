@@ -1170,7 +1170,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get reminderPermissionExplanation =>
-      'Second Brain برای یادآوری کارها و رویدادهای زمان‌بندی‌شده از اعلان‌ها استفاده می‌کند. حتی اگر اجازهٔ اعلان ندهید، می‌توانید یادآور را ذخیره کنید.';
+      'Second Brain برای اعلام به‌موقع یادآور کارها و رویدادها، حتی هنگام بسته بودن برنامه، به اعلان‌ها و دسترسی زنگ هشدار اندروید نیاز دارد. اگر این اجازه‌ها را ندهید نیز می‌توانید یادآورها را ذخیره کنید.';
 
   @override
   String get allowNotifications => 'اجازهٔ اعلان‌ها';
@@ -1181,6 +1181,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get reminderPermissionDenied =>
       'یادآور ذخیره شد، اما اعلان‌ها غیرفعال هستند. اجازهٔ اعلان را در تنظیمات سیستم فعال کنید.';
+
+  @override
+  String get exactAlarmPermissionDenied =>
+      'اعلان‌ها مجاز هستند، اما دسترسی «زنگ هشدار و یادآورها» در اندروید خاموش است. برای دریافت به‌موقع اعلان‌ها آن را فعال کنید.';
 
   @override
   String get reminderNotificationsUnavailable =>

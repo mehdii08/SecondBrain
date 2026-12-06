@@ -392,9 +392,13 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Select preset and custom reminder offsets for a task
 - [ ] Select preset and custom reminder offsets for an event
 - [ ] First-use notification permission explanation and request
+- [ ] On Android 12+, exact Alarms & reminders access request and denied-state settings action
+- [ ] Grant Android permissions after saving a reminder and confirm the saved reminder is scheduled without editing it again
 - [ ] Save an item when notification permission is denied
 - [ ] Reminder status and settings route after permission denial
 - [ ] Android local alert at the configured reminder time
+- [ ] Android reminder uses the device's timezone and fires on time with the app backgrounded/closed
+- [ ] Android reminder is restored after device reboot
 - [ ] Notification tap opens the related item
 - [ ] Reminder rescheduling after item edit, move, completion, or recurrence update
 - [ ] Reminder state and pending alert recovery after app restart or device reboot

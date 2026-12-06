@@ -2252,7 +2252,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderPermissionExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Second Brain uses notifications to alert you about scheduled tasks and events. You can still save reminders if you do not allow notifications.'**
+  /// **'Second Brain uses notifications and Android alarm access to alert you about scheduled tasks and events at the right time, including when the app is closed. You can still save reminders if you do not allow them.'**
   String get reminderPermissionExplanation;
 
   /// No description provided for @allowNotifications.
@@ -2272,6 +2272,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your reminder is saved, but alerts are disabled. Allow notifications in system settings.'**
   String get reminderPermissionDenied;
+
+  /// No description provided for @exactAlarmPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are allowed, but Android\'s Alarms & reminders access is off. Enable it so alerts can arrive on time.'**
+  String get exactAlarmPermissionDenied;
 
   /// No description provided for @reminderNotificationsUnavailable.
   ///
