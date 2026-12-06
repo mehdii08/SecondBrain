@@ -210,8 +210,9 @@ class _TagPickerSheetState extends State<_TagPickerSheet> {
       if (mounted) setState(() => selected.add(tag.id));
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.tagSaveFailed)));
+        ScaffoldMessenger.of(
+          context,
+        ).showReplacingSnackBar(SnackBar(content: Text(strings.tagSaveFailed)));
       }
     }
   }
@@ -235,8 +236,9 @@ class _TagPickerSheetState extends State<_TagPickerSheet> {
           );
         } catch (_) {
           if (mounted) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(strings.tagSaveFailed)));
+            ScaffoldMessenger.of(context).showReplacingSnackBar(
+              SnackBar(content: Text(strings.tagSaveFailed)),
+            );
           }
         }
       case 'merge':
@@ -439,34 +441,59 @@ Future<String?> _askTagName(
   required String title,
   String initialName = '',
 }) async {
-  final strings = AppLocalizations.of(context);
-  final controller = TextEditingController(text: initialName);
   final name = await showDialog<String>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(title),
+    builder: (_) => _TagNameDialog(title: title, initialName: initialName),
+  );
+  if (name == null || name.trim().isEmpty) return null;
+  return name.trim();
+}
+
+class _TagNameDialog extends StatefulWidget {
+  const _TagNameDialog({required this.title, required this.initialName});
+
+  final String title;
+  final String initialName;
+
+  @override
+  State<_TagNameDialog> createState() => _TagNameDialogState();
+}
+
+class _TagNameDialogState extends State<_TagNameDialog> {
+  late final TextEditingController controller = TextEditingController(
+    text: widget.initialName,
+  );
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.title),
       content: TextField(
         controller: controller,
         autofocus: true,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(labelText: strings.tagName),
-        onSubmitted: (value) => Navigator.pop(dialogContext, value),
+        onSubmitted: (value) => Navigator.pop(context, value),
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(dialogContext),
+          onPressed: () => Navigator.pop(context),
           child: Text(strings.cancel),
         ),
         FilledButton(
-          onPressed: () => Navigator.pop(dialogContext, controller.text),
+          onPressed: () => Navigator.pop(context, controller.text),
           child: Text(strings.save),
         ),
       ],
-    ),
-  );
-  controller.dispose();
-  if (name == null || name.trim().isEmpty) return null;
-  return name.trim();
+    );
+  }
 }
 
 class _SheetHandle extends StatelessWidget {

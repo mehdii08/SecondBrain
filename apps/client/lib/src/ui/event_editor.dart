@@ -305,7 +305,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
         endTime.minute,
       );
       if (!end.isAfter(start)) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context).eventEndBeforeStart),
           ),
@@ -313,7 +313,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
         return;
       }
     } else if (endDate.isBefore(startDate)) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showReplacingSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context).eventEndBeforeStart),
         ),
@@ -384,7 +384,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
     } catch (_) {
       if (mounted) {
         setState(() => saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
         );
       }
@@ -425,7 +425,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
           widget.occurrence!,
         );
         if (mounted) Navigator.pop(context);
-        messenger.showSnackBar(
+        messenger.showReplacingSnackBar(
           SnackBar(
             content: Text(strings.itemDeleted),
             action: SnackBarAction(
@@ -447,7 +447,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
             .toList();
         final references = await organization.deleteEventSeries(event);
         if (mounted) Navigator.pop(context);
-        messenger.showSnackBar(
+        messenger.showReplacingSnackBar(
           SnackBar(
             content: Text(strings.itemDeleted),
             action: SnackBarAction(
@@ -465,7 +465,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
       if (mounted) {
         setState(() => saving = false);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+            .showReplacingSnackBar(SnackBar(content: Text(strings.saveFailed)));
       }
     }
   }

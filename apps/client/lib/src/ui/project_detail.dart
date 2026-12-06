@@ -36,7 +36,7 @@ class ProjectDetail extends StatefulWidget {
 
 class _ProjectDetailState extends State<ProjectDetail> {
   int selectedTab = 0;
-  bool newestTasksFirst = false;
+  final Set<String> collapsedTaskFolders = <String>{};
 
   Future<void> showTaskCapture(String? folderId) => showModalBottomSheet<void>(
     context: context,
@@ -101,7 +101,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
     if (mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
+        ..showReplacingSnackBar(
           SnackBar(
             content: Text(strings.itemDeleted),
             action: SnackBarAction(
@@ -184,8 +184,10 @@ class _ProjectDetailState extends State<ProjectDetail> {
                     IconButton(
                       icon: Icon(Icons.swap_vert),
                       tooltip: strings.sortTasks,
-                      onPressed: () =>
-                          setState(() => newestTasksFirst = !newestTasksFirst),
+                      onPressed: () => widget.organization.setProjectTaskSort(
+                        project.id,
+                        !project.tasksNewestFirst,
+                      ),
                     ),
                   PopupMenuButton<String>(
                     icon: Icon(Icons.more_horiz),
@@ -296,7 +298,16 @@ class _ProjectDetailState extends State<ProjectDetail> {
                           )
                           .toList(),
                       recurringOccurrences: nextRecurringOccurrences,
-                      newestFirst: newestTasksFirst,
+                      newestFirst: project.tasksNewestFirst,
+                      collapsedFolderIds: collapsedTaskFolders,
+                      onToggleFolder: (folderId) => setState(() {
+                        if (!collapsedTaskFolders.add(folderId)) {
+                          collapsedTaskFolders.remove(folderId);
+                        }
+                      }),
+                      onReorderTasks: project.tasksNewestFirst
+                          ? null
+                          : widget.organization.reorderProjectTasks,
                       onAdd: showTaskCapture,
                       onOpen: (row) =>
                           showTaskEditor(row.task, occurrence: row.occurrence),
@@ -324,7 +335,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context)
                               ..hideCurrentSnackBar()
-                              ..showSnackBar(
+                              ..showReplacingSnackBar(
                                 SnackBar(
                                   content: Text(
                                     nextDone
@@ -353,7 +364,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                           }
                         } catch (_) {
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
+                            ScaffoldMessenger.of(context).showReplacingSnackBar(
                               SnackBar(content: Text(strings.saveFailed)),
                             );
                           }

@@ -430,7 +430,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
     final attachmentIds = _attachmentIds(documentController.document);
     if (content.trim().isEmpty && attachmentIds.isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.noteTitleRequired)));
+          .showReplacingSnackBar(SnackBar(content: Text(strings.noteTitleRequired)));
       return;
     }
     setState(() => saving = true);
@@ -452,7 +452,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
       if (mounted) {
         setState(() => saving = false);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+            .showReplacingSnackBar(SnackBar(content: Text(strings.saveFailed)));
       }
     }
   }
@@ -539,7 +539,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.attachmentFailed)));
+            .showReplacingSnackBar(SnackBar(content: Text(strings.attachmentFailed)));
       }
     }
   }
@@ -565,7 +565,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
       if (mounted) setState(() => currentDraft = next);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
         );
       }
@@ -594,7 +594,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
         );
       }

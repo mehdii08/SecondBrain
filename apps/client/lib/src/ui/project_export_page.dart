@@ -30,7 +30,9 @@ class _ProjectExportPageState extends State<ProjectExportPage> {
   bool _includeUnfiled = true;
   bool _includeRelated = true;
   bool _includeCompletedTasks = true;
+  bool _chooseTasksIndividually = false;
   bool _busy = false;
+  final Set<String> _selectedTaskIds = <String>{};
   final Set<ProjectExportContentType> _contentTypes = ProjectExportContentType
       .values
       .toSet();
@@ -43,6 +45,11 @@ class _ProjectExportPageState extends State<ProjectExportPage> {
         .toList();
     _folderById = {for (final folder in _folders) folder.id: folder};
     _selectedFolderIds = _folderById.keys.toSet();
+    _selectedTaskIds.addAll(
+      widget.organization.tasks
+          .where((task) => task.projectId == widget.project.id)
+          .map((task) => task.id),
+    );
   }
 
   List<String> _folderSubtree(String folderId) {
@@ -86,6 +93,21 @@ class _ProjectExportPageState extends State<ProjectExportPage> {
     _includeUnfiled = selected;
   });
 
+  List<ProjectTask> get _eligibleTasks =>
+      widget.organization.tasks.where((task) {
+        if (task.projectId != widget.project.id) return false;
+        if (!_includeCompletedTasks &&
+            (task.status == TaskStatus.done ||
+                task.status == TaskStatus.skipped)) {
+          return false;
+        }
+        if (task.folderId == null) return _includeUnfiled;
+        return _selectedFolderIds.contains(task.folderId);
+      }).toList()..sort((a, b) {
+        final order = a.order.compareTo(b.order);
+        return order != 0 ? order : a.createdAt.compareTo(b.createdAt);
+      });
+
   String _contentTypeLabel(
     AppLocalizations strings,
     ProjectExportContentType type,
@@ -122,6 +144,9 @@ class _ProjectExportPageState extends State<ProjectExportPage> {
               contentTypes: _contentTypes,
               includeLinkedContent: _includeRelated,
               includeCompletedTasks: _includeCompletedTasks,
+              selectedTaskIds: _chooseTasksIndividually
+                  ? _selectedTaskIds
+                  : null,
             ),
             strings: strings,
             languageCode: Localizations.localeOf(context).languageCode,
@@ -170,7 +195,7 @@ class _ProjectExportPageState extends State<ProjectExportPage> {
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showReplacingSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -250,6 +275,87 @@ class _ProjectExportPageState extends State<ProjectExportPage> {
                   ],
                 ),
                 const SizedBox(height: 18),
+                if (_contentTypes.contains(ProjectExportContentType.tasks)) ...[
+                  _sectionHeading(
+                    context,
+                    strings.exportTasksToInclude,
+                    trailing: Wrap(
+                      spacing: 2,
+                      children: [
+                        TextButton(
+                          onPressed:
+                              _busy ||
+                                  _selectedTaskIds.length ==
+                                      _eligibleTasks.length
+                              ? null
+                              : () => setState(
+                                  () => _selectedTaskIds.addAll(
+                                    _eligibleTasks.map((task) => task.id),
+                                  ),
+                                ),
+                          child: Text(strings.exportSelectAll),
+                        ),
+                        TextButton(
+                          onPressed: _busy || _selectedTaskIds.isEmpty
+                              ? null
+                              : () => setState(_selectedTaskIds.clear),
+                          child: Text(strings.exportClearSelection),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _surfaceCard(
+                    context,
+                    children: [
+                      SwitchListTile(
+                        value: _chooseTasksIndividually,
+                        onChanged: _busy
+                            ? null
+                            : (value) => setState(
+                                () => _chooseTasksIndividually = value,
+                              ),
+                        title: Text(strings.exportChooseTasksIndividually),
+                      ),
+                      if (_chooseTasksIndividually) ...[
+                        if (_eligibleTasks.isEmpty)
+                          ListTile(title: Text(strings.noTasksInProject))
+                        else
+                          for (final task in _eligibleTasks)
+                            ListTile(
+                              dense: true,
+                              enabled: !_busy,
+                              title: Text(task.title),
+                              subtitle: task.folderId == null
+                                  ? Text(strings.unsorted)
+                                  : Text(
+                                      _folderById[task.folderId]?.name ??
+                                          strings.unsorted,
+                                    ),
+                              trailing: Checkbox(
+                                value: _selectedTaskIds.contains(task.id),
+                                onChanged: _busy
+                                    ? null
+                                    : (selected) => setState(() {
+                                        if (selected == true) {
+                                          _selectedTaskIds.add(task.id);
+                                        } else {
+                                          _selectedTaskIds.remove(task.id);
+                                        }
+                                      }),
+                              ),
+                              onTap: _busy
+                                  ? null
+                                  : () => setState(() {
+                                      if (!_selectedTaskIds.add(task.id)) {
+                                        _selectedTaskIds.remove(task.id);
+                                      }
+                                    }),
+                            ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                ],
                 _sectionHeading(context, strings.exportContentTypes),
                 _surfaceCard(
                   context,

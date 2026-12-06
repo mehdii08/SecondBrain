@@ -33,6 +33,7 @@ class ReminderPickerSheet extends StatefulWidget {
 class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
   late final Set<int> selected = widget.current.toSet();
   ReminderPermissionState? permission;
+  bool permissionRequestAttempted = false;
 
   static const presets = <int>[0, 5, 15, 30, 60, 1440];
 
@@ -52,6 +53,8 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
     permission ??= await widget.service.permissionState();
     if (!mounted) return;
     if (permission == ReminderPermissionState.granted) return;
+    if (permissionRequestAttempted) return;
+    permissionRequestAttempted = true;
     final allow = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -77,7 +80,7 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
   }
 
   Future<void> _toggle(int offset) async {
-    if (!selected.contains(offset) && selected.isEmpty) {
+    if (!selected.contains(offset)) {
       await _requestIfNeeded();
       if (!mounted) return;
     }
@@ -96,7 +99,7 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
       builder: (context) => const _CustomReminderDialog(),
     );
     if (value == null || !mounted) return;
-    if (!selected.contains(value) && selected.isEmpty) {
+    if (!selected.contains(value)) {
       await _requestIfNeeded();
       if (!mounted) return;
     }
@@ -122,6 +125,7 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
       return;
     }
     await widget.service.openNotificationSettings();
+    permissionRequestAttempted = false;
     await _loadPermission();
   }
 

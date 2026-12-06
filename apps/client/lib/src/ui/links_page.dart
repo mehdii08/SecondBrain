@@ -377,7 +377,7 @@ class _LinkEditorSheetState extends State<_LinkEditorSheet> {
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
         );
       }
@@ -720,7 +720,7 @@ Future<void> _handleLinkAction(
     case 'copy':
       await Clipboard.setData(ClipboardData(text: link.url));
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).linkCopied)),
         );
       }
@@ -739,12 +739,12 @@ Future<void> _openSavedLink(BuildContext context, SavedLink link) async {
     final success = await launchUrl(link.uri);
     if (!success && context.mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.linkOpenFailed)));
+          .showReplacingSnackBar(SnackBar(content: Text(strings.linkOpenFailed)));
     }
   } catch (_) {
     if (context.mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.linkOpenFailed)));
+          .showReplacingSnackBar(SnackBar(content: Text(strings.linkOpenFailed)));
     }
   }
 }
@@ -803,7 +803,7 @@ Future<void> _moveSavedLink(
   if (context.mounted) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
+      ..showReplacingSnackBar(
         SnackBar(
           content: Text(strings.itemMoved),
           action: SnackBarAction(
@@ -843,7 +843,7 @@ Future<void> _deleteSavedLink(
   if (context.mounted) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
+      ..showReplacingSnackBar(
         SnackBar(
           content: Text(strings.linkDeleted),
           action: SnackBarAction(

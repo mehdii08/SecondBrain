@@ -106,7 +106,7 @@ class _FolderPickerSheet extends StatelessWidget {
                           }
                         } catch (_) {
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
+                            ScaffoldMessenger.of(context).showReplacingSnackBar(
                               SnackBar(
                                 content: Text(strings.folderNameConflict),
                               ),
@@ -203,7 +203,7 @@ class _FolderChoiceRow extends StatelessWidget {
   );
 }
 
-class _FolderManagerSheet extends StatelessWidget {
+class _FolderManagerSheet extends StatefulWidget {
   const _FolderManagerSheet({
     required this.organization,
     required this.projectId,
@@ -213,13 +213,29 @@ class _FolderManagerSheet extends StatelessWidget {
   final String projectId;
 
   @override
+  State<_FolderManagerSheet> createState() => _FolderManagerSheetState();
+}
+
+class _FolderManagerSheetState extends State<_FolderManagerSheet> {
+  final Set<String> collapsedFolderIds = <String>{};
+
+  @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: organization,
+    animation: widget.organization,
     builder: (context, _) {
       final strings = AppLocalizations.of(context);
-      final folders = organization.folders
-          .where((folder) => folder.projectId == projectId)
+      final folders = widget.organization.folders
+          .where((folder) => folder.projectId == widget.projectId)
           .toList();
+      final folderById = {for (final folder in folders) folder.id: folder};
+      final visibleFolders = orderedProjectFolders(folders).where((entry) {
+        var parentId = entry.$1.parentFolderId;
+        while (parentId != null) {
+          if (collapsedFolderIds.contains(parentId)) return false;
+          parentId = folderById[parentId]?.parentFolderId;
+        }
+        return true;
+      }).toList();
       return SafeArea(
         top: false,
         child: SizedBox(
@@ -231,36 +247,53 @@ class _FolderManagerSheet extends StatelessWidget {
                 title: strings.manageFolders,
                 onClose: () => Navigator.pop(context),
                 onSave: () => _createFolder(context, null),
-                saveIcon: Icons.check,
+                saveIcon: Icons.add,
+                saveTooltip: strings.newFolder,
               ),
               Expanded(
                 child: folders.isEmpty
                     ? Center(child: Text(strings.noProjectFolders))
-                    : ListView(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          12,
-                          6,
-                          12,
-                          20,
-                        ),
-                        children: [
-                          for (final (folder, depth) in orderedProjectFolders(
-                            folders,
-                          ))
-                            _FolderManagerRow(
-                              key: ValueKey(folder.id),
-                              folder: folder,
-                              depth: depth,
-                              organization: organization,
-                              onAddChild: () =>
-                                  _createFolder(context, folder.id),
-                              onRename: () => _renameFolder(context, folder),
-                              onMove: () => _moveFolder(context, folder),
-                              onDelete: () => _deleteFolder(context, folder),
-                              onReorder: (delta) =>
-                                  _reorderFolder(folder, delta),
+                    : ReorderableListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        buildDefaultDragHandles: false,
+                        itemCount: visibleFolders.length,
+                        onReorderItem: (oldIndex, newIndex) =>
+                            _reorderVisibleFolders(
+                              visibleFolders,
+                              oldIndex,
+                              newIndex,
                             ),
-                        ],
+                        padding: const EdgeInsets.fromLTRB(12, 6, 12, 20),
+                        itemBuilder: (context, index) {
+                          final (folder, depth) = visibleFolders[index];
+                          final hasChildren = folders.any(
+                            (candidate) =>
+                                candidate.parentFolderId == folder.id,
+                          );
+                          final expanded = !collapsedFolderIds.contains(
+                            folder.id,
+                          );
+                          return _FolderManagerRow(
+                            key: ValueKey(folder.id),
+                            index: index,
+                            folder: folder,
+                            depth: depth,
+                            organization: widget.organization,
+                            hasChildren: hasChildren,
+                            expanded: expanded,
+                            onToggle: () => setState(() {
+                              if (!collapsedFolderIds.add(folder.id)) {
+                                collapsedFolderIds.remove(folder.id);
+                              }
+                            }),
+                            onAddChild: () => _createFolder(context, folder.id),
+                            onRename: () => _renameFolder(context, folder),
+                            onMove: () => _moveFolder(context, folder),
+                            onDelete: () => _deleteFolder(context, folder),
+                            onReorder: (delta) => _reorderFolder(folder, delta),
+                          );
+                        },
                       ),
               ),
             ],
@@ -282,15 +315,16 @@ class _FolderManagerSheet extends StatelessWidget {
     );
     if (name == null || !context.mounted) return;
     try {
-      await organization.saveFolder(
-        projectId: projectId,
+      await widget.organization.saveFolder(
+        projectId: widget.projectId,
         parentFolderId: parentFolderId,
         name: name,
       );
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.folderNameConflict)));
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
+          SnackBar(content: Text(strings.folderNameConflict)),
+        );
       }
     }
   }
@@ -304,32 +338,33 @@ class _FolderManagerSheet extends StatelessWidget {
     );
     if (name == null || !context.mounted) return;
     try {
-      await organization.saveFolder(
+      await widget.organization.saveFolder(
         existing: folder,
-        projectId: projectId,
+        projectId: widget.projectId,
         parentFolderId: folder.parentFolderId,
         name: name,
       );
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.folderNameConflict)));
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
+          SnackBar(content: Text(strings.folderNameConflict)),
+        );
       }
     }
   }
 
   Future<void> _moveFolder(BuildContext context, ProjectFolder folder) async {
-    final descendants = _descendantIds(organization.folders, folder.id);
+    final descendants = _descendantIds(widget.organization.folders, folder.id);
     final result = await showModalBottomSheet<ProjectFolderChoice>(
       context: context,
       constraints: const BoxConstraints(maxWidth: 430),
       backgroundColor: appPageColor(context),
       builder: (sheetContext) {
         final strings = AppLocalizations.of(sheetContext);
-        final choices = organization.folders
+        final choices = widget.organization.folders
             .where(
               (candidate) =>
-                  candidate.projectId == projectId &&
+                  candidate.projectId == widget.projectId &&
                   candidate.id != folder.id &&
                   !descendants.contains(candidate.id),
             )
@@ -372,15 +407,15 @@ class _FolderManagerSheet extends StatelessWidget {
       return;
     }
     try {
-      await organization.saveFolder(
+      await widget.organization.saveFolder(
         existing: folder,
-        projectId: projectId,
+        projectId: widget.projectId,
         parentFolderId: result.folderId,
         name: folder.name,
       );
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context).folderNameConflict),
           ),
@@ -421,37 +456,39 @@ class _FolderManagerSheet extends StatelessWidget {
         ? folder.parentFolderId
         : null;
     try {
-      final deletion = await organization.deleteFolder(
+      final deletion = await widget.organization.deleteFolder(
         folder,
         destinationFolderId: destinationId,
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(
+          ..showReplacingSnackBar(
             SnackBar(
               content: Text(strings.folderDeleted),
               action: SnackBarAction(
                 label: strings.undo,
-                onPressed: () => organization.restoreFolderDeletion(deletion),
+                onPressed: () =>
+                    widget.organization.restoreFolderDeletion(deletion),
               ),
             ),
           );
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.folderMoveConflict)));
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
+          SnackBar(content: Text(strings.folderMoveConflict)),
+        );
       }
     }
   }
 
   Future<void> _reorderFolder(ProjectFolder folder, int delta) async {
     final siblings =
-        organization.folders
+        widget.organization.folders
             .where(
               (candidate) =>
-                  candidate.projectId == projectId &&
+                  candidate.projectId == widget.projectId &&
                   candidate.parentFolderId == folder.parentFolderId,
             )
             .toList()
@@ -461,7 +498,37 @@ class _FolderManagerSheet extends StatelessWidget {
     if (index < 0 || target < 0 || target >= siblings.length) return;
     final item = siblings.removeAt(index);
     siblings.insert(target, item);
-    await organization.reorderFolders(siblings);
+    await widget.organization.reorderFolders(siblings);
+  }
+
+  Future<void> _reorderVisibleFolders(
+    List<(ProjectFolder, int)> visible,
+    int oldIndex,
+    int newIndex,
+  ) async {
+    if (oldIndex < 0 || oldIndex >= visible.length || visible.isEmpty) return;
+    newIndex = newIndex.clamp(0, visible.length - 1);
+    final moving = visible[oldIndex].$1;
+    final target = visible[newIndex].$1;
+    if (moving.parentFolderId != target.parentFolderId ||
+        moving.id == target.id) {
+      return;
+    }
+    final siblings =
+        widget.organization.folders
+            .where(
+              (folder) =>
+                  folder.projectId == widget.projectId &&
+                  folder.parentFolderId == moving.parentFolderId,
+            )
+            .toList()
+          ..sort((a, b) => a.order.compareTo(b.order));
+    siblings.removeWhere((folder) => folder.id == moving.id);
+    final targetIndex = siblings.indexWhere((folder) => folder.id == target.id);
+    if (targetIndex < 0) return;
+    final insertAfter = newIndex > oldIndex;
+    siblings.insert(insertAfter ? targetIndex + 1 : targetIndex, moving);
+    await widget.organization.reorderFolders(siblings);
   }
 }
 
@@ -476,6 +543,10 @@ class _FolderManagerRow extends StatelessWidget {
     required this.onMove,
     required this.onDelete,
     required this.onReorder,
+    required this.index,
+    required this.hasChildren,
+    required this.expanded,
+    required this.onToggle,
   });
 
   final ProjectFolder folder;
@@ -486,6 +557,10 @@ class _FolderManagerRow extends StatelessWidget {
   final VoidCallback onMove;
   final VoidCallback onDelete;
   final ValueChanged<int> onReorder;
+  final int index;
+  final bool hasChildren;
+  final bool expanded;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -499,8 +574,30 @@ class _FolderManagerRow extends StatelessWidget {
         color: appSurfaceColor(context),
         borderRadius: BorderRadius.circular(18),
         child: ListTile(
-          leading: Icon(Icons.folder_outlined, color: brandBlue),
-          title: Text(folder.name),
+          leading: SizedBox(
+            width: 48,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ReorderableDragStartListener(
+                  index: index,
+                  child: Icon(Icons.drag_handle, color: appMutedText(context)),
+                ),
+                Icon(Icons.folder_outlined, color: brandBlue, size: 18),
+              ],
+            ),
+          ),
+          title: Row(
+            children: [
+              Expanded(child: Text(folder.name)),
+              if (hasChildren)
+                IconButton(
+                  onPressed: onToggle,
+                  icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
+                  tooltip: folder.name,
+                ),
+            ],
+          ),
           subtitle: Text(strings.folderTaskCount(taskCount)),
           trailing: PopupMenuButton<String>(
             tooltip: strings.moreActions,
@@ -540,12 +637,39 @@ Future<String?> _askFolderName(
   required String title,
   required String initialName,
 }) async {
-  final strings = AppLocalizations.of(context);
-  final controller = TextEditingController(text: initialName);
   final name = await showDialog<String>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(title),
+    builder: (_) => _FolderNameDialog(title: title, initialName: initialName),
+  );
+  return name == null || name.trim().isEmpty ? null : name.trim();
+}
+
+class _FolderNameDialog extends StatefulWidget {
+  const _FolderNameDialog({required this.title, required this.initialName});
+
+  final String title;
+  final String initialName;
+
+  @override
+  State<_FolderNameDialog> createState() => _FolderNameDialogState();
+}
+
+class _FolderNameDialogState extends State<_FolderNameDialog> {
+  late final TextEditingController controller = TextEditingController(
+    text: widget.initialName,
+  );
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.title),
       content: TextField(
         controller: controller,
         autofocus: true,
@@ -554,18 +678,16 @@ Future<String?> _askFolderName(
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(dialogContext),
+          onPressed: () => Navigator.pop(context),
           child: Text(strings.cancel),
         ),
         TextButton(
-          onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+          onPressed: () => Navigator.pop(context, controller.text.trim()),
           child: Text(strings.save),
         ),
       ],
-    ),
-  );
-  controller.dispose();
-  return name == null || name.trim().isEmpty ? null : name.trim();
+    );
+  }
 }
 
 List<(ProjectFolder, int)> orderedProjectFolders(List<ProjectFolder> folders) {

@@ -25,132 +25,169 @@ Future<void> showFileCaptureSheet(
   List<String> selectedTagIds = const [];
   final option = await showModalBottomSheet<String>(
     context: context,
+    isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 430),
     backgroundColor: appPageColor(context),
     builder: (sheetContext) => StatefulBuilder(
-      builder: (sheetContext, setSheetState) => SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const _SheetHandle(),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 10),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(sheetContext),
-                    icon: Icon(Icons.close),
-                    tooltip: MaterialLocalizations.of(sheetContext)
-                        .closeButtonTooltip,
-                  ),
-                  Expanded(
-                    child: Text(
-                      strings.uploadFiles,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 18),
-                    ),
-                  ),
-                  const SizedBox(width: 48),
-                ],
-              ),
-            ),
-            if (projectId != null)
+      builder: (sheetContext, setSheetState) => FractionallySizedBox(
+        heightFactor: 0.84,
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              const _SheetHandle(),
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 10),
-                child: Card(
-                  color: appSurfaceColor(context),
-                  child: ListTile(
-                    leading: Icon(Icons.folder_outlined),
-                    title: Text(strings.folder),
-                    trailing: Text(
-                      selectedFolderId == null
-                          ? strings.projectRoot
-                          : organization.folders
-                                    .where(
-                                      (folder) => folder.id == selectedFolderId,
-                                    )
-                                    .firstOrNull
-                                    ?.name ??
-                                strings.projectRoot,
-                      style: TextStyle(color: brandBlue),
-                    ),
-                    onTap: () async {
-                      final choice = await showProjectFolderPicker(
-                        sheetContext,
-                        organization,
-                        projectId: projectId,
-                        selectedFolderId: selectedFolderId,
-                      );
-                      if (choice != null) {
-                        setSheetState(() => selectedFolderId = choice.folderId);
-                      }
-                    },
-                  ),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 10),
-              child: Card(
-                color: appSurfaceColor(context),
-                child: ListTile(
-                  leading: Icon(Icons.sell_outlined),
-                  title: Text(strings.tags),
-                  trailing: Text(
-                    selectedTagIds.isEmpty
-                        ? strings.select
-                        : '${selectedTagIds.length}',
-                    style: TextStyle(color: brandBlue),
-                  ),
-                  onTap: () async {
-                    final selected = await showProjectTagPicker(
-                      sheetContext,
-                      organization,
-                      projectId: projectId,
-                      selectedTagIds: selectedTagIds,
-                    );
-                    if (selected != null) {
-                      setSheetState(() => selectedTagIds = selected);
-                    }
-                  },
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 18),
-              child: Material(
-                color: appSurfaceColor(context),
-                borderRadius: BorderRadius.circular(22),
-                child: Column(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 10),
+                child: Row(
                   children: [
-                    _CaptureRow(
-                      title: strings.takePhoto,
-                      subtitle: strings.useCamera,
-                      icon: Icons.photo_camera_outlined,
-                      tint: brandBlue,
-                      onTap: () => Navigator.pop(sheetContext, 'camera'),
+                    IconButton(
+                      onPressed: () => Navigator.pop(sheetContext),
+                      icon: Icon(Icons.close),
+                      tooltip: MaterialLocalizations.of(sheetContext)
+                          .closeButtonTooltip,
                     ),
-                    const Divider(height: 1, indent: 72),
-                    _CaptureRow(
-                      title: strings.photoLibrary,
-                      subtitle: strings.choosePhotos,
-                      icon: Icons.image_outlined,
-                      tint: const Color(0xFFE77878),
-                      onTap: () => Navigator.pop(sheetContext, 'gallery'),
+                    Expanded(
+                      child: Text(
+                        strings.uploadFiles,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 18),
+                      ),
                     ),
-                    const Divider(height: 1, indent: 72),
-                    _CaptureRow(
-                      title: strings.deviceFiles,
-                      subtitle: strings.pdfsAndDocuments,
-                      icon: Icons.description_outlined,
-                      tint: const Color(0xFFD49D3D),
-                      onTap: () => Navigator.pop(sheetContext, 'file'),
-                    ),
+                    const SizedBox(width: 48),
                   ],
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.only(
+                    bottom: 18 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (projectId != null)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            12,
+                            0,
+                            12,
+                            10,
+                          ),
+                          child: Card(
+                            color: appSurfaceColor(context),
+                            child: ListTile(
+                              leading: Icon(Icons.folder_outlined),
+                              title: Text(strings.folder),
+                              trailing: Text(
+                                selectedFolderId == null
+                                    ? strings.projectRoot
+                                    : organization.folders
+                                              .where(
+                                                (folder) =>
+                                                    folder.id ==
+                                                    selectedFolderId,
+                                              )
+                                              .firstOrNull
+                                              ?.name ??
+                                          strings.projectRoot,
+                                style: TextStyle(color: brandBlue),
+                              ),
+                              onTap: () async {
+                                final choice = await showProjectFolderPicker(
+                                  sheetContext,
+                                  organization,
+                                  projectId: projectId,
+                                  selectedFolderId: selectedFolderId,
+                                );
+                                if (choice != null) {
+                                  setSheetState(
+                                    () => selectedFolderId = choice.folderId,
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          12,
+                          0,
+                          12,
+                          10,
+                        ),
+                        child: Card(
+                          color: appSurfaceColor(context),
+                          child: ListTile(
+                            leading: Icon(Icons.sell_outlined),
+                            title: Text(strings.tags),
+                            trailing: Text(
+                              selectedTagIds.isEmpty
+                                  ? strings.select
+                                  : '${selectedTagIds.length}',
+                              style: TextStyle(color: brandBlue),
+                            ),
+                            onTap: () async {
+                              final selected = await showProjectTagPicker(
+                                sheetContext,
+                                organization,
+                                projectId: projectId,
+                                selectedTagIds: selectedTagIds,
+                              );
+                              if (selected != null) {
+                                setSheetState(() => selectedTagIds = selected);
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          12,
+                          0,
+                          12,
+                          18,
+                        ),
+                        child: Material(
+                          color: appSurfaceColor(context),
+                          borderRadius: BorderRadius.circular(22),
+                          child: Column(
+                            children: [
+                              _CaptureRow(
+                                title: strings.takePhoto,
+                                subtitle: strings.useCamera,
+                                icon: Icons.photo_camera_outlined,
+                                tint: brandBlue,
+                                onTap: () =>
+                                    Navigator.pop(sheetContext, 'camera'),
+                              ),
+                              const Divider(height: 1, indent: 72),
+                              _CaptureRow(
+                                title: strings.photoLibrary,
+                                subtitle: strings.choosePhotos,
+                                icon: Icons.image_outlined,
+                                tint: const Color(0xFFE77878),
+                                onTap: () =>
+                                    Navigator.pop(sheetContext, 'gallery'),
+                              ),
+                              const Divider(height: 1, indent: 72),
+                              _CaptureRow(
+                                title: strings.deviceFiles,
+                                subtitle: strings.pdfsAndDocuments,
+                                icon: Icons.description_outlined,
+                                tint: const Color(0xFFD49D3D),
+                                onTap: () =>
+                                    Navigator.pop(sheetContext, 'file'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -186,8 +223,9 @@ Future<void> showFileCaptureSheet(
     );
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.fileImportFailed)));
+      ScaffoldMessenger.of(context).showReplacingSnackBar(
+        SnackBar(content: Text(strings.fileImportFailed)),
+      );
     }
   }
 }
@@ -673,8 +711,9 @@ Future<void> _handleAttachmentAction(
         attachment.copyWith(fileName: name.trim()),
       );
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.fileRenamed)));
+        ScaffoldMessenger.of(
+          context,
+        ).showReplacingSnackBar(SnackBar(content: Text(strings.fileRenamed)));
       }
     case 'move':
       await _moveAttachment(context, attachment, organization);
@@ -812,7 +851,7 @@ Future<void> _deleteAttachment(
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
+      ..showReplacingSnackBar(
         SnackBar(
           content: Text(strings.fileDeleted),
           action: SnackBarAction(
@@ -823,8 +862,9 @@ Future<void> _deleteAttachment(
       );
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.fileUnavailable)));
+      ScaffoldMessenger.of(
+        context,
+      ).showReplacingSnackBar(SnackBar(content: Text(strings.fileUnavailable)));
     }
   }
 }
@@ -845,8 +885,9 @@ Future<void> _saveCopy(
     );
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.fileUnavailable)));
+      ScaffoldMessenger.of(
+        context,
+      ).showReplacingSnackBar(SnackBar(content: Text(strings.fileUnavailable)));
     }
   }
 }

@@ -63,7 +63,7 @@ class _TripPlacesSectionState extends State<TripPlacesSection> {
       if (mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(
+          ..showReplacingSnackBar(
             SnackBar(
               content: Text(strings.itemDeleted),
               action: SnackBarAction(
@@ -79,7 +79,7 @@ class _TripPlacesSectionState extends State<TripPlacesSection> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+            .showReplacingSnackBar(SnackBar(content: Text(strings.saveFailed)));
       }
     }
   }
@@ -308,7 +308,7 @@ class _TripPlaceEditorSheetState extends State<_TripPlaceEditorSheet> {
     final strings = AppLocalizations.of(context);
     if (name.text.trim().isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.nameRequired)));
+          .showReplacingSnackBar(SnackBar(content: Text(strings.nameRequired)));
       return;
     }
     final mapValue = mapUrl.text.trim();
@@ -318,7 +318,7 @@ class _TripPlaceEditorSheetState extends State<_TripPlaceEditorSheet> {
           !uri.hasAuthority ||
           (uri.scheme != 'https' && uri.scheme != 'http')) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.invalidMapUrl)));
+            .showReplacingSnackBar(SnackBar(content: Text(strings.invalidMapUrl)));
         return;
       }
     }
@@ -344,7 +344,7 @@ class _TripPlaceEditorSheetState extends State<_TripPlaceEditorSheet> {
                 longitudeValue > 180));
     if (invalidCoordinates) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.invalidCoordinates)));
+          .showReplacingSnackBar(SnackBar(content: Text(strings.invalidCoordinates)));
       return;
     }
     setState(() => saving = true);
@@ -363,7 +363,7 @@ class _TripPlaceEditorSheetState extends State<_TripPlaceEditorSheet> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+            .showReplacingSnackBar(SnackBar(content: Text(strings.saveFailed)));
         setState(() => saving = false);
       }
     }

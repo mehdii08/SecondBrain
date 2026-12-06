@@ -41,7 +41,7 @@ class _HomeShellState extends State<HomeShell> {
     widget.reminders.onInAppReminder = (notice) {
       if (!mounted) return;
       final strings = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showReplacingSnackBar(
         SnackBar(
           content: Text(strings.reminderDue(notice.title)),
           action: SnackBarAction(

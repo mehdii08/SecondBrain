@@ -400,6 +400,26 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Reminder state and pending alert recovery after app restart or device reboot
 - [ ] Web in-app reminder fallback when scheduled browser alerts are unavailable
 
+## Exported issue regression checks (2026-12-06)
+
+These are local fixes from `Second-Brain-export.zip`. Check them on the phone/web build before closing the issue batch. App-size reduction is intentionally excluded from this batch.
+
+- [ ] Create a folder from Manage folders and confirm the sheet closes without a Flutter error
+- [ ] Select an Area in the project editor and confirm its selected mark does not cover the Area icon
+- [ ] Confirm Manage folders shows a clear add-folder button and that it opens folder creation
+- [ ] Create a task with the same available fields as editing, then use Create & add details to add subtasks and related content
+- [ ] Delete a task and confirm its Undo message disappears after a few seconds; show a second message and confirm it replaces the first
+- [ ] Type a long task title and confirm it wraps onto multiple lines in the editor and task row
+- [ ] Open the file capture sheet on a short screen and confirm all source options are reachable without overflow
+- [ ] Open a task for editing and confirm the keyboard stays closed; create a task and confirm the title field gets focus
+- [ ] Export a project with individual task selection and confirm only selected tasks, plus explicitly included related content, appear
+- [ ] On Android, select an event reminder and confirm notification permission is requested; after granting it, confirm the event alert is scheduled
+- [ ] Change a project's task sort order, leave and reopen the project, and confirm the selection persists
+- [ ] Collapse and expand a folder in Manage folders and in the project Tasks tab
+- [ ] Create a tag from task details and confirm the sheet remains usable without a Flutter error
+- [ ] Drag tasks within a folder and folders among siblings, then leave and reopen the project to confirm order persists
+- [ ] Confirm delete/completion Undo messages and other snackbars replace previous messages and expire after a few seconds throughout the app
+
 ## Later roadmap scope (not part of this local review yet)
 
 - Device/browser storage-capacity estimate and large-file progress UI

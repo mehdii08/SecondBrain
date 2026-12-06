@@ -82,6 +82,7 @@ class Project {
     required this.colorValue,
     required this.shade,
     required this.order,
+    this.tasksNewestFirst = false,
     required this.createdAt,
     required this.updatedAt,
     required this.archivedAt,
@@ -104,6 +105,7 @@ class Project {
   final int colorValue;
   final int shade;
   final int order;
+  final bool tasksNewestFirst;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? archivedAt;
@@ -123,6 +125,7 @@ class Project {
     int? colorValue,
     int? shade,
     int? order,
+    bool? tasksNewestFirst,
     DateTime? updatedAt,
     Object? archivedAt = _unchanged,
   }) => Project(
@@ -145,6 +148,7 @@ class Project {
     colorValue: colorValue ?? this.colorValue,
     shade: shade ?? this.shade,
     order: order ?? this.order,
+    tasksNewestFirst: tasksNewestFirst ?? this.tasksNewestFirst,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     archivedAt: identical(archivedAt, _unchanged)
@@ -165,6 +169,7 @@ class Project {
     'colorValue': colorValue,
     'shade': shade,
     'order': order,
+    'tasksNewestFirst': tasksNewestFirst,
     'createdAt': createdAt.toUtc().toIso8601String(),
     'updatedAt': updatedAt.toUtc().toIso8601String(),
     'archivedAt': archivedAt?.toUtc().toIso8601String(),
@@ -184,6 +189,7 @@ class Project {
     colorValue: map['colorValue'] as int? ?? 0xFF3B82F6,
     shade: map['shade'] as int? ?? 3,
     order: map['order'] as int? ?? 0,
+    tasksNewestFirst: map['tasksNewestFirst'] as bool? ?? false,
     createdAt: DateTime.parse(map['createdAt'] as String),
     updatedAt: DateTime.parse(map['updatedAt'] as String),
     archivedAt: map['archivedAt'] == null
@@ -972,6 +978,7 @@ class ProjectTask {
     this.dueTime,
     this.recurrenceRule,
     this.reminderOffsetsMinutes = const [],
+    this.order = 0,
     required this.iconKey,
     required this.colorValue,
     required this.shade,
@@ -998,6 +1005,7 @@ class ProjectTask {
 
   /// Offsets in minutes before the due time. Zero means at the due time.
   final List<int> reminderOffsetsMinutes;
+  final int order;
   final String iconKey;
   final int colorValue;
   final int shade;
@@ -1019,6 +1027,7 @@ class ProjectTask {
     Object? dueTime = _unchanged,
     Object? recurrenceRule = _unchanged,
     List<int>? reminderOffsetsMinutes,
+    int? order,
     String? iconKey,
     int? colorValue,
     int? shade,
@@ -1050,6 +1059,7 @@ class ProjectTask {
         : recurrenceRule as RecurrenceRule?,
     reminderOffsetsMinutes:
         reminderOffsetsMinutes ?? this.reminderOffsetsMinutes,
+    order: order ?? this.order,
     iconKey: iconKey ?? this.iconKey,
     colorValue: colorValue ?? this.colorValue,
     shade: shade ?? this.shade,
@@ -1070,6 +1080,7 @@ class ProjectTask {
     'dueTime': dueTime,
     'recurrenceRule': recurrenceRule?.toMap(),
     'reminderOffsetsMinutes': reminderOffsetsMinutes,
+    'order': order,
     'iconKey': iconKey,
     'colorValue': colorValue,
     'shade': shade,
@@ -1109,6 +1120,7 @@ class ProjectTask {
                 ?.whereType<int>()
                 .toList() ??
             const [],
+        order: map['order'] as int? ?? 0,
         iconKey: map['iconKey'] as String? ?? 'project',
         colorValue: map['colorValue'] as int? ?? 0xFF3B82F6,
         shade: map['shade'] as int? ?? 3,

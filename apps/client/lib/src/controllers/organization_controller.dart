@@ -881,7 +881,43 @@ class OrganizationController extends ChangeNotifier {
     await refresh();
   }
 
-  Future<void> createTask({
+  Future<void> setProjectTaskSort(String projectId, bool newestFirst) async {
+    final project = projects.where((item) => item.id == projectId).firstOrNull;
+    if (project == null) return;
+    await repository.saveProject(
+      project.copyWith(
+        tasksNewestFirst: newestFirst,
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+    await refresh();
+  }
+
+  Future<void> reorderProjectTasks(List<ProjectTask> reordered) async {
+    if (reordered.isEmpty) return;
+    final projectId = reordered.first.projectId;
+    final folderId = reordered.first.folderId;
+    final parentTaskId = reordered.first.parentTaskId;
+    if (reordered.any(
+      (task) =>
+          task.projectId != projectId ||
+          task.folderId != folderId ||
+          task.parentTaskId != parentTaskId,
+    )) {
+      throw ArgumentError('Tasks can only be reordered within their group.');
+    }
+    for (var index = 0; index < reordered.length; index++) {
+      await repository.saveTask(
+        reordered[index].copyWith(
+          order: index,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+      );
+    }
+    await refresh();
+  }
+
+  Future<ProjectTask> createTask({
     String? projectId,
     String? folderId,
     List<String> tagIds = const [],
@@ -900,7 +936,7 @@ class OrganizationController extends ChangeNotifier {
   }) async {
     final trimmedTitle = title.trim();
     if (trimmedTitle.isEmpty) throw ArgumentError('Task title is required.');
-    final project = projectId == null
+    var project = projectId == null
         ? null
         : projects.where((item) => item.id == projectId).firstOrNull;
     if (parentTaskId != null) {
@@ -910,31 +946,44 @@ class OrganizationController extends ChangeNotifier {
       }
       projectId = parent.projectId;
       folderId = parent.folderId;
+      project = projectId == null
+          ? null
+          : projects.where((item) => item.id == projectId).firstOrNull;
     }
     final now = DateTime.now().toUtc();
-    await repository.saveTask(
-      ProjectTask(
-        id: _uuid.v4(),
-        projectId: projectId,
-        folderId: folderId,
-        tagIds: tagIds,
-        parentTaskId: parentTaskId,
-        title: trimmedTitle,
-        description: description.trim(),
-        status: status,
-        priority: priority,
-        dueDate: dueDate,
-        dueTime: dueTime,
-        recurrenceRule: recurrenceRule,
-        reminderOffsetsMinutes: reminderOffsetsMinutes.toSet().toList()..sort(),
-        iconKey: iconKey ?? project?.iconKey ?? 'project',
-        colorValue: colorValue ?? project?.colorValue ?? 0xFF71717A,
-        shade: shade ?? project?.shade ?? 3,
-        createdAt: now,
-        updatedAt: now,
-      ),
+    final siblings = tasks.where(
+      (task) =>
+          task.projectId == projectId &&
+          task.folderId == folderId &&
+          task.parentTaskId == parentTaskId,
     );
+    final task = ProjectTask(
+      id: _uuid.v4(),
+      projectId: projectId,
+      folderId: folderId,
+      tagIds: tagIds,
+      parentTaskId: parentTaskId,
+      title: trimmedTitle,
+      description: description.trim(),
+      status: status,
+      priority: priority,
+      dueDate: dueDate,
+      dueTime: dueTime,
+      recurrenceRule: recurrenceRule,
+      reminderOffsetsMinutes: reminderOffsetsMinutes.toSet().toList()..sort(),
+      order: siblings.isEmpty
+          ? 0
+          : siblings.map((task) => task.order).reduce((a, b) => a > b ? a : b) +
+                1,
+      iconKey: iconKey ?? project?.iconKey ?? 'project',
+      colorValue: colorValue ?? project?.colorValue ?? 0xFF71717A,
+      shade: shade ?? project?.shade ?? 3,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await repository.saveTask(task);
     await refresh();
+    return task;
   }
 
   Future<void> setTaskDone(ProjectTask task, bool done) async {
@@ -957,6 +1006,26 @@ class OrganizationController extends ChangeNotifier {
       task = task.copyWith(folderId: null);
     }
     final previous = tasks.where((value) => value.id == task.id).firstOrNull;
+    if (previous != null &&
+        (previous.projectId != task.projectId ||
+            previous.folderId != task.folderId ||
+            previous.parentTaskId != task.parentTaskId)) {
+      final destination = tasks.where(
+        (candidate) =>
+            candidate.id != task.id &&
+            candidate.projectId == task.projectId &&
+            candidate.folderId == task.folderId &&
+            candidate.parentTaskId == task.parentTaskId,
+      );
+      task = task.copyWith(
+        order: destination.isEmpty
+            ? 0
+            : destination
+                      .map((candidate) => candidate.order)
+                      .reduce((a, b) => a > b ? a : b) +
+                  1,
+      );
+    }
     if (previous != null &&
         previous.recurrenceRule != null &&
         task.title != previous.title) {

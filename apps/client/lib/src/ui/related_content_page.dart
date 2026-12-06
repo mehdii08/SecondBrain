@@ -276,7 +276,7 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
         );
       }
@@ -297,7 +297,7 @@ class _RelatedContentSectionState extends State<RelatedContentSection> {
       await widget.organization.addRelationships(widget.source, references);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
         );
       }

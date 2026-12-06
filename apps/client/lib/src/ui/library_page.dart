@@ -463,7 +463,7 @@ class _LibraryPageState extends State<LibraryPage> {
         try {
           final opened = await launchUrl(link.uri);
           if (!opened && mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
+            ScaffoldMessenger.of(context).showReplacingSnackBar(
               SnackBar(
                 content: Text(AppLocalizations.of(context).linkOpenFailed),
               ),
@@ -471,7 +471,7 @@ class _LibraryPageState extends State<LibraryPage> {
           }
         } catch (_) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
+            ScaffoldMessenger.of(context).showReplacingSnackBar(
               SnackBar(
                 content: Text(AppLocalizations.of(context).linkOpenFailed),
               ),

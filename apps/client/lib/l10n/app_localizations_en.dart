@@ -260,6 +260,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportUnfiledItems => 'Unfiled items';
 
   @override
+  String get exportTasksToInclude => 'Tasks to include';
+
+  @override
+  String get exportChooseTasksIndividually => 'Choose tasks individually';
+
+  @override
   String get exportContentTypes => 'Content types';
 
   @override
@@ -768,6 +774,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newTask => 'New Task';
+
+  @override
+  String get createAndAddDetails => 'Create & add details';
 
   @override
   String get sortTasks => 'Sort tasks';

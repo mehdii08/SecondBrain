@@ -6,6 +6,14 @@ const pageColor = Color(0xFFF5F4FA);
 const brandBlue = Color(0xFF1688F5);
 const mutedText = Color(0xFF777780);
 
+extension ReplacingSnackBars on ScaffoldMessengerState {
+  void showReplacingSnackBar(SnackBar snackBar) {
+    clearSnackBars();
+    removeCurrentSnackBar();
+    showSnackBar(snackBar);
+  }
+}
+
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
   const AppPalette({
@@ -153,6 +161,8 @@ class ContentGroupHeading extends StatelessWidget {
     this.addLabel,
     this.onAdd,
     this.icon,
+    this.expanded,
+    this.onToggle,
   });
 
   final ContentKind kind;
@@ -161,6 +171,8 @@ class ContentGroupHeading extends StatelessWidget {
   final String? addLabel;
   final VoidCallback? onAdd;
   final IconData? icon;
+  final bool? expanded;
+  final VoidCallback? onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -193,6 +205,15 @@ class ContentGroupHeading extends StatelessWidget {
             )
           else
             const SizedBox(width: 8),
+          if (onToggle != null)
+            IconButton(
+              onPressed: onToggle,
+              tooltip: title,
+              icon: Icon(
+                expanded == true ? Icons.expand_less : Icons.expand_more,
+                color: accent,
+              ),
+            ),
         ],
       ),
     );
@@ -259,6 +280,8 @@ class ContentEmptyState extends StatelessWidget {
     required this.onAdd,
     this.title,
     this.headingIcon,
+    this.expanded,
+    this.onToggle,
   });
 
   const ContentEmptyState.message({
@@ -268,7 +291,9 @@ class ContentEmptyState extends StatelessWidget {
   }) : actionLabel = null,
        onAdd = null,
        title = null,
-       headingIcon = null;
+       headingIcon = null,
+       expanded = null,
+       onToggle = null;
 
   final ContentKind kind;
   final String message;
@@ -276,6 +301,8 @@ class ContentEmptyState extends StatelessWidget {
   final VoidCallback? onAdd;
   final String? title;
   final IconData? headingIcon;
+  final bool? expanded;
+  final VoidCallback? onToggle;
 
   @override
   Widget build(BuildContext context) => ContentGroup(
@@ -291,27 +318,32 @@ class ContentEmptyState extends StatelessWidget {
               title: heading,
               count: 0,
               icon: headingIcon,
+              expanded: expanded,
+              onToggle: onToggle,
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text(
-            message,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: kind.accent(context)),
-          ),
-        ),
-        if ((actionLabel, onAdd) case (final label?, final action?))
-          Material(
-            color: appSurfaceColor(context),
-            borderRadius: BorderRadius.circular(20),
-            child: DashedAction(
-              label: label,
-              icon: kind.icon,
-              accent: kind.accent(context),
-              onPressed: action,
+        if (expanded != false) ...[
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: kind.accent(context)),
             ),
           ),
+        ],
+        if (expanded != false)
+          if ((actionLabel, onAdd) case (final label?, final action?))
+            Material(
+              color: appSurfaceColor(context),
+              borderRadius: BorderRadius.circular(20),
+              child: DashedAction(
+                label: label,
+                icon: kind.icon,
+                accent: kind.accent(context),
+                onPressed: action,
+              ),
+            ),
       ],
     ),
   );
@@ -474,12 +506,14 @@ class SheetHeading extends StatelessWidget {
     this.onSave,
     this.onDelete,
     this.saveIcon,
+    this.saveTooltip,
   });
   final String title;
   final VoidCallback onClose;
   final VoidCallback? onSave;
   final VoidCallback? onDelete;
   final IconData? saveIcon;
+  final String? saveTooltip;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -526,7 +560,7 @@ class SheetHeading extends StatelessWidget {
                 IconButton.filled(
                   onPressed: onSave,
                   icon: Icon(saveIcon ?? Icons.check),
-                  tooltip: AppLocalizations.of(context).save,
+                  tooltip: saveTooltip ?? AppLocalizations.of(context).save,
                   style: IconButton.styleFrom(backgroundColor: brandBlue),
                 ),
             ],

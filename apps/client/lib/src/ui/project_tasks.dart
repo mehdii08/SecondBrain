@@ -29,6 +29,9 @@ class ProjectTasksView extends StatelessWidget {
     this.folders = const [],
     this.tags = const [],
     this.header,
+    this.collapsedFolderIds = const {},
+    this.onToggleFolder,
+    this.onReorderTasks,
   });
 
   final List<ProjectTask> tasks;
@@ -40,6 +43,9 @@ class ProjectTasksView extends StatelessWidget {
   final List<ProjectFolder> folders;
   final List<ProjectTag> tags;
   final Widget? header;
+  final Set<String> collapsedFolderIds;
+  final ValueChanged<String>? onToggleFolder;
+  final ValueChanged<List<ProjectTask>>? onReorderTasks;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +62,8 @@ class ProjectTasksView extends StatelessWidget {
           ..sort(
             (a, b) => newestFirst
                 ? b.task.createdAt.compareTo(a.task.createdAt)
+                : a.task.order != b.task.order
+                ? a.task.order.compareTo(b.task.order)
                 : a.task.createdAt.compareTo(b.task.createdAt),
           );
     final orderedFolders = orderedProjectFolders(folders);
@@ -106,6 +114,11 @@ class ProjectTasksView extends StatelessWidget {
   }) {
     final title = folder?.name ?? strings.tasks;
     final headingIcon = folder == null ? null : Icons.folder_outlined;
+    final expanded = folder == null || !collapsedFolderIds.contains(folder.id);
+    void toggleFolder() {
+      if (folder != null) onToggleFolder?.call(folder.id);
+    }
+
     void addTask() => onAdd(folder?.id);
 
     if (rows.isEmpty) {
@@ -120,6 +133,8 @@ class ProjectTasksView extends StatelessWidget {
             : strings.noTasksInProject,
         actionLabel: strings.newTask,
         onAdd: addTask,
+        expanded: expanded,
+        onToggle: folder == null ? null : toggleFolder,
       );
     }
 
@@ -135,50 +150,80 @@ class ProjectTasksView extends StatelessWidget {
             addLabel: strings.newTask,
             onAdd: addTask,
             icon: headingIcon,
+            expanded: expanded,
+            onToggle: folder == null ? null : toggleFolder,
           ),
-          for (final (index, row) in rows.indexed)
-            Padding(
-              padding: EdgeInsets.only(top: index == 0 ? 0 : 7),
-              child: Material(
-                color: appSurfaceColor(context),
-                borderRadius: BorderRadius.circular(22),
-                child: ListTile(
-                  onTap: () => onOpen(row),
-                  leading: Checkbox(
-                    value: row.displayTask.isDone,
-                    onChanged: (_) => onToggle(row),
-                  ),
-                  title: Text(
-                    row.displayTask.title,
-                    style: TextStyle(
-                      decoration: row.displayTask.isDone
-                          ? TextDecoration.lineThrough
-                          : null,
-                    ),
-                  ),
-                  subtitle: row.task.description.isEmpty
-                      ? _TaskMetadata(
-                          task: row.displayTask,
-                          folderName: _folderName(row.task.folderId),
-                          tagNames: _tagNames(row.task.tagIds),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              row.task.description,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+          if (expanded)
+            ReorderableListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              itemCount: rows.length,
+              onReorderItem: onReorderTasks == null
+                  ? (_, _) {}
+                  : (oldIndex, newIndex) {
+                      final reordered = rows.map((row) => row.task).toList();
+                      final task = reordered.removeAt(oldIndex);
+                      reordered.insert(newIndex, task);
+                      onReorderTasks!(reordered);
+                    },
+              itemBuilder: (context, index) {
+                final row = rows[index];
+                return Padding(
+                  key: ValueKey(row.task.id),
+                  padding: EdgeInsets.only(top: index == 0 ? 0 : 7),
+                  child: Material(
+                    color: appSurfaceColor(context),
+                    borderRadius: BorderRadius.circular(22),
+                    child: ListTile(
+                      onTap: () => onOpen(row),
+                      leading: Checkbox(
+                        value: row.displayTask.isDone,
+                        onChanged: (_) => onToggle(row),
+                      ),
+                      trailing: onReorderTasks == null
+                          ? null
+                          : ReorderableDragStartListener(
+                              index: index,
+                              child: Icon(
+                                Icons.drag_handle,
+                                color: appMutedText(context),
+                              ),
                             ),
-                            _TaskMetadata(
+                      title: Text(
+                        row.displayTask.title,
+                        softWrap: true,
+                        style: TextStyle(
+                          decoration: row.displayTask.isDone
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
+                      ),
+                      subtitle: row.task.description.isEmpty
+                          ? _TaskMetadata(
                               task: row.displayTask,
                               folderName: _folderName(row.task.folderId),
                               tagNames: _tagNames(row.task.tagIds),
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  row.task.description,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                _TaskMetadata(
+                                  task: row.displayTask,
+                                  folderName: _folderName(row.task.folderId),
+                                  tagNames: _tagNames(row.task.tagIds),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                ),
-              ),
+                    ),
+                  ),
+                );
+              },
             ),
         ],
       ),
@@ -236,6 +281,7 @@ class TaskCaptureSheet extends StatefulWidget {
 class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   final titleController = TextEditingController();
   final descriptionController = TextEditingController();
+  ProjectTask? createdTask;
   bool saving = false;
   bool showTitleError = false;
   late TaskStatus status;
@@ -246,6 +292,8 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   List<String> tagIds = const [];
   RecurrenceRule? recurrenceRule;
   List<int> reminderOffsetsMinutes = const [];
+
+  ProjectTask? get currentTask => createdTask ?? widget.task;
 
   @override
   void initState() {
@@ -270,16 +318,16 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
     super.dispose();
   }
 
-  Future<void> save() async {
+  Future<void> save({bool continueEditing = false}) async {
     if (titleController.text.trim().isEmpty) {
       setState(() => showTitleError = true);
       return;
     }
     setState(() => saving = true);
     try {
-      final current = widget.task;
+      final current = currentTask;
       if (current == null) {
-        await widget.organization.createTask(
+        final created = await widget.organization.createTask(
           projectId: widget.projectId,
           folderId: folderId,
           tagIds: tagIds,
@@ -293,6 +341,13 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
           recurrenceRule: recurrenceRule,
           reminderOffsetsMinutes: reminderOffsetsMinutes,
         );
+        if (continueEditing && mounted) {
+          setState(() {
+            createdTask = created;
+            saving = false;
+          });
+          return;
+        }
       } else if (widget.occurrence != null) {
         await widget.organization.saveTaskOccurrenceEdits(
           widget.occurrence!,
@@ -319,7 +374,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
     } catch (_) {
       if (mounted) {
         setState(() => saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showReplacingSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
         );
       }
@@ -397,7 +452,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   }
 
   Widget? _folderRow(AppLocalizations strings) {
-    final task = widget.task;
+    final task = currentTask;
     final projectId = task == null ? widget.projectId : task.projectId;
     if (projectId == null && task == null) return null;
 
@@ -442,7 +497,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   }
 
   Future<void> deleteCurrentTask() async {
-    final task = widget.task;
+    final task = currentTask;
     if (task == null || saving) return;
     final strings = AppLocalizations.of(context);
     var scope = RecurrenceEditScope.series;
@@ -475,7 +530,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
           widget.occurrence!,
         );
         if (mounted) Navigator.pop(context);
-        messenger.showSnackBar(
+        messenger.showReplacingSnackBar(
           SnackBar(
             content: Text(strings.itemDeleted),
             action: SnackBarAction(
@@ -500,7 +555,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
             .toList();
         final references = await organization.deleteTaskSeries(task);
         if (mounted) Navigator.pop(context);
-        messenger.showSnackBar(
+        messenger.showReplacingSnackBar(
           SnackBar(
             content: Text(strings.itemDeleted),
             action: SnackBarAction(
@@ -519,7 +574,7 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
       if (mounted) {
         setState(() => saving = false);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+            .showReplacingSnackBar(SnackBar(content: Text(strings.saveFailed)));
       }
     }
   }
@@ -527,8 +582,8 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final canRepeat =
-        widget.parentTaskId == null && widget.task?.parentTaskId == null;
+    final task = currentTask;
+    final canRepeat = widget.parentTaskId == null && task?.parentTaskId == null;
     return SafeArea(
       top: false,
       child: Padding(
@@ -543,12 +598,10 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
             mainAxisSize: MainAxisSize.min,
             children: [
               SheetHeading(
-                title: widget.task == null ? strings.newTask : strings.edit,
+                title: task == null ? strings.newTask : strings.edit,
                 onClose: () => Navigator.pop(context),
                 onSave: saving ? null : save,
-                onDelete: widget.task == null || saving
-                    ? null
-                    : deleteCurrentTask,
+                onDelete: task == null || saving ? null : deleteCurrentTask,
               ),
               Container(
                 width: 40,
@@ -561,7 +614,14 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
               const SizedBox(height: 18),
               TextField(
                 controller: titleController,
-                autofocus: true,
+                autofocus:
+                    widget.task == null &&
+                    widget.occurrence == null &&
+                    createdTask == null,
+                minLines: 1,
+                maxLines: 4,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.done,
                 textCapitalization: TextCapitalization.sentences,
                 style: TextStyle(fontSize: 23),
                 decoration: InputDecoration(
@@ -593,22 +653,22 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
                   ),
                 ),
               ?_folderRow(strings),
-              if (widget.task != null && widget.task!.parentTaskId == null) ...[
+              if (task != null && task.parentTaskId == null) ...[
                 if (widget.occurrence == null) ...[
                   const SizedBox(height: 18),
                   _SubtasksSection(
-                    parent: widget.task!,
+                    parent: task,
                     organization: widget.organization,
                   ),
                 ],
               ],
-              if (widget.task != null && widget.occurrence == null)
+              if (task != null && widget.occurrence == null)
                 RelatedContentSection(
                   organization: widget.organization,
-                  projectId: widget.task!.projectId,
+                  projectId: task.projectId,
                   source: ContentReference(
                     type: ContentReferenceType.task,
-                    id: widget.task!.id,
+                    id: task.id,
                   ),
                   onOpen: openRelatedItem,
                 ),
@@ -794,11 +854,25 @@ class _TaskCaptureSheetState extends State<TaskCaptureSheet> {
               const SizedBox(height: 8),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: IconButton.filled(
-                  onPressed: saving ? null : save,
-                  icon: Icon(Icons.arrow_upward),
-                  style: IconButton.styleFrom(backgroundColor: brandBlue),
-                  tooltip: strings.save,
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 10,
+                  children: [
+                    if (task == null && widget.parentTaskId == null)
+                      TextButton.icon(
+                        onPressed: saving
+                            ? null
+                            : () => save(continueEditing: true),
+                        icon: const Icon(Icons.tune),
+                        label: Text(strings.createAndAddDetails),
+                      ),
+                    IconButton.filled(
+                      onPressed: saving ? null : save,
+                      icon: const Icon(Icons.arrow_upward),
+                      style: IconButton.styleFrom(backgroundColor: brandBlue),
+                      tooltip: strings.save,
+                    ),
+                  ],
                 ),
               ),
             ],

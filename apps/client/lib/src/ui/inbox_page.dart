@@ -298,7 +298,7 @@ class _InboxPageState extends State<InboxPage> {
         if (mounted) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(
+            ..showReplacingSnackBar(
               SnackBar(
                 content: Text(strings.itemDeleted),
                 action: SnackBarAction(

@@ -71,7 +71,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showReplacingSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _changeArchivedProject(

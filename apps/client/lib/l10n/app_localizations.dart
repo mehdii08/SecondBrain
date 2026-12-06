@@ -567,6 +567,18 @@ abstract class AppLocalizations {
   /// **'Unfiled items'**
   String get exportUnfiledItems;
 
+  /// No description provided for @exportTasksToInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks to include'**
+  String get exportTasksToInclude;
+
+  /// No description provided for @exportChooseTasksIndividually.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose tasks individually'**
+  String get exportChooseTasksIndividually;
+
   /// No description provided for @exportContentTypes.
   ///
   /// In en, this message translates to:
@@ -1510,6 +1522,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New Task'**
   String get newTask;
+
+  /// No description provided for @createAndAddDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Create & add details'**
+  String get createAndAddDetails;
 
   /// No description provided for @sortTasks.
   ///

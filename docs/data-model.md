@@ -37,9 +37,9 @@ An optional Project relationship on Task, Note, File, Link, or Event represents 
 | Entity | Core properties and relationships |
 | --- | --- |
 | Area | Stable ID, name, icon/color, display order; groups zero or more projects. |
-| Project | Stable ID, name, optional area ID, type (General/Trip/Journal), status, optional due date, icon, color/shade, display order. Trip projects also have optional destination and start/end dates (`YYYY-MM-DD`, Gregorian local dates); these fields remain stored when changing project type. |
+| Project | Stable ID, name, optional area ID, type (General/Trip/Journal), status, optional due date, icon, color/shade, display order, and saved task-list sort mode. Trip projects also have optional destination and start/end dates (`YYYY-MM-DD`, Gregorian local dates); these fields remain stored when changing project type. |
 | Folder | Stable ID, project ID, optional parent folder ID, name unique among sibling folders without regard to letter case, sibling display order, and timestamps. Folders can nest within one project and hold the five content types. |
-| Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, icon/color/shade appearance, tags, repeat setting, and zero or more reminder offsets in minutes before the due time. SecondBrain uses no separate task start date. |
+| Task | Stable ID, optional project ID (Inbox when absent), optional folder ID, optional parent task ID, title, description, status (To Do/In Progress/Done/Skipped), due date and optional time, priority, icon/color/shade appearance, tags, repeat setting, sibling display order, and zero or more reminder offsets in minutes before the due time. SecondBrain uses no separate task start date. |
 | Task occurrence | A projected instance keyed by series task ID and original scheduled local date. It carries effective status/date/title values, combining the task series with any occurrence exception. |
 | Note | Stable ID, optional project ID, optional folder ID, plain-text projection for title/preview, rich editor document, embedded attachment IDs, and created/updated timestamps. Existing plain-text notes continue to open and are upgraded when saved through the rich editor. |
 | Note draft | Temporary editor state keyed by the future/saved note ID, with optional project and folder IDs, plain-text projection, rich editor document, embedded attachment IDs, and timestamps. Saving promotes it to a Note; discarding removes only the draft. |
@@ -78,7 +78,7 @@ This list makes the domain vocabulary explicit without committing to a database 
 - A project has zero or one `area` relationship. This expresses `No area` and supports moving a project between areas.
 - A task, note, file, link, or event has either a project placement or an Inbox placement. Inbox is a view of unassigned items, not a special project. SecondBrain adds an Events card for unassigned events, unlike the Brainee landing screen.
 - A content item placed in a folder still belongs to that folder's project. `Unsorted` within a project means no folder relationship.
-- Display order matters for areas, projects, folders, and lists because Brainee publicly describes drag reordering. The exact ordering rules need inspection.
+- Display order matters for areas, projects, folders, tasks, and other ordered lists. Project tasks persist manual sibling order; each project also persists whether its Tasks list is sorted newest first. Folder drag reordering is restricted to siblings, while explicit Move changes a folder's parent.
 
 ### State and dates
 

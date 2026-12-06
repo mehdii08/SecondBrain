@@ -17,6 +17,7 @@ class ProjectExportOptions {
     required this.contentTypes,
     required this.includeLinkedContent,
     required this.includeCompletedTasks,
+    this.selectedTaskIds,
   });
 
   final Set<String> folderIds;
@@ -24,6 +25,7 @@ class ProjectExportOptions {
   final Set<ProjectExportContentType> contentTypes;
   final bool includeLinkedContent;
   final bool includeCompletedTasks;
+  final Set<String>? selectedTaskIds;
 }
 
 class ProjectExportArchive {
@@ -92,6 +94,8 @@ class ProjectExportService {
                 (task) =>
                     task.projectId == project.id &&
                     inScope(task.projectId, task.folderId) &&
+                    (options.selectedTaskIds == null ||
+                        options.selectedTaskIds!.contains(task.id)) &&
                     taskIsAllowed(task),
               )
               .toList()

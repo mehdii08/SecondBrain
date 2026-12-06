@@ -146,7 +146,7 @@ class _AreaEditorState extends State<_AreaEditor> {
     final strings = AppLocalizations.of(context);
     if (name.text.trim().isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.nameRequired)));
+          .showReplacingSnackBar(SnackBar(content: Text(strings.nameRequired)));
       return;
     }
     setState(() => saving = true);
@@ -162,7 +162,7 @@ class _AreaEditorState extends State<_AreaEditor> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+            .showReplacingSnackBar(SnackBar(content: Text(strings.saveFailed)));
         setState(() => saving = false);
       }
     }
@@ -288,14 +288,15 @@ class _ProjectEditorState extends State<_ProjectEditor> {
     final strings = AppLocalizations.of(context);
     if (name.text.trim().isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.nameRequired)));
+          .showReplacingSnackBar(SnackBar(content: Text(strings.nameRequired)));
       return;
     }
     final start = tripStartDate == null ? null : DateTime.parse(tripStartDate!);
     final end = tripEndDate == null ? null : DateTime.parse(tripEndDate!);
     if (start != null && end != null && end.isBefore(start)) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.tripDateRangeInvalid)));
+      ScaffoldMessenger.of(context).showReplacingSnackBar(
+        SnackBar(content: Text(strings.tripDateRangeInvalid)),
+      );
       return;
     }
     setState(() => saving = true);
@@ -320,7 +321,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+            .showReplacingSnackBar(SnackBar(content: Text(strings.saveFailed)));
         setState(() => saving = false);
       }
     }
@@ -507,12 +508,14 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                         ChoiceChip(
                           label: Text(strings.noArea),
                           selected: areaId == null,
+                          showCheckmark: false,
                           onSelected: (_) => setState(() => areaId = null),
                         ),
                         for (final area in widget.controller.areas)
                           ChoiceChip(
                             label: Text(area.name),
                             selected: areaId == area.id,
+                            showCheckmark: false,
                             avatar: Icon(
                               iconFor(area.iconKey),
                               size: 18,

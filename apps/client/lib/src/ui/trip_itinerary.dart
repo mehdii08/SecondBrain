@@ -73,7 +73,7 @@ class _TripItinerarySectionState extends State<TripItinerarySection> {
     final available = candidates;
     if (available.isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.noItineraryCandidates)));
+          .showReplacingSnackBar(SnackBar(content: Text(strings.noItineraryCandidates)));
       return;
     }
     final project = widget.project;
@@ -122,7 +122,7 @@ class _TripItinerarySectionState extends State<TripItinerarySection> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(strings.itineraryAlreadyAdded)));
+        ).showReplacingSnackBar(SnackBar(content: Text(strings.itineraryAlreadyAdded)));
       }
     }
   }
@@ -156,7 +156,7 @@ class _TripItinerarySectionState extends State<TripItinerarySection> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.saveFailed)));
+            .showReplacingSnackBar(SnackBar(content: Text(strings.saveFailed)));
       }
     }
   }

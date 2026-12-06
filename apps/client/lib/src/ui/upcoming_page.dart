@@ -516,7 +516,7 @@ class _UpcomingPageState extends State<UpcomingPage> {
                                       if (!context.mounted) return;
                                       ScaffoldMessenger.of(context)
                                         ..hideCurrentSnackBar()
-                                        ..showSnackBar(
+                                        ..showReplacingSnackBar(
                                           SnackBar(
                                             content: Text(
                                               strings.taskStatusDone,

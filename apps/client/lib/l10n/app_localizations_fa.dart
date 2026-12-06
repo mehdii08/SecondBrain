@@ -261,6 +261,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get exportUnfiledItems => 'موارد دسته‌بندی‌نشده';
 
   @override
+  String get exportTasksToInclude => 'وظایف برای خروجی';
+
+  @override
+  String get exportChooseTasksIndividually => 'انتخاب جداگانه وظایف';
+
+  @override
   String get exportContentTypes => 'نوع محتوا';
 
   @override
@@ -767,6 +773,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get newTask => 'کار جدید';
+
+  @override
+  String get createAndAddDetails => 'ایجاد و افزودن جزئیات';
 
   @override
   String get sortTasks => 'مرتب‌سازی کارها';
