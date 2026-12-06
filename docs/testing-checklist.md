@@ -392,6 +392,8 @@ This checklist is for hands-on review of the features implemented in the local c
 - [ ] Select preset and custom reminder offsets for a task
 - [ ] Select preset and custom reminder offsets for an event
 - [ ] Event editor shows every configured reminder and supports editing or removing them individually
+- [ ] Opening an existing event editor leaves the keyboard closed; creating a new event may focus its title
+- [ ] Custom reminder labels omit zero-valued units (for example, `7 minutes before`, `2 hours before`, or `1 day before`) in English and Persian
 - [ ] On Android, the first reminder tap opens the Android system notification permission prompt directly
 - [ ] On web, review the first-use notification permission explanation and browser request
 - [ ] On Android 12+, exact Alarms & reminders access request and denied-state settings action

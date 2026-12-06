@@ -526,7 +526,7 @@ class _EventEditorSheetState extends State<EventEditorSheet> {
               ),
               TextField(
                 controller: titleController,
-                autofocus: true,
+                autofocus: widget.event == null && widget.occurrence == null,
                 textCapitalization: TextCapitalization.sentences,
                 style: TextStyle(fontSize: 23),
                 decoration: InputDecoration(

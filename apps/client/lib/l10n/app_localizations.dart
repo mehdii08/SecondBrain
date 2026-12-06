@@ -2219,6 +2219,30 @@ abstract class AppLocalizations {
   /// **'{days} d {hours} h {minutes} min before'**
   String customReminderDuration(int days, int hours, int minutes);
 
+  /// No description provided for @reminderDaysUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{# day} other{# days}}'**
+  String reminderDaysUnit(int count);
+
+  /// No description provided for @reminderHoursUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{# hour} other{# hours}}'**
+  String reminderHoursUnit(int count);
+
+  /// No description provided for @reminderMinutesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{# minute} other{# minutes}}'**
+  String reminderMinutesUnit(int count);
+
+  /// No description provided for @reminderBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} before'**
+  String reminderBefore(String duration);
+
   /// No description provided for @days.
   ///
   /// In en, this message translates to:

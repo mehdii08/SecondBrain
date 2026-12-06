@@ -1154,6 +1154,44 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String reminderDaysUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# روز',
+      one: '# روز',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderHoursUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# ساعت',
+      one: '# ساعت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderMinutesUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# دقیقه',
+      one: '# دقیقه',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderBefore(String duration) {
+    return '$duration قبل';
+  }
+
+  @override
   String get days => 'روز';
 
   @override

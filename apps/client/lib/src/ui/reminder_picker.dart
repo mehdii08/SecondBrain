@@ -32,12 +32,20 @@ String reminderOffsetLabel(AppLocalizations strings, int offset) =>
       30 => strings.thirtyMinutesBefore,
       60 => strings.oneHourBefore,
       1440 => strings.oneDayBefore,
-      _ => strings.customReminderDuration(
-        offset ~/ 1440,
-        (offset % 1440) ~/ 60,
-        offset % 60,
-      ),
+      _ => _customReminderOffsetLabel(strings, offset),
     };
+
+String _customReminderOffsetLabel(AppLocalizations strings, int offset) {
+  final days = offset ~/ 1440;
+  final hours = (offset % 1440) ~/ 60;
+  final minutes = offset % 60;
+  final parts = <String>[
+    if (days > 0) strings.reminderDaysUnit(days),
+    if (hours > 0) strings.reminderHoursUnit(hours),
+    if (minutes > 0) strings.reminderMinutesUnit(minutes),
+  ];
+  return strings.reminderBefore(parts.join(' '));
+}
 
 class ReminderPickerSheet extends StatefulWidget {
   const ReminderPickerSheet({
