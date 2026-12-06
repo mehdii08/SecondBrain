@@ -39,6 +39,8 @@ class ReminderService {
   ValueChanged<ReminderDueNotice>? onInAppReminder;
 
   bool get isWeb => kIsWeb;
+  bool get isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   bool get supportsNotifications => _available;
 
   Future<void> initialize() async {
@@ -46,18 +48,12 @@ class ReminderService {
     _initialized = true;
     try {
       timezone_data.initializeTimeZones();
-      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-        final timezoneName = await const MethodChannel(
-          'com.mehdii08.second_brain/device_timezone',
-        ).invokeMethod<String>('getLocalTimezone');
-        if (timezoneName == null || timezoneName.isEmpty) {
-          throw StateError('Android did not return its local timezone.');
-        }
-        timezone.setLocalLocation(timezone.getLocation(timezoneName));
+      if (isAndroid) {
+        await _configureAndroidTimezone();
       }
       final initialized = await _plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('ic_launcher'),
+          android: AndroidInitializationSettings('ic_notification'),
         ),
         onDidReceiveNotificationResponse: (response) {
           final payload = response.payload;
@@ -104,6 +100,39 @@ class ReminderService {
     }
   }
 
+  Future<void> _configureAndroidTimezone() async {
+    try {
+      final timezoneName = await const MethodChannel(
+        'com.mehdii08.second_brain/device_timezone',
+      ).invokeMethod<String>('getLocalTimezone');
+      if (timezoneName == null || timezoneName.isEmpty) {
+        throw StateError('Android did not return its local timezone.');
+      }
+      timezone.setLocalLocation(timezone.getLocation(timezoneName));
+    } catch (error) {
+      // A timezone lookup must not block Android's notification permission
+      // request. Keep the current device offset as a safe fallback.
+      final now = DateTime.now();
+      timezone.setLocalLocation(
+        timezone.Location(
+          'Local/${now.timeZoneName}',
+          [-8640000000000000],
+          [0],
+          [
+            timezone.TimeZone(
+              now.timeZoneOffset,
+              isDst: false,
+              abbreviation: now.timeZoneName,
+            ),
+          ],
+        ),
+      );
+      debugPrint(
+        'Could not load Android timezone; using current offset: $error',
+      );
+    }
+  }
+
   Future<ReminderPermissionState> permissionState() async {
     if (!_available) return ReminderPermissionState.unavailable;
     try {
@@ -138,8 +167,7 @@ class ReminderService {
     return ReminderPermissionState.unavailable;
   }
 
-  /// Called only from the user's reminder-picker action, after the UI has
-  /// explained why the browser/device permission is needed.
+  /// Called in direct response to the user selecting a reminder.
   Future<ReminderPermissionState> requestPermission() async {
     if (!_available) return ReminderPermissionState.unavailable;
     try {

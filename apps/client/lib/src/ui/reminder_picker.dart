@@ -55,6 +55,11 @@ class _ReminderPickerSheetState extends State<ReminderPickerSheet> {
     if (permission == ReminderPermissionState.granted) return;
     if (permissionRequestAttempted) return;
     permissionRequestAttempted = true;
+    if (widget.service.isAndroid) {
+      permission = await widget.service.requestPermission();
+      if (mounted) setState(() {});
+      return;
+    }
     final allow = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(

@@ -391,7 +391,8 @@ This checklist is for hands-on review of the features implemented in the local c
 
 - [ ] Select preset and custom reminder offsets for a task
 - [ ] Select preset and custom reminder offsets for an event
-- [ ] First-use notification permission explanation and request
+- [ ] On Android, the first reminder tap opens the Android system notification permission prompt directly
+- [ ] On web, review the first-use notification permission explanation and browser request
 - [ ] On Android 12+, exact Alarms & reminders access request and denied-state settings action
 - [ ] Grant Android permissions after saving a reminder and confirm the saved reminder is scheduled without editing it again
 - [ ] Save an item when notification permission is denied
